@@ -301,13 +301,19 @@ java -Djava.library.path="prebuilts/sdk/tools/linux/lib64" -jar ./prebuilts/sdk/
 ```
 
 在Windows使用keystore签名：
-```bash
-jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore platform.keystore src.apk example-key
-```
-使用如下方式验证
-~~~bash
-jarsigner -verify src.apk
-~~~
+
+这里要使用apksigner进行签名，apksigner 包含在 Android SDK Tools 中，可通过 android studio 中 Tools -> Android -> SDK Manager -> SDK Tools 查看是否安装。
+安装了 SDK Tools 后，在 %ANDROID_HOME%/build-tools 文件夹下对应的版本就能找到。
+
+1. 对齐
+   对齐工具使用的是Android Apk优化工具Zipalign，对齐命令为：
+   `Zipalign -v 4 src.apk dst.apk`
+
+2. 使用 apksigner签名
+   `apksigner sign --ks platform.keystore --ks-key-alias example-key dst.apk`
+3. 使用如下方式验证
+   `apksigner verify app.apk`
+
 
 ### 常见问题
 
