@@ -310,9 +310,10 @@ java -Djava.library.path="prebuilts/sdk/tools/linux/lib64" -jar ./prebuilts/sdk/
    `Zipalign -v 4 src.apk dst.apk`
 
 2. 使用 apksigner签名
-   `apksigner sign --ks platform.keystore --ks-key-alias example-key dst.apk`
+   `apksigner sign --ks platform.keystore --ks-key-alias example-key --v1-signing-enabled true --v2-signing-enabled true dst.apk`
+
 3. 使用如下方式验证
-   `apksigner verify app.apk`
+   `apksigner verify dst.apk`
 
 
 ### 常见问题
