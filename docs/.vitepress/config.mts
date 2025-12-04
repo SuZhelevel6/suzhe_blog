@@ -120,17 +120,15 @@ export default defineConfig({
         text: '跨平台开发',
         items: [
           { text: 'Flutter 笔记', link: '/cross-platform/flutter/Flutter笔记.md' },
+          { text: 'Flutter 项目搭建指南', link: '/projects/Flutter项目搭建指南.md' },
         ],
       },
       {
         text: '项目实战',
         items: [
           { text: 'Compose TV', link: '/projects/ComposeTV.md' },
-          { text: 'Launcher3', link: '/projects/Launcher3.md' },
           { text: 'TS 码流解析工具', link: '/projects/TS码流解析工具.md' },
-          { text: 'ExoPlayer', link: '/projects/ExoPlayer.md' },
-          { text: 'WanAndroid 客户端', link: '/projects/WanAndroid客户端.md' },
-          { text: '产测软件', link: '/projects/产测软件.md' },
+          { text: 'Kotlin 项目开发手册', link: '/projects/Kotlin项目开发手册.md' },
         ],
       },
       {
@@ -144,8 +142,20 @@ export default defineConfig({
       {
         text: '工具资源',
         items: [
-          { text: 'Git 使用导览', link: '/tools/git/git-use-note.md' },
-          { text: 'Git 命令清单', link: '/tools/git/git-note.md' },
+          {
+            text: 'Git',
+            items: [
+              { text: 'Git 使用导览', link: '/tools/git/git-use-note.md' },
+              { text: 'Git 命令清单', link: '/tools/git/git-note.md' },
+            ],
+          },
+          {
+            text: 'AI 工具',
+            items: [
+              { text: 'SuperClaude 使用指南', link: '/tools/ai/SuperClaude使用指南.md' },
+              { text: 'CLAUDE.md 配置', link: '/tools/ai/CLAUDE配置.md' },
+            ],
+          },
         ],
       },
     ],
