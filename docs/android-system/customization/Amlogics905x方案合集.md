@@ -146,7 +146,7 @@ echo 7 >/proc/sys/kernel/printk
 
 查看内存
 
-```makefile
+```Java
 adb shell df -h 查看分区情况
 du -sh * 查询目录的磁盘使用空间
 adb shell dumpsys meminfo $package_name or $pid 获取单个进程对应的内存信息
@@ -277,7 +277,7 @@ build/make/tools/buildinfo.sh
 
 输出系统属性：
 
-```makefile
+```Java
 settings put global device_provisioned 1
 settings put secure user_setup_complete 1
 settings put secure tv_user_setup_complete 1
@@ -290,13 +290,13 @@ settings get secure tv_user_setup_complete
 
 生成签名：
 在源代码根目录
-```makefile
+```Java
 development/tools/make_key platform '/O=Example/OU=Android/CN=Demo Build'
 ```
 
 在源代码中给apk签名：
 
-```makefile
+```Java
 java -Djava.library.path="prebuilts/sdk/tools/linux/lib64" -jar ./prebuilts/sdk/tools/lib/signapk.jar vendor/example/android-certs/platform.x509.pem vendor/example/android-certs/platform.pk8 input.apk output_signed.apk
 ```
 
@@ -465,7 +465,7 @@ diff --git a/device/amlogic/ohm/ohm.mk b/device/amlogic/ohm/ohm.mk
 
 device/amlogic/ohm/ohm.mk
 
-```makefile
+```Java
 ifneq ($(TARGET_BUILD_KERNEL_4_9),true)
 AB_OTA_UPDATER ?=true
 BOARD_USES_ODM_EXTIMAGE := true
@@ -537,7 +537,7 @@ diff --git a/system/core/rootdir/init.rc b/system/core/rootdir/init.rc
 
 方式一
 
-```makefile
+```Java
 --- a/system/core/init/selinux.cpp
 +++ b/system/core/init/selinux.cpp
 @@ -107,7 +107,7 @@ bool IsEnforcing() {
@@ -553,7 +553,7 @@ diff --git a/system/core/rootdir/init.rc b/system/core/rootdir/init.rc
 
 device/amlogic/ohm/ohm_mxl258c/BoardConfig.mk
 
-```makefile
+```Java
 ifeq ($(AN_BOOT_SELINUX_PERMISSIVE), true)
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 endif
@@ -561,7 +561,7 @@ endif
 
 运行时设置:
 
-```makefile
+```Java
 getenforce   查看当前SELinux策略
 setenforce 0
 ```
@@ -579,7 +579,7 @@ setenforce 0
 
 `device/amlogic/oppen/oppen.mk`
 
-```makefile
+```Java
 ifeq ($(BOARD_COMPILE_ATV), false)
 #config of AM301 1080P UI surfaceflinger
 PRODUCT_PRODUCT_PROPERTIES += \
@@ -591,7 +591,7 @@ endif
 
 `device\amlogic\oppen\device.mk`
 
-```makefile
+```Java
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
 ```
 
@@ -599,7 +599,7 @@ PRODUCT_AAPT_PREF_CONFIG := xhdpi
 
 device/amlogic/common/core_amlogic.mk
 
-```makefile
+```Java
 PRODUCT_HOST_PACKAGES += \
      mkdtimg \
      imgdiff
@@ -611,7 +611,7 @@ PRODUCT_HOST_PACKAGES += \
 ### 添加杜比
 
 
-```makefile
+```Java
 diff --git a/device/amlogic/ohm/ohm.mk b/device/amlogic/ohm/ohm.mk
 
 @@ -322,15 +322,15 @@ endif
@@ -646,7 +646,7 @@ vendor/amlogic/common/prebuilt/libstagefrighthw/lib/libHwAudio_dcvdec.so
 
 bootloader/uboot-repo/bl33/v2019/board/amlogic/configs/sc2_ah212.h
 
-```makefile
+```Java
 #define CONFIG_UPDATE_MMU_TABLE
 ```
 
@@ -654,7 +654,7 @@ bootloader/uboot-repo/bl33/v2019/board/amlogic/configs/sc2_ah212.h
 
 bootloader/uboot-repo/bl33/v2019/board/amlogic/sc2_ah212_lpddr4/sc2_ah212_lpddr4.c
 
-```makefile
+```Java
 int mach_cpu_init(void) {
         //update mmu table from bl2 ddr auto detect size
 #ifdef CONFIG_UPDATE_MMU_TABLE
@@ -684,7 +684,7 @@ common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212_drm-4g.dts
 
 common/arch/arm64/boot/dts/amlogic/Makefile
 
-```makefile
+```Java
    dtb-y += sc2_s905x4_ah212_drm.dtb
    dtb-y += sc2_s905x4_ah212_drm-4g.dtb // [!code ++]
    dtb-y += sc2_s905x4_ah212_mxl258c.dtb
@@ -692,14 +692,14 @@ common/arch/arm64/boot/dts/amlogic/Makefile
 
 1. 在device/amlogic/ohm/build.config.meson.arm64.trunk里面加上
 
-```makefile
+```Java
   KERNEL_DEVICETREE=sc2_s905x4_ah212_drm  // [!code --]
   KERNEL_DEVICETREE="sc2_s905x4_ah212_drm sc2_s905x4_ah212_drm-4g"  // [!code ++]
 ```
 
 1. 在bootloader/uboot-repo/bl33/v2019/board/amlogic/sc2_ah212/firmware/timing.c里面改动
 
-```makefile
+```Java
  - [4] = ( 30| 13 << 5 | 20 << 10 |  6 << 15 |  0 << 20 |  0 << 25 ),                        + [4] = ( 30| 13 << 5 | 20 << 10 |  6 << 15 |  0 << 20 | 31 << 25 ),
 ```
 
@@ -744,7 +744,7 @@ F12按键根据不同机芯有不同的定义。
 
 ### 适配红外遥控器
 
-请参考 [Amlogic方案红外遥控器配置，定制按键，power按键](/android/customization/Amlogic方案红外遥控器配置.md)
+请参考 [Amlogic方案红外遥控器配置，定制按键，power按键](/android-system/customization/Amlogic方案红外遥控器配置.md)
 
 ### 适配遥控灯
 
@@ -760,7 +760,7 @@ F12按键根据不同机芯有不同的定义。
 
 `common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212_drm.dts`
 
-```makefile
+```Java
         leds {
                 compatible = "gpio-leds";
 
@@ -783,7 +783,7 @@ F12按键根据不同机芯有不同的定义。
 只适配了系统灯和遥控灯，其他的灯属于机型独特配置
 `common/arch/arm64/boot/dts/amlogic/meson-sc2.dtsi`
 
-```makefile
+```Java
         ir: ir@8000 {
                 compatible = "amlogic, meson-ir";
                 reg = <0x0 0xfe084040 0x0 0xA4>,
@@ -804,7 +804,7 @@ F12按键根据不同机芯有不同的定义。
 
 `common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212_drm.dts`
 
-```makefile
+```Java
 +   gpioleds {
 +               compatible = "gpio-leds";
 +               status = "okay";
@@ -842,7 +842,7 @@ F12按键根据不同机芯有不同的定义。
 
 `device/amlogic/ohm/vendor_prop.mk`
 
-```makefile
+```Java
 +PRODUCT_PROPERTY_OVERRIDES += \
 +    ro.vendor.platform.support.network_led=true \
 ```
@@ -851,7 +851,7 @@ F12按键根据不同机芯有不同的定义。
 
 `device/amlogic/common/products/mbox/init.amlogic.system.rc`
 
-```makefile
+```Java
     chown media system /sys/class/unifykeys/name
     chown media system /sys/class/unifykeys/read
     chown root system /sys/class/unifykeys/write
@@ -894,7 +894,7 @@ device/amlogic/ohm/logo_img_files/bootup.bmp
 
 关键点就在于`\device\amlogic\planck\BoardConfig.mk `中
 
-```makefile
+```Java
 TARGET_AMLOGIC_RES_PACKAGE := device/amlogic/common/logo_img_files
 #TARGET_AMLOGIC_RES_PACKAGE := device/amlogic/$(PRODUCT_DIR)/logo_img_files
 ```
@@ -909,7 +909,7 @@ TARGET_AMLOGIC_RES_PACKAGE := device/amlogic/common/logo_img_files
 
 修改`device/amlogic/common/products/``iptv``/product_iptv.mk`来指定
 
-```makefile
+```Java
 # bootanimation
 PRODUCT_COPY_FILES += \
 $(LOCAL_PATH)/example_bootanimation.zip:system/media/bootanimation.zip
@@ -1302,7 +1302,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 ### 修改编译者名字
 
-```makefile
+```Java
 --- a/build/soong/ui/build/kati.go
 +++ b/build/soong/ui/build/kati.go
 @@ -109,6 +109,7 @@ func runKati(ctx Context, config Config, extraSuffix string, args []string, envF
@@ -1319,7 +1319,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 device/amlogic/ohm/oem/oem.prop
 
-```makefile
+```Java
 ro.product.name=XXXX
 ro.product.brand=XXXX
 ro.product.device=ohm
@@ -1329,7 +1329,7 @@ ro.product.model=XXXX
 
 device/amlogic/ohm/ohm.mk
 
-```makefile
+```Java
 PRODUCT_NAME := $(TARGET_PRODUCT)
 PRODUCT_DEVICE := $(TARGET_PRODUCT)
 PRODUCT_BRAND := XXXX
@@ -1343,7 +1343,7 @@ PRODUCT_TYPE := mbox
 
 `frameworks\base\services\core\java\com\android\server\pm\permission\PermissionManagerService.java`
 
-```makefile
+```Java
                 if (DEBUG_PERMISSIONS) {
                     Slog.i(TAG, "Considering granting permission " + perm + " to package "
                             + friendlyName);
@@ -1372,7 +1372,7 @@ PRODUCT_TYPE := mbox
 
 `frameworks\base\packages\SettingsProvider\src\com\android\providers\settings\DatabaseHelper.java`
 
-```makefile
+```Java
             final boolean accessibilityEnabled = getIntValueFromTable(db, TABLE_SECURE,
                     Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1;
             final boolean touchExplorationEnabled = getIntValueFromTable(db, TABLE_SECURE,
@@ -1386,7 +1386,7 @@ PRODUCT_TYPE := mbox
 
 ### ROOT权限
 
-```makefile
+```Java
     
 --- a/frameworks/base/core/jni/com_android_internal_os_Zygote.cpp
 +++ b/frameworks/base/core/jni/com_android_internal_os_Zygote.cpp
@@ -1442,7 +1442,7 @@ diff --git a/system/extras/su/su.cpp b/system/extras/su/su.cpp
 
 `frameworks/base/packages/SettingsProvider/res/values/defaults.xml`
 
-```makefile
+```Java
 <!-- Default for Settings.Secure.SHOW_IME_WITH_HARD_KEYBOARD -->
     <bool name="def_show_ime_with_hard_keyboard">true</bool>
 ```
@@ -1460,7 +1460,7 @@ y4的项目，具有以下特点
 
 ### 挂载分区remount
 
-```makefile
+```Java
 #这个是挂载的开关
 echo 1 > /sys/class/remount/need_remount
 adb root
@@ -1475,7 +1475,7 @@ adb remount
 
 这个文件的找寻可以直接mgrep zh_CN然后看应该是那个mk里面
 
-```makefile
+```Java
 #########################################################################
 #
 #                                                Languages
@@ -1495,14 +1495,14 @@ PRODUCT_LOCALES := en_US zh_CN en_AU en_IN fr_FR it_IT es_ES et_EE de_DE nl_NL c
 
 1. build/make/tools/buildinfo.sh
 
-```makefile
+```Java
 echo "ro.product.locale.language=zh"
 echo "ro.product.locale.region=CN"
 ```
 
 2. `frameworks/base/packages/SettingsProvider/res/values/defaults.xml`
 
-```makefile
+```Java
 <string name="config_default_system_locales" translatable="false">en-US</string>
 ```
 
@@ -1516,7 +1516,7 @@ echo "ro.product.locale.region=CN"
 
 `device/amlogic/p291_iptv/Kernel.mk`
 
-```makefile
+```Java
 KERNEL_DEVICETREE := gxlx2_p291 gxlx2_p291_2g gxlx2_p291_3g gxlx2_p295 gxlx2_p295_2g gxlx2_p295_3g gxlx3_az201_2g gxlx3_az202_2g gxlx3_az209_skt_2g gxlx3_az201_1g
 ```
 
@@ -1525,7 +1525,7 @@ KERNEL_DEVICETREE := gxlx2_p291 gxlx2_p291_2g gxlx2_p291_3g gxlx2_p295 gxlx2_p29
 
 ## [build.prop](https://link.zhihu.com/?target=https%3A//www.jianshu.com/p/dd6cca4ec27d)
 
-```makefile
+```Java
 # begin build properties （开始设置系统性能）
 # autogenerated （通过设置形成系统信息）
 ro.build.id=DEMO01 （示例版本 ID）
@@ -1640,7 +1640,7 @@ dalvik.vm.stack-trace-file=/data/anr/traces.txt
 
 `frameworks/base/packages/SettingsProvider/res/values/defaults.xml`
 
-```makefile
+```Java
 <bool name="def_wifi_on">true</bool>
 ```
 
@@ -1648,7 +1648,7 @@ dalvik.vm.stack-trace-file=/data/anr/traces.txt
 
 `device/amlogic/ohm/wifibt.build.config.trunk.mk`
 
-```makefile
+```Java
 ########################################################################
 #
 #                      CONFIG_WIFI_MODULES
@@ -1721,7 +1721,7 @@ WifiManager里面是connect方法调用了connectInternal方法，然后connectI
 
 packages/apps/Settings/AndroidManifest.xml
 
-```makefile
+```Java
 注释掉所有的这一行就行了
   <!-- <category android:name="android.intent.category.HOME" /> -->  
 ```
@@ -1740,7 +1740,7 @@ packages/apps/Settings/AndroidManifest.xml
 
 因此这里需要在源码中加入对返回键的监听，代码如下
 
-```makefile
+```Java
 --- a/packages/apps/Settings/src/com/android/settings/SettingsActivity.java
 +++ b/packages/apps/Settings/src/com/android/settings/SettingsActivity.java
 @@ -71,6 +71,8 @@ import com.google.android.setupcompat.util.WizardManagerHelper;
@@ -1786,7 +1786,7 @@ packages/apps/Settings/AndroidManifest.xml
 
 阴影框：`packages/apps/Settings/src/com/android/settings/bluetooth/BluetoothDevicePreference.java`
 
-```makefile
+```Java
 @@ -47,6 +47,7 @@ import com.android.settingslib.core.instrumentation.MetricsFeatureProvider;
 
  import java.lang.annotation.Retention;
@@ -1817,7 +1817,7 @@ packages/apps/Settings/AndroidManifest.xml
 
 点击事件：`packages/apps/Settings/src/com/android/settings/bluetooth/BluetoothDevicePreference.java`
 
-```makefile
+```Java
 @@ -48,6 +48,7 @@ import com.android.settingslib.core.instrumentation.MetricsFeatureProvider;
  import java.lang.annotation.Retention;
  import java.lang.annotation.RetentionPolicy;
@@ -1851,7 +1851,7 @@ packages/apps/Settings/AndroidManifest.xml
 
 在`packages/apps/Settings/res/xml/network_and_internet.xml`有好几个是`MasterSwitchPreference`类型的，这里我们统一修改`packages/apps/Settings/src/com/android/settings/widget/MasterSwitchPreference.java`
 
-```makefile
+```Java
 @@ -30,6 +30,7 @@ import androidx.preference.PreferenceViewHolder;
  import com.android.settings.R;
  import com.android.settingslib.RestrictedLockUtils.EnforcedAdmin;
@@ -1885,7 +1885,7 @@ packages/apps/Settings/AndroidManifest.xml
 
 这个是xml中的`com.android.settingslib.RestrictedPreference` ，比如`packages/apps/Settings/res/xml/network_and_internet.xml`中的`vpn_settings` 就是这一类，这种直接将这个Preference改了。
 
-```makefile
+```Java
 --- a/packages/apps/Settings/res/xml/connected_devices.xml
 +++ b/packages/apps/Settings/res/xml/connected_devices.xml
 @@ -41,7 +41,7 @@
@@ -1921,7 +1921,7 @@ diff --git a/packages/apps/Settings/res/xml/network_and_internet.xml b/packages/
 
 `packages/apps/Settings/src/com/android/settings/deviceinfo/storage/StorageSummaryDonutPreference.java`
 
-```makefile
+```Java
 @@ -62,7 +62,13 @@ public class StorageSummaryDonutPreference extends Preference implements View.On
      @Override
      public void onBindViewHolder(PreferenceViewHolder view) {
@@ -1976,7 +1976,7 @@ WIFI热点功能里面 右边有一个二维码按钮，是用来显示热点二
 
 ## defaults.xml
 
-```makefile
+```Java
 <resources>
     <bool name="def_dim_screen">true</bool>自动关屏        开
     <integer name="def_screen_off_timeout">30000</integer> Android睡眠时间为1分钟
@@ -2190,7 +2190,7 @@ A/B升级关键的 TAG 是 `update_engine` 。
 
 升级时校验失败，log：
 
-```makefile
+```Java
 04-12 16:34:43.879   653   653 E update_engine: Cannot create update snapshots with overlayfs setup. Run `adb enable-verity`, reboot, then try again.
 04-12 16:34:43.881   653   653 E update_engine: [ERROR:dynamic_partition_control_android.cc(971)] Cannot create update snapshots: Error
 04-12 16:34:43.884   653   653 E update_engine: [ERROR:dynamic_partition_control_android.cc(516)] PrepareSnapshotPartitionsForUpdate failed in Android mode
