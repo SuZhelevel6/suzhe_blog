@@ -24,9 +24,6 @@ importers:
         specifier: ^3.5.6
         version: 3.5.8(typescript@5.6.2)
     devDependencies:
-      animejs:
-        specifier: ^3.2.1
-        version: 3.2.2
       mermaid:
         specifier: ^10.9.1
         version: 10.9.1
@@ -900,9 +897,6 @@ packages:
   algoliasearch@5.45.0:
     resolution: {integrity: sha512-wrj4FGr14heLOYkBKV3Fbq5ZBGuIFeDJkTilYq/G+hH1CSlQBtYvG2X1j67flwv0fUeQJwnWxxRIunSemAZirA==}
     engines: {node: '>= 14.0.0'}
-
-  animejs@3.2.2:
-    resolution: {integrity: sha512-Ao95qWLpDPXXM+WrmwcKbl6uNlC5tjnowlaRYtuVDHHoygjtIPfDUoK9NthrlZsQSKjZXlmji2TrBUAVbiH0LQ==}
 
   argparse@1.0.10:
     resolution: {integrity: sha512-o5Roy6tNG4SL/FOkCAN6RzjiakZS25RLYFrcMttJqbdd8BWrnA+fGz57iN5Pb06pvBGvl5gQ0B48dJlslXvoTg==}
@@ -2659,8 +2653,6 @@ snapshots:
       '@algolia/requester-browser-xhr': 5.45.0
       '@algolia/requester-fetch': 5.45.0
       '@algolia/requester-node-http': 5.45.0
-
-  animejs@3.2.2: {}
 
   argparse@1.0.10:
     dependencies:

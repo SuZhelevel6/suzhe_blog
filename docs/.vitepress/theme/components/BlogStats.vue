@@ -34,36 +34,37 @@ function formatWordCount(count: number): string {
 <style scoped>
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
 
 @media (max-width: 640px) {
   .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 .stat-card {
-  padding: 20px;
+  padding: 20px 8px;
   text-align: center;
-  border-radius: 12px;
-  background: var(--vp-c-bg);
+  border-radius: 18px;
+  background: var(--vp-c-bg-elv);
   border: 1px solid var(--vp-c-divider);
 }
 
 .stat-number {
-  font-size: 2rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, #ff6b9d, #c44eff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--vp-c-brand-1);
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
-  font-size: 0.9rem;
+  font-size: .8125rem;
+  line-height: 1.5;
   color: var(--vp-c-text-2);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 </style>

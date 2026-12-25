@@ -47,9 +47,10 @@ function scanDir(dir: string, stats: Stats) {
         scanDir(filePath, stats)
       }
     } else if (file.endsWith('.md') && file !== 'index.md' && file !== 'AboutMe.md') {
-      stats.totalArticles++
-
       const content = fs.readFileSync(filePath, 'utf-8')
+      if (!content.trim()) continue
+
+      stats.totalArticles++
       stats.totalWords += countWords(content)
 
       // 统计 Android 相关文章
@@ -74,4 +75,6 @@ export default {
   }
 }
 
+// VitePress 在构建时将 load 的返回值导出为 data。
+export declare const data: Stats
 export type { Stats }

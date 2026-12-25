@@ -22,7 +22,6 @@
     "doc": "docs"
   },
   "devDependencies": {
-    "animejs": "^3.2.1",
     "mermaid": "^10.9.1",
     "pagefind": "^1.1.0",
     "sass": "^1.76.0",

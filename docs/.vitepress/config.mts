@@ -48,7 +48,8 @@ export default defineConfig({
     ['meta', { name: 'twitter:description', content: siteDescription }],
 
     // 移动端优化
-    ['meta', { name: 'theme-color', content: '#4dc2ff' }],
+    ['meta', { name: 'theme-color', content: '#050b17', media: '(prefers-color-scheme: dark)' }],
+    ['meta', { name: 'theme-color', content: '#daeaff', media: '(prefers-color-scheme: light)' }],
     ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
     ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'default' }],
   ],
