@@ -269,10 +269,6 @@ html:has(.suzhe-site dialog[open]) {
     z-index: 0;
     pointer-events: none;
     isolation: isolate;
-    background: linear-gradient(140deg, #c1ddf7, #e7f1ff 49%, #f9fbff);
-  }
-  html.dark &.suzhe-home .field {
-    background: linear-gradient(#080f20, #0b1e40);
   }
   .field canvas[hidden] {
     display: none;
@@ -328,9 +324,9 @@ html:has(.suzhe-site dialog[open]) {
   }
   .signature {
     position: absolute;
-    left: 53.2%;
-    top: 40.5%;
-    width: min(80vw, 139svh);
+    left: 50%;
+    top: 36%;
+    width: min(77vw, 122svh);
     transform: translate(-50%, -50%);
     pointer-events: none;
     aspect-ratio: 1330/456;
@@ -338,11 +334,11 @@ html:has(.suzhe-site dialog[open]) {
   .statement {
     position: absolute;
     left: var(--side);
-    top: calc(40.5% + min(6.9vw, 12.4svh));
+    top: calc(36% + min(12vw, 19svh) + 1.8svh);
     will-change: opacity, transform;
   }
   &.suzhe-home h1 {
-    font-size: clamp(59px, min(6.6vw, 11.5svh), 146px);
+    font-size: clamp(54px, min(6.2vw, 10.5svh), 140px);
     line-height: 1.1;
     letter-spacing: -0.055em;
     font-weight: 760;
@@ -367,8 +363,9 @@ html:has(.suzhe-site dialog[open]) {
   }
   .byline {
     position: absolute;
+    display: block;
     right: var(--side);
-    bottom: 18%;
+    bottom: 16%;
     text-align: right;
   }
   .byline strong {
@@ -485,8 +482,10 @@ html:has(.suzhe-site dialog[open]) {
     color: var(--dim);
     font-size: clamp(14px, 1.13vw, 21px);
     line-height: 1.7;
-    max-width: 24em;
-    text-wrap: pretty;
+    max-width: 23em;
+    span {
+      display: inline-block;
+    }
   }
   .guide {
     display: flex;
@@ -774,12 +773,10 @@ html:has(.suzhe-site dialog[open]) {
       height: max(656px, 95svh);
     }
     .signature {
-      width: 96vw;
-      left: 50%;
-      top: 39%;
+      width: 90vw;
     }
     &.suzhe-home h1 {
-      font-size: 8.3vw;
+      font-size: 7.5vw;
     }
     .byline {
       bottom: 14%;
@@ -867,9 +864,8 @@ html:has(.suzhe-site dialog[open]) {
       height: max(625px, 98svh);
     }
     .signature {
-      width: 100vw;
+      width: 94vw;
       top: 34%;
-      left: 50.2%;
     }
     &.suzhe-home h1 {
       font-size: clamp(39px, 11vw, 66px);
@@ -908,9 +904,9 @@ html:has(.suzhe-site dialog[open]) {
       min-height: 396px;
     }
     .primary img {
-      width: 98%;
-      bottom: 4%;
-      right: -15%;
+      width: min(91%, 350px);
+      bottom: 15%;
+      right: -5%;
     }
     .primary h2 {
       font-size: clamp(26px, 7.5vw, 34px);
@@ -986,7 +982,7 @@ html:has(.suzhe-site dialog[open]) {
       width: min(72vw, 705px);
     }
     .statement {
-      top: 49%;
+      top: 58%;
     }
     &.suzhe-home h1 {
       font-size: 53px;
@@ -1039,7 +1035,7 @@ html:has(.suzhe-site dialog[open]) {
   }
   @media (max-width: 650px) and (min-height: 720px) {
     .signature {
-      top: 37.5%;
+      top: 35%;
     }
     &.suzhe-home h1 {
       font-size: clamp(39px, 11.9vw, 65px);
@@ -1097,17 +1093,17 @@ html:has(.suzhe-site dialog[open]) {
   }
   @media (max-aspect-ratio: 1/1) {
     .statement {
-      top: calc(39% + 7.8vw);
+      top: calc(36% + 14vw + 2svh);
     }
   }
   @media (max-width: 650px) {
     .statement {
-      top: calc(34% + 8.2vw);
+      top: calc(34% + 15vw + 15px);
     }
   }
   @media (max-width: 650px) and (min-height: 720px) {
     .statement {
-      top: calc(37.5% + 8vw);
+      top: calc(35% + 15vw + 3svh);
     }
   }
 

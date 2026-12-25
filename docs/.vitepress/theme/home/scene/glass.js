@@ -1,5 +1,6 @@
 import { createGeometry, createStaticSignature, lettering, rotate, smooth } from './geometry.js'
 import { opticalPasses } from './optics.js'
+import { createGlacier, full, linkProgram, pixelRatioFor } from './glacier.js'
 
 // Track every allocation immediately, even when a later pass fails to link.
 function createRenderer(canvas, gl) {
@@ -24,32 +25,11 @@ function createRenderer(canvas, gl) {
   }
 
   function program(vertex, fragment) {
-    const prg = keep(gl.createProgram(), gl.deleteProgram)
-    function attach(type, code) {
-      const shader = gl.createShader(type)
-      if (!shader) throw new Error('Unable to allocate WebGL shader')
-      try {
-        gl.shaderSource(shader, code)
-        gl.compileShader(shader)
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-          throw new Error(gl.getShaderInfoLog(shader))
-        gl.attachShader(prg, shader)
-      } finally {
-        gl.deleteShader(shader)
-      }
-    }
-    attach(gl.VERTEX_SHADER, vertex)
-    attach(gl.FRAGMENT_SHADER, fragment)
-    gl.bindAttribLocation(prg, 0, 'pos')
-    gl.bindAttribLocation(prg, 1, 'normal')
-    gl.linkProgram(prg)
-
-    if (!gl.getProgramParameter(prg, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(prg))
+    const prg = keep(linkProgram(gl, vertex, fragment), gl.deleteProgram)
     const info = { prg }
     for (const key of [
       'viewSize',
       'frame',
-      'night',
       'lamp',
       'origin',
       'placement',
@@ -74,6 +54,7 @@ function createRenderer(canvas, gl) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depth)
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     return { framebuffer, depth, texture }
@@ -81,7 +62,17 @@ function createRenderer(canvas, gl) {
 
   function resizeTarget(target, width, height, internalFormat, format) {
     gl.bindTexture(gl.TEXTURE_2D, target.texture)
-    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, width, height, 0, format, gl.UNSIGNED_BYTE, null)
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      internalFormat,
+      width,
+      height,
+      0,
+      format,
+      gl.UNSIGNED_BYTE,
+      null,
+    )
     gl.bindRenderbuffer(gl.RENDERBUFFER, target.depth)
     gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height)
     gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer)
@@ -93,8 +84,9 @@ function createRenderer(canvas, gl) {
 
   let back, object, word, composite, highlights, streaks, vao, plate, mask, pieces, accents
   function setup() {
-    const { full, environment, mesh, surface, charms, copy } = opticalPasses
-    back = program(full, environment)
+    const { mesh, surface, charms, copy } = opticalPasses
+    back = createGlacier(gl)
+    resources.push(back.dispose)
     object = program(mesh, charms)
     word = program(mesh, surface)
     composite = program(full, copy)
@@ -121,25 +113,26 @@ function createRenderer(canvas, gl) {
     mask = createTarget(gl.LINEAR_MIPMAP_LINEAR)
   }
 
-  let W0, H0, pixelRatio, sw, sh, mw, mh
+  let W0, H0, pixelRatio, mw, mh
+  let iceTime = -Infinity,
+    iceNight,
+    iceStrength
   function resize(width, height, dpr) {
     if (W0 === width && H0 === height && dpr === pixelRatio) return
     W0 = width
     H0 = height
     pixelRatio = dpr
-    // Bound fill rate on Retina displays. The full-resolution glass samples
-    // a slightly smaller background image and a one-channel highlight mask.
-    const ratio = Math.min(dpr, 2.5, Math.sqrt(3300000 / (W0 * H0)))
-    const factor = Math.min(ratio, 1.6, Math.sqrt(1360000 / (W0 * H0)))
+    iceTime = -Infinity
+    // Only the glint mask is downsampled. Refraction and final composition
+    // share the same device-pixel grid, including the finest ice edges.
+    const ratio = pixelRatioFor(W0, H0, dpr)
     const maskScale = Math.min(1.45, Math.sqrt(1120000 / (W0 * H0)))
     const pixels = (value) => Math.max(1, Math.round(value))
     canvas.width = pixels(W0 * ratio)
     canvas.height = pixels(H0 * ratio)
-    sw = pixels(W0 * factor)
-    sh = pixels(H0 * factor)
     mw = pixels(W0 * maskScale)
     mh = pixels(H0 * maskScale)
-    resizeTarget(plate, sw, sh, gl.RGBA, gl.RGBA)
+    resizeTarget(plate, canvas.width, canvas.height, gl.RGBA, gl.RGBA)
     resizeTarget(mask, mw, mh, gl.R8, gl.RED)
   }
   function draw(prg, obj, basis, x, y, z, scale) {
@@ -156,7 +149,7 @@ function createRenderer(canvas, gl) {
     drops.push({ u, v, t, type: spawned++ % 3 })
   }
   function rain(t, p, still) {
-    if (still || p > 0.52) return
+    if (still || p > 0.52 || !drops.length) return
     const base = Math.max(16, Math.min(W0 * 0.029, H0 * 0.047, 41)) * (1 - smooth(0.13, 0.51, p))
     function tumble(kind, x, y, angle, size, phase) {
       draw(
@@ -168,26 +161,6 @@ function createRenderer(canvas, gl) {
         0,
         size,
       )
-    }
-    // Offsets deliberately put the objects into different stages of free fall.
-    for (let i = 0; i < 2; i++) {
-      const q = t / 8.9 + [0.49, 0.9][i],
-        cycle = Math.floor(q),
-        u = q - cycle
-      const vx = [0.239, 0.659, 0.458, 0.844, 0.307, 0.546, 0.376, 0.792][(i + cycle * 3) % 8]
-      const v = -0.105 + 1.26 * (0.28 * u + 0.72 * u * u)
-      const x = W0 * (vx + 0.032 * Math.sin(u * 4.8 + i * 2 + cycle * 4))
-      const y = H0 * (v - p * 0.72)
-      const k = (cycle + i) % 3
-      // Give the header and the two lines of type a quiet band.
-      const belowNav = smooth(Math.min(77, H0 * 0.115), Math.min(145, H0 * 0.18), y)
-      const inType =
-        (1 - smooth(0.42, 0.62, x / W0)) * smooth(0.405, 0.53, y / H0) * (1 - smooth(0.69, 0.84, y / H0))
-      const atCaption =
-        smooth(0.62, 0.76, x / W0) * smooth(0.6, 0.73, y / H0) * (1 - smooth(0.85, 0.98, y / H0))
-      const scale = belowNav * (1 - 0.86 * inType) * (1 - 0.92 * atCaption)
-      if (scale > 0.025 && y < H0 + base * 2)
-        tumble(k, x, y, t * 0.78 + i, base * scale * [1.09, 0.86][i], 2.91 * i)
     }
     for (let i = drops.length - 1; i >= 0; i--) {
       const a = drops[i],
@@ -253,20 +226,33 @@ function createRenderer(canvas, gl) {
       gl.uniform2fv(program.lamp, lamp)
       gl.uniform1f(program.wordWidth, scene.width)
       gl.uniform2f(program.frame, night, scroll)
-      if (program === back) gl.uniform1f(program.night, night)
     }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, plate.framebuffer)
-    gl.bindTexture(gl.TEXTURE_2D, null)
-    gl.viewport(0, 0, sw, sh)
-    gl.disable(gl.DEPTH_TEST)
-    gl.bindVertexArray(null)
-    use(back)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
-    gl.enable(gl.DEPTH_TEST)
-    gl.clear(gl.DEPTH_BUFFER_BIT)
-    gl.bindVertexArray(vao)
-    use(object)
-    rain(t, p, still)
+    // A moving pointer can redraw the signature at 120 Hz. Reuse the
+    // refraction texture between the much slower changes in the ice.
+    const strength = 0.84 - 0.32 * smooth(0.1, 0.84, p)
+    if (
+      Math.abs(t - iceTime) >= 0.03 ||
+      iceNight !== night ||
+      iceStrength !== strength ||
+      drops.length
+    ) {
+      iceTime = t
+      iceNight = night
+      iceStrength = strength
+      gl.bindFramebuffer(gl.FRAMEBUFFER, plate.framebuffer)
+      gl.bindTexture(gl.TEXTURE_2D, null)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.disable(gl.DEPTH_TEST)
+      gl.bindVertexArray(null)
+      back.draw(t, night, strength)
+      if (drops.length) {
+        gl.enable(gl.DEPTH_TEST)
+        gl.clear(gl.DEPTH_BUFFER_BIT)
+        gl.bindVertexArray(vao)
+        use(object)
+        rain(t, p, still)
+      }
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.bindTexture(gl.TEXTURE_2D, plate.texture)
     gl.viewport(0, 0, canvas.width, canvas.height)

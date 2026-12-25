@@ -2,44 +2,51 @@
   --ease-out: cubic-bezier(0.2, 0.78, 0.28, 1);
   --spring: cubic-bezier(0.21, 1.25, 0.29, 1);
   --mono: 'Maple Mono Normal NF CN', 'SFMono-Regular', Consolas, monospace;
-  &:not(.suzhe-home, .suzhe-reader) .field {
-    background: linear-gradient(180deg, #c6dcf6, #edf5ff 65%, #f7fbff);
+  // Also visible while WebGL starts, or if hardware acceleration is unavailable.
+  .field {
+    --ice:
+      radial-gradient(ellipse 80% 80% at 8% -15%, #98cffc, #c6e5ff 55%, transparent 56%),
+      radial-gradient(ellipse 65% 85% at 108% 116%, #86edec, #b1dafa 69%, transparent 70%),
+      linear-gradient(145deg, #d0eeff, #effaff 54%, #d3dbff);
+    background: var(--ice);
   }
-  &:not(.suzhe-home, .suzhe-reader) .field::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity var(--t);
-    background: linear-gradient(#070d19, #101d36 90%);
-  }
-  html.dark &:not(.suzhe-home, .suzhe-reader) .field::before {
-    opacity: 1;
-  }
-  &:not(.suzhe-home, .suzhe-reader) .registration:before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, currentColor 1px, transparent 1px) 0 0 / calc(100% / 3) 100%;
-    opacity: 0.078;
-    border-right: 1px solid;
-    mask-image: linear-gradient(transparent, #000 7%, #000 85%, transparent);
+  html.dark & .field {
+    --ice:
+      radial-gradient(ellipse 80% 80% at 8% -15%, #0c457c, #152d5a 55%, transparent 56%),
+      radial-gradient(ellipse 65% 85% at 108% 116%, #105a77, #143b6e 69%, transparent 70%),
+      linear-gradient(145deg, #0f2441, #0b1429 54%, #1c214b);
   }
   &.suzhe-reader .field {
     background: var(--vp-c-bg);
     transition: background-color var(--t);
   }
-  &.suzhe-reader .registration {
-    display: none;
-  }
   &.suzhe-reader .field:before {
     content: '';
     display: block;
     height: 335px;
-    background: linear-gradient(color-mix(in srgb, var(--blue) 6%, transparent), transparent);
+    background: var(--ice);
+    mask-image: linear-gradient(black, transparent);
+    opacity: .24;
+  }
+  html.dark &.suzhe-reader .field:before {
+    opacity: .32;
   }
   .nav-sections {
     position: relative;
+  }
+  .scene-credit {
+    flex-basis: 100%;
+    font-size: 12px;
+    line-height: 1.7;
+    a {
+      display: inline;
+      text-decoration: underline;
+      text-decoration-color: var(--edge);
+      text-underline-offset: 3px;
+    }
+    a:hover {
+      color: var(--blue);
+    }
   }
   .about-body,
   .sz-collection,
@@ -179,15 +186,11 @@
     .icon {
       margin-left: 0;
     }
-    img {
+    .ice-cube {
       width: 41%;
-      height: auto;
+      height: 100%;
       position: absolute;
       right: 2%;
-      transition: transform 0.82s var(--ease-out);
-    }
-    &:is(:hover, :focus-visible) img {
-      transform: scale(1.08) rotate(-12deg);
     }
   }
   .categories a:active {
@@ -223,7 +226,7 @@
     font-weight: 650;
   }
   @media (max-width: 950px) {
-    .categories .ai-entry img {
+    .categories .ai-entry .ice-cube {
       width: 39%;
       right: 1%;
     }
@@ -235,7 +238,7 @@
     .categories .ai-entry {
       min-height: 134px;
     }
-    .categories .ai-entry img {
+    .categories .ai-entry .ice-cube {
       right: 4%;
       width: min(38%, 144px);
     }

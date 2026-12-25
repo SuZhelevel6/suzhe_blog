@@ -4,7 +4,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 import ArticleList from './ArticleList.vue'
 import SiteFrame from './SiteFrame.vue'
 import chip from './chip.svg'
-import orbit from './ai-orbit.svg'
+import IceCube from '../components/IceCube.vue'
 
 const { isDark } = useData()
 const frame = ref<InstanceType<typeof SiteFrame>>()
@@ -32,6 +32,7 @@ onUnmounted(() => scene?.dispose())
     <template #backdrop><canvas id="glass"></canvas></template>
     <template #default="{ pages }">
       <section class="hero" aria-label="SuZhe，苏柘的知识库">
+        <div class="registration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="signature" aria-hidden="true"><span v-if="!ready">SuZhe</span></div>
         <div class="statement">
           <h1>去发光，<br />而不是被照亮<span>。</span></h1>
@@ -53,7 +54,7 @@ onUnmounted(() => scene?.dispose())
           <div class="lead">
             <p class="kicker">ANDROID SYSTEM</p>
             <h2><a :href="withBase('/android-system/')">Android 系统开发</a></h2>
-            <p class="intro">从 Bootloader 到应用层，探索 Android 系统的启动与运行。</p>
+            <p class="intro">从 Bootloader 到应用层，<span>探索 Android 系统的启动与运行。</span></p>
           </div>
           <img :src="chip" width="960" height="600" alt="分层悬浮的玻璃芯片" decoding="async" />
           <a class="guide" :href="withBase('/android-system/embedded-guide/')"
@@ -61,14 +62,15 @@ onUnmounted(() => scene?.dispose())
           ></a>
         </article>
         <div class="categories">
-          <a class="ai-entry" :href="withBase('/ai/')">
+          <!-- Let the cube cancel a drag before the link follows a regular click. -->
+          <a class="ai-entry vp-raw" :href="withBase('/ai/')" draggable="false">
             <div>
               <h3>
                 AI 专栏 <svg class="icon" aria-hidden="true"><use href="#sz-up-right" /></svg>
               </h3>
               <p>智能体与 AI 编程实践</p>
             </div>
-            <img :src="orbit" width="160" height="160" alt="" decoding="async" />
+            <IceCube />
           </a>
           <a :href="withBase('/android-app/')">
             <svg class="cat-icon" viewBox="0 0 40 40">

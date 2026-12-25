@@ -142,6 +142,7 @@ export function createGeometry() {
       }
       if (lo > 0) faceCap(base + lo * sides, points[lo - cap], bands[lo].tangent, -1)
       if (hi < bands.length - 1) faceCap(base + hi * sides, points[hi - cap], bands[hi].tangent, 1)
+      const shellStart = ix.length
       for (let k = lo; k < hi; k++) {
         const cur = base + k * sides
         for (let i = 0; i < sides; i++) {
@@ -151,6 +152,9 @@ export function createGeometry() {
         }
       }
       obj.count = ix.length - obj.first
+      // The cut faces are internal until the pieces separate. Rendering them
+      // through an assembled stroke leaves fine seams in the glass highlights.
+      obj.shell = { origin: obj.origin, first: shellStart, count: ix.length - shellStart }
       pieces.push(obj)
     }
   }
@@ -273,7 +277,8 @@ export function lettering(scene, pieces, W0, H0) {
         base[1] * size +
         Math.sin(seed + gather * 2) * burst * extent * 0.14 * (1 - gather) +
         trail * extent * (0.069 * Math.sin(seed) - 0.018)
-      transforms.push([part, matrix, x, y, base[2] * size + burst * Math.sin(seed) * 58, size])
+      const mesh = burst ? part : part.shell
+      transforms.push([mesh, matrix, x, y, base[2] * size + burst * Math.sin(seed) * 58, size])
     }
   }
   return transforms

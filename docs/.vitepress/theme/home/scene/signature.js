@@ -53,7 +53,7 @@ export const shape = (x, y, z) => [
   z,
 ]
 
-// Shared by the glass scene's fallback and the author card.
+// Use the same silhouette for the static fallback.
 export function signaturePath() {
   const point = (x, y) => shape(x, y, 0).slice(0, 2).map(Math.round).join(' ')
   return strokes

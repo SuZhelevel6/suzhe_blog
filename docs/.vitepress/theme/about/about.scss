@@ -1,22 +1,6 @@
 .suzhe-about {
-  // Let the pass hang from behind the navigation without obscuring its links.
   main {
     overflow-x: clip;
-  }
-  .bar {
-    padding: 0 9px 0 21px;
-  }
-  @media (max-width: 650px) {
-    > header {
-      padding-inline: 12px;
-    }
-    .bar {
-      padding: 0 6px 0 14px;
-    }
-  }
-  .bar::before {
-    opacity: 1;
-    background: color-mix(in srgb, var(--mist) 65%, var(--panel));
   }
 
   .about-body {
@@ -24,17 +8,12 @@
     margin: auto;
   }
   .introduction {
-    clip-path: inset(calc(clamp(16px, 3.5svh, 40px) + 27px) -14% -16%);
-    display: grid;
-    grid-template-columns: 54% 46%;
-    grid-template-areas: 'hello badge' 'bio badge';
-    align-content: center;
-    padding-block: clamp(145px, 21svh, 214px) clamp(72px, 11svh, 134px);
-    min-height: min(80svh, 900px);
-  }
-  .greeting {
-    grid-area: hello;
-    align-self: end;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding-block: clamp(123px, 15svh, 178px) clamp(56px, 8svh, 105px);
   }
   .eyebrow {
     display: flex;
@@ -53,18 +32,47 @@
     box-shadow: 0 0 0 4px var(--vp-c-brand-soft);
   }
   .greeting h1 {
-    font-size: clamp(62px, 7.2vw, 110px);
+    font-size: clamp(56px, 6.8vw, 102px);
     line-height: 1.102;
     font-weight: 710;
     letter-spacing: -0.063em;
-    margin: 20px 0 25px -0.04em;
+    margin: 20px -0.45em 0 0;
   }
   .greeting h1 span {
     color: var(--blue);
   }
-  .bio {
-    grid-area: bio;
-    align-self: start;
+  .motto {
+    margin: clamp(18px, 2.6svh, 30px) 0 0;
+    font: 500 clamp(17px, 1.56vw, 23px) / 1.7 'Songti SC', 'Noto Serif CJK SC', serif;
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--ink) 73%, var(--blue));
+    span {
+      display: block;
+      position: relative;
+      width: fit-content;
+      margin-inline: auto;
+    }
+    span:first-child::before,
+    span:last-child::after {
+      position: absolute;
+      font: 1.7em/1 Georgia, serif;
+      color: var(--blue);
+      opacity: 0.65;
+    }
+    span:first-child::before {
+      content: '“';
+      right: 100%;
+      margin-right: 0.12em;
+    }
+    span:last-child::after {
+      content: '”';
+      left: 100%;
+      margin-left: -0.24em;
+    }
+  }
+  .greeting .eyebrow,
+  .contact-row {
+    justify-content: center;
   }
   .bio p,
   .notes-intro > p:not(.eyebrow) {
@@ -74,7 +82,12 @@
     text-wrap: pretty;
   }
   .bio p {
-    max-width: 28em;
+    max-width: 30em;
+    text-wrap: balance;
+    span {
+      display: inline-block;
+      white-space: nowrap;
+    }
   }
   .contact-row,
   .github,
@@ -288,17 +301,7 @@
   }
   @media (max-width: 740px) {
     .introduction {
-      clip-path: inset(38px -5% -16%);
-    }
-    .introduction {
-      grid-template-columns: 58% 42%;
-      grid-template-areas: 'hello badge' 'bio bio';
-      min-height: 0;
       padding-block: 125px 47px;
-      row-gap: 27px;
-    }
-    .greeting {
-      align-self: center;
     }
     .eyebrow {
       font-size: clamp(10px, 2.1vw, 12px);
@@ -310,14 +313,18 @@
       height: 5px;
     }
     .greeting h1 {
-      font-size: clamp(32px, 10vw, 62px);
-      margin: 14px 0 0;
+      font-size: clamp(32px, 11vw, 62px);
+      margin-top: 14px;
       line-height: 1.17;
+    }
+    .motto {
+      font-size: clamp(13px, 4vw, 17px);
+      letter-spacing: 0.02em;
     }
     .bio p,
     .notes-intro > p:not(.eyebrow) {
       font-size: 15px;
-      max-width: 100%;
+      max-width: 28em;
     }
     .contact-row {
       margin-top: 22px;
@@ -357,6 +364,9 @@
     }
   }
   @media (max-width: 380px) {
+    .bio p {
+      font-size: clamp(13px, 4.1vw, 15px);
+    }
     .github {
       padding-inline: 13px;
       gap: 5px;

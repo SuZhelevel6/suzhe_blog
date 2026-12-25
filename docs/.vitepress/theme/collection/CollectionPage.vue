@@ -3,14 +3,13 @@ import { computed } from 'vue'
 import { withBase } from 'vitepress'
 import SiteFrame from '../home/SiteFrame.vue'
 import { categories } from '../home/articles'
-import orbit from '../home/ai-orbit.svg'
+import IceCube from '../components/IceCube.vue'
 import chip from '../home/chip.svg'
 import TopicList from './TopicList.vue'
 
 const props = defineProps<{ collection: string }>()
 const category = computed(() => categories.find((item) => item.id === props.collection)!)
 const others = computed(() => categories.filter((item) => item.id !== props.collection))
-const illustrations: Record<string, string> = { ai: orbit, 'android-system': chip }
 
 // 栏目标识沿用首页的线性图标。
 const glyphs: Record<string, string> = {
@@ -35,12 +34,8 @@ const glyphs: Record<string, string> = {
           <h1>{{ category.title }}</h1>
           <p>{{ category.description }}</p>
         </div>
-        <img
-          v-if="illustrations[collection]"
-          class="collection-art"
-          :src="illustrations[collection]"
-          alt=""
-        />
+        <IceCube v-if="collection === 'ai'" />
+        <img v-else-if="collection === 'android-system'" class="collection-art" :src="chip" alt="" />
         <div v-else class="collection-mark" aria-hidden="true">
           <svg viewBox="0 0 40 40"><path :d="glyphs[collection]" /></svg>
         </div>

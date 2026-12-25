@@ -3,6 +3,7 @@ import { useData, withBase } from 'vitepress'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { data as stats } from '../../../stats.data'
 import HomeSearch from './HomeSearch.vue'
+import GlacierField from '../components/GlacierField.vue'
 import { articles, categories, categoryId, isArticle } from './articles'
 
 defineProps<{ about?: boolean; reader?: boolean }>()
@@ -79,8 +80,9 @@ defineExpose({ host })
       </defs>
     </svg>
     <div class="field" aria-hidden="true" data-pagefind-ignore="all">
-      <slot name="backdrop" />
-      <div class="registration"><i></i><i></i><i></i><i></i></div>
+      <slot name="backdrop">
+        <GlacierField v-if="!reader" />
+      </slot>
     </div>
     <a data-pagefind-ignore="all" class="skip vp-raw" :href="home ? '#writing' : '#top'">{{
       home ? '跳到文章列表' : '跳到正文'
@@ -178,6 +180,17 @@ defineExpose({ host })
           >回到顶部<svg class="icon" aria-hidden="true"><use href="#sz-arrow" /></svg
         ></a>
       </div>
+      <small v-if="home || about || (!reader && section === 'ai')" class="scene-credit">
+        动效改编自
+        <a v-if="about" href="https://community.spline.design/file/e41b79f5-7a6d-4123-814b-7d2e60ce7c44"
+          >AiData Model Interaction · @BigLoong</a
+        >
+        <a v-else href="https://community.spline.design/file/02cb429e-740b-43c8-a4e6-97ee6de7f9f8"
+          >Interactive AI website · @sanketnkhairnar21</a
+        >
+        · <a href="https://spline.design/">Made with Spline</a>
+        · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </small>
     </footer>
     <HomeSearch data-pagefind-ignore="all" ref="search" :pages="pages" />
   </div>

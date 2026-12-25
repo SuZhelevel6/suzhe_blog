@@ -7,35 +7,6 @@ uniform vec2 lamp;
 uniform vec2 frame; // dark theme weight and scroll in screens
 float gauss(float n){return exp(-n*n);}
 `
-const full = `#version 300 es
-out vec2 coord;
-void main(){
-  coord=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
-  gl_Position=vec4(coord*2.-1.,0.,1.);
-}`
-// Static field. Only the material shader below receives the pointer.
-const environment = `#version 300 es
-precision highp float;
-in vec2 coord;
-uniform vec2 viewSize;
-uniform float night;
-out vec4 pixel;
-void main(){
-  float y=1.-coord.y;
-  vec3 day=mix(vec3(.751,.859,.978),vec3(.957,.978,.998),smoothstep(-.25,1.05,y));
-  vec3 deep=mix(vec3(.024,.044,.084),vec3(.062,.112,.216),smoothstep(-.18,1.24,y));
-  vec3 col=mix(day,deep,night);
-  // The same fine rules are visible through the refractive strokes.
-  float edge=clamp(viewSize.x*.055,24.,115.);
-  if(viewSize.x<650.)edge=viewSize.x*.057;
-  float cell=(viewSize.x-2.*edge)/3.;
-  float offset=(coord.x*viewSize.x-edge)/cell;
-  float rule=abs(fract(offset+.5)-.5)*cell;
-  float grid=(1.-smoothstep(.15,.9,rule))*smoothstep(.14,.22,y)*(1.-smoothstep(.75,.87,y));
-  col+=mix(-.048,.05,night)*grid;
-  col+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.004;
-  pixel=vec4(col,1.);
-}`
 const copy = `#version 300 es
 precision highp float;
 in vec2 coord;
@@ -149,12 +120,12 @@ void main(){
       // Transmission can absorb light but never add blue to a dark backdrop.
       float height=localY-.067*n.y+.032*n.x;
       float f=smoothstep(.015,.996,height);
-      vec3 absorption=mix(vec3(.275,.176,.083),vec3(.097,.088,.077),f);
+      vec3 absorption=mix(vec3(.43,.23,.056),vec3(.13,.10,.072),f);
       vec3 col=glass*exp(-absorption*depth*mix(1.,.34,night));
 
       // Broad, neutral reflections on the shoulders preserve a clear centre.
       float fresnel=.039+.87*pow(rim,2.32);
-      vec3 sky=mix(vec3(.57,.67,.80),vec3(.41,.48,.58),night);
+      vec3 sky=mix(vec3(.49,.67,.89),vec3(.33,.52,.77),night);
       float top=smoothstep(-.84,.82,-n.y-n.x*.51);
       vec3 studio=mix(sky*.7,vec3(.925,.963,1.),top);
       col=mix(col,studio,fresnel);
@@ -181,8 +152,6 @@ void main(){
 const variant = (name) =>
   surface.replace('precision highp float;', '#define ' + name + '\nprecision highp float;')
 export const opticalPasses = {
-  full,
-  environment,
   copy,
   mesh,
   surface,

@@ -4,7 +4,7 @@ import { withBase } from 'vitepress'
 import SiteFrame from '../home/SiteFrame.vue'
 import { categories, categoryId, isArticle, type BlogEntry } from '../home/articles'
 import BlogStats from '../components/BlogStats.vue'
-import ProfilePass from './ProfilePass.vue'
+import RippleScene from './RippleScene.vue'
 
 const email = '2212294193@qq.com'
 const copied = ref('')
@@ -56,13 +56,17 @@ const interests = [
       <section class="introduction" aria-labelledby="about-title">
         <div class="greeting">
           <p class="eyebrow"><i aria-hidden="true"></i>Android Developer</p>
-          <h1 id="about-title">你好，<br />我是苏柘<span>。</span></h1>
+          <h1 id="about-title">你好，我是苏柘<span>。</span></h1>
+          <blockquote class="motto">
+            <span>当 AI 浪潮奔涌而来，唯有拥抱变革者，</span>
+            <span>方能驾驭时代的风帆，驶向星辰大海。</span>
+          </blockquote>
         </div>
-        <ProfilePass />
+        <RippleScene />
         <div class="bio">
           <p>
-            2001 年生，2023 年毕业。我是一名 Android
-            开发工程师，从系统底层到应用界面，都是我喜欢探索的地方。
+            <span>2001 年生，2023 年毕业。</span><span>我是一名 Android 开发工程师，</span><br />
+            从系统底层到应用界面，都是我喜欢探索的地方。
           </p>
           <div class="contact-row" aria-label="联系方式">
             <a class="github" href="https://github.com/SuZhelevel6" target="_blank" rel="noopener">

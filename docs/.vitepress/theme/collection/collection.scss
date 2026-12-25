@@ -63,6 +63,13 @@
     object-fit: contain;
     transform: scale(1.13);
   }
+  .collection-lead .ice-cube {
+    flex: none;
+    width: clamp(200px, 25vw, 336px);
+    height: auto;
+    aspect-ratio: 1;
+    margin: -2.6% 4% -2.6% 0;
+  }
 
   // 两层偏转的光学玻璃，与首页图标保持一致。
   .collection-mark {
@@ -429,7 +436,7 @@
       }
       p {
         font-size: 14px;
-        text-wrap: pretty;
+        text-wrap: balance;
       }
     }
     .collection-mark {
@@ -445,6 +452,10 @@
       top: 0;
       width: 29%;
       height: 86px;
+    }
+    .collection-lead .ice-cube {
+      width: 38%;
+      margin: 0 -3% 0 -4%;
     }
     .collection-topic,
     .collection-empty {
