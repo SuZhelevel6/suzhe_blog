@@ -14,11 +14,28 @@ export interface BlogEntry {
 }
 
 export const categories = [
-  { id: 'android-system', name: '系统' },
-  { id: 'android-app', name: '应用' },
-  { id: 'tech-notes', name: '杂谈' },
-  { id: 'resources', name: '资源' },
+  {
+    id: 'android-system',
+    name: '系统',
+    title: 'Android 系统',
+    description: '系统原理、系统定制与驱动开发',
+  },
+  { id: 'android-app', name: '应用', title: 'Android 应用', description: '应用组件、Jetpack 与架构实践' },
+  { id: 'ai', name: 'AI', title: 'AI 专栏', description: 'AI 编程工具、智能体与开发实践' },
+  {
+    id: 'tech-notes',
+    name: '杂谈',
+    title: '技术杂谈',
+    description: '编程语言、跨平台开发、项目与读书笔记',
+  },
+  { id: 'resources', name: '资源', title: '资源收藏', description: 'Git 使用技巧、常用命令和工具手册' },
 ]
+
+// Preserve published links while grouping the original AI articles under /ai/.
+export function categoryId(route: string) {
+  const path = route.replace(/^\//, '')
+  return path.startsWith('resources/ai/') ? 'ai' : path.split('/')[0]
+}
 
 export function isArticle({ route }: BlogEntry) {
   return !route.endsWith('/index') && route !== '/AboutMe'

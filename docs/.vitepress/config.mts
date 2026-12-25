@@ -4,12 +4,13 @@ import { defineConfig } from 'vitepress'
 import { blogTheme } from './blog-theme'
 // 导入导航栏配置
 import { nav } from './configs/nav'
+import { languages } from './configs/languages'
 
 // 站点基础信息
 const siteUrl = 'https://suzhelevel6.github.io/suzhe_blog'
 const siteTitle = 'SuZhe Blog - 苏柘的技术知识库'
-const siteDescription = 'Android 开发、Kotlin、Flutter 等技术笔记与项目总结'
-const siteKeywords = 'Android开发,Kotlin,Flutter,系统定制,技术博客,嵌入式Android'
+const siteDescription = '苏柘的 Android 系统与应用开发笔记、AI 编程实践、Kotlin 和 Flutter 项目总结'
+const siteKeywords = 'Android开发,AI 编程,Kotlin,Flutter,系统定制,技术博客,嵌入式Android'
 
 // Vitepress 默认配置
 // 详见文档：https://vitepress.dev/reference/site-config
@@ -21,6 +22,15 @@ export default defineConfig({
   title: "SuZhe Blog",
   description: siteDescription,
   lastUpdated: true,
+  appearance: { disableTransition: false },
+  scrollOffset: 112,
+  markdown: {
+    languages,
+    languageAlias: { gradle: 'groovy', kotin: 'kotlin' },
+  },
+  vite: {
+    css: { preprocessorOptions: { scss: { api: 'modern' } } },
+  },
 
   // Sitemap 配置
   sitemap: {

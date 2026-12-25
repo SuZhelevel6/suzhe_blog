@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { categories, isArticle, pageLink, type BlogEntry } from './articles'
+import { categories, categoryId, isArticle, pageLink, type BlogEntry } from './articles'
 
 const props = defineProps<{ pages: BlogEntry[] }>()
 const filters = [{ id: '', name: '全部' }, ...categories]
@@ -14,14 +14,14 @@ const tags = computed(() => [...new Set(props.pages.flatMap((post) => post.meta.
 const results = computed(() => {
   if (tag.value) return props.pages.filter((post) => post.meta.tag?.includes(tag.value))
   const id = filters[selected.value].id
-  return props.pages.filter(isArticle).filter(({ route }) => !id || route.startsWith('/' + id + '/'))
+  return props.pages.filter(isArticle).filter(({ route }) => !id || categoryId(route) === id)
 })
 const total = computed(() => Math.max(1, Math.ceil(results.value.length / pageSize)))
 const visible = computed(() => results.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 
 function category(post: BlogEntry) {
   if (post.meta.top) return '置顶'
-  return categories.find(({ id }) => post.route.startsWith('/' + id + '/'))?.name || '博客'
+  return categories.find(({ id }) => categoryId(post.route) === id)?.name || '博客'
 }
 
 function restore() {

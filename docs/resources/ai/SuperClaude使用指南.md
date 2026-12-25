@@ -1,3 +1,9 @@
+---
+title: SuperClaude 使用指南
+date: 2025-12-14T14:43:16+08:00
+tags: [AI, Claude Code]
+---
+
 # SuperClaude 使用指南
 
 > 将 Claude Code 转换为结构化开发平台的元编程配置框架

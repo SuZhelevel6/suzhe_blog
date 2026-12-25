@@ -1,0 +1,93 @@
+.suzhe-site .sz-reader .vp-doc div[class*='language-'] {
+  > button.code-wrap {
+    position: absolute;
+    z-index: 3;
+    top: 2px;
+    right: 47px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--dim);
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      pointer-events: none;
+    }
+    &[aria-pressed='true'] {
+      color: var(--blue);
+      background-color: var(--wash);
+    }
+  }
+
+  > button.code-wrap,
+  > button.copy {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      transform 0.26s var(--spring);
+    &:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: -3px;
+    }
+    &:active {
+      transform: scale(0.9);
+    }
+    @media (hover: hover) {
+      &:hover {
+        color: var(--blue);
+        background-color: var(--wash);
+      }
+    }
+    @media (pointer: coarse) {
+      width: 43px;
+      height: 42px;
+      top: 0;
+      &.code-wrap {
+        right: 50px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      &:active {
+        transform: none;
+      }
+    }
+  }
+
+  // Keep the native confirmation to the left of both code controls.
+  > button.code-wrap + button.copy.copied::before {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 46px);
+    transform: translateY(-50%);
+    background: var(--paper);
+    color: var(--blue);
+    pointer-events: none;
+  }
+
+  &.wrap-lines {
+    padding-left: 0;
+    > .line-numbers-wrapper {
+      display: none;
+    }
+    > pre,
+    > pre > code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      width: 100%;
+    }
+  }
+}

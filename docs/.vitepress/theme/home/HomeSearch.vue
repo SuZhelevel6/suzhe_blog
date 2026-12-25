@@ -6,7 +6,7 @@ import { pageLink, type BlogEntry } from './articles'
 interface Result {
   href: string
   title: string
-  excerpt?: string
+  excerpt?: string[]
 }
 
 interface Pagefind {
@@ -21,6 +21,8 @@ const dialog = ref<HTMLDialogElement>()
 const query = ref('')
 const bodyResults = ref<Result[]>([])
 const pending = ref(false)
+const field = ref<HTMLInputElement>()
+const matches = ref<HTMLElement>()
 
 const results = computed(() => {
   const text = query.value.trim().toLowerCase()
@@ -60,7 +62,7 @@ async function fullText(text: string) {
       return {
         href,
         title: meta.title?.split(' | ')[0] || decodeURI(url),
-        excerpt: excerpt.replace(/<\/?mark>/g, ''),
+        excerpt: excerpt.split(/<\/?mark>/g),
       }
     }),
   )
@@ -68,6 +70,7 @@ async function fullText(text: string) {
 
 watch(query, (value, _, onCleanup) => {
   const text = value.trim()
+  matches.value?.scrollTo(0, 0)
   bodyResults.value = []
   pending.value = false
   if (!text || import.meta.env.DEV) return
@@ -75,8 +78,8 @@ watch(query, (value, _, onCleanup) => {
   pending.value = true
   const timer = window.setTimeout(async () => {
     try {
-      const matches = await fullText(text)
-      if (!cancelled) bodyResults.value = matches
+      const hits = await fullText(text)
+      if (!cancelled) bodyResults.value = hits
     } catch {
       // 保留已显示的本地结果。
     } finally {
@@ -92,6 +95,22 @@ watch(query, (value, _, onCleanup) => {
 function open() {
   query.value = ''
   dialog.value?.showModal()
+  field.value?.focus()
+  matches.value?.scrollTo(0, 0)
+}
+function onKey(event: KeyboardEvent) {
+  if (event.isComposing || !matches.value) return
+  const links = Array.from(matches.value.querySelectorAll('a'))
+  if (event.key === 'Enter' && event.target === field.value) {
+    event.preventDefault()
+    links[0]?.click()
+  }
+  if (!links.length || !['ArrowDown', 'ArrowUp'].includes(event.key)) return
+  event.preventDefault()
+  const index = links.findIndex((link) => link === event.target)
+  if (event.key === 'ArrowDown') links[(index + 1) % links.length].focus()
+  else if (index === 0) field.value?.focus()
+  else links[index < 0 ? links.length - 1 : index - 1].focus()
 }
 function onShortcut(event: KeyboardEvent) {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -106,27 +125,45 @@ defineExpose({ open })
 </script>
 
 <template>
-  <dialog ref="dialog" aria-label="搜索站内文章" @click.self="dialog?.close()" @close="query = ''">
-    <form method="dialog">
+  <dialog
+    class="site-search"
+    @keydown="onKey"
+    ref="dialog"
+    aria-label="搜索站内文章"
+    @click.self="dialog?.close()"
+    @close="query = ''"
+  >
+    <div class="search-bar">
       <svg class="icon" aria-hidden="true"><use href="#sz-find" /></svg>
       <input
+        ref="field"
         v-model="query"
         type="search"
         autofocus
         aria-label="搜索文章与指南"
         placeholder="搜索文章与指南"
         autocomplete="off"
-        @keydown.enter.prevent="dialog?.querySelector('a')?.click()"
       />
-      <button aria-label="关闭搜索">关闭</button>
-    </form>
-    <div class="matches" aria-live="polite">
+      <button @click="dialog?.close()" aria-label="关闭搜索">关闭</button>
+    </div>
+    <div ref="matches" class="matches" aria-live="polite">
+      <div class="match-heading">{{ query.trim() ? '搜索结果' : '推荐阅读' }}</div>
       <a v-for="hit in results" :href="hit.href" :key="hit.href" @click="dialog?.close()">
         <strong>{{ hit.title }}</strong>
-        <small v-if="hit.excerpt">{{ hit.excerpt }}</small>
+        <small v-if="hit.excerpt"
+          ><template v-for="(fragment, index) in hit.excerpt" :key="index"
+            ><mark v-if="index % 2">{{ fragment }}</mark
+            ><template v-else>{{ fragment }}</template></template
+          ></small
+        >
       </a>
       <p v-if="pending">正在搜索正文…</p>
       <p v-else-if="results.length === 0">没有匹配的文章</p>
+    </div>
+    <div data-pagefind-ignore="all" class="search-help" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span>
+      <span><kbd>↵</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
     </div>
   </dialog>
 </template>

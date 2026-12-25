@@ -1,110 +1,36 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { data as stats } from '../../../stats.data'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import ArticleList from './ArticleList.vue'
-import HomeSearch from './HomeSearch.vue'
-import { articles, isArticle } from './articles'
+import SiteFrame from './SiteFrame.vue'
 import chip from './chip.svg'
+import orbit from './ai-orbit.svg'
 
-const { isDark, theme } = useData()
-const host = ref<HTMLElement>()
-const search = ref<InstanceType<typeof HomeSearch>>()
-const compact = ref(false)
+const { isDark } = useData()
+const frame = ref<InstanceType<typeof SiteFrame>>()
 const ready = ref(false)
-const pages = computed(() => articles(theme.value.blog.pagesData))
-const wordCount =
-  stats.totalWords >= 10000 ? (stats.totalWords / 10000).toFixed(1) + ' 万' : stats.totalWords
-const month = ref('')
-const monthly = computed(
-  () => pages.value.filter((post) => isArticle(post) && post.meta.date?.startsWith(month.value)).length,
-)
-
 let scene: ReturnType<typeof import('./scene/index.js').mountScene> | undefined
 
-function syncHeader() {
-  compact.value = window.scrollY > (window.innerHeight - 105) * 0.14
-}
-
 watch(isDark, (dark) => scene?.setDark(dark))
-
 onMounted(async () => {
-  syncHeader()
-  const now = new Date()
-  month.value = now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0')
-  window.addEventListener('scroll', syncHeader, { passive: true })
-  window.addEventListener('resize', syncHeader)
   // Keep the rendering engine off document routes and out of server rendering.
   try {
     const { mountScene } = await import('./scene/index.js')
-    if (!host.value) return
-    scene = mountScene(host.value, isDark.value)
+    if (!frame.value?.host) return
+    scene = mountScene(frame.value.host, isDark.value)
     ready.value = true
   } catch (error) {
     console.warn('无法加载玻璃字，保留静态签名', error)
   }
 })
 
-onUnmounted(() => {
-  window.removeEventListener('scroll', syncHeader)
-  window.removeEventListener('resize', syncHeader)
-  scene?.dispose()
-})
+onUnmounted(() => scene?.dispose())
 </script>
 
 <template>
-  <div ref="host" class="suzhe-home" :class="{ compact }" data-pagefind-ignore="all">
-    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <symbol id="sz-up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" /></symbol>
-        <symbol id="sz-arrow" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8" /></symbol>
-        <symbol id="sz-find" viewBox="0 0 24 24">
-          <circle cx="10.5" cy="10.5" r="7.6" />
-          <path d="m16 16 5 5" />
-        </symbol>
-        <symbol id="sz-moon" viewBox="0 0 24 24">
-          <path d="M20.7 14.7A9 9 0 0 1 9.3 3.3a9 9 0 1 0 11.4 11.4Z" />
-        </symbol>
-        <symbol id="sz-sun" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="4" />
-          <path
-            d="M12 1v2.5M1 12h2.5M12 23v-2.5M23 12h-2.5M4.22 4.22 6 6m12 12 1.78 1.78M4.22 19.78 6 18M18 6l1.78-1.78"
-          />
-        </symbol>
-      </defs>
-    </svg>
-    <div class="field" aria-hidden="true">
-      <canvas id="glass"></canvas>
-      <div class="registration"><i></i><i></i><i></i><i></i></div>
-    </div>
-    <a class="skip vp-raw" href="#writing">跳到文章列表</a>
-    <header>
-      <div class="bar">
-        <a class="brand vp-raw" href="#top" aria-label="苏柘，返回首页"
-          ><img :src="withBase('/logo.svg')" width="30" height="30" alt="" /><span>SuZhe Blog</span></a
-        >
-        <nav aria-label="主导航">
-          <a class="vp-raw" href="#areas">技术领域</a><a class="vp-raw" href="#writing">文章</a
-          ><a :href="withBase('/AboutMe.html')">关于</a>
-        </nav>
-        <div class="tools">
-          <button @click="search?.open()" aria-label="搜索文章" aria-haspopup="dialog" title="搜索文章">
-            <svg class="icon"><use href="#sz-find" /></svg>
-          </button>
-          <button
-            id="light"
-            @click="isDark = !isDark"
-            :aria-pressed="isDark"
-            aria-label="切换深浅主题"
-            title="切换深浅主题"
-          >
-            <svg class="icon moon"><use href="#sz-moon" /></svg
-            ><svg class="icon sun"><use href="#sz-sun" /></svg>
-          </button>
-        </div>
-      </div>
-    </header>
-    <main id="top">
+  <SiteFrame ref="frame">
+    <template #backdrop><canvas id="glass"></canvas></template>
+    <template #default="{ pages }">
       <section class="hero" aria-label="SuZhe，苏柘的知识库">
         <div class="signature" aria-hidden="true"><span v-if="!ready">SuZhe</span></div>
         <div class="statement">
@@ -135,6 +61,15 @@ onUnmounted(() => {
           ></a>
         </article>
         <div class="categories">
+          <a class="ai-entry" :href="withBase('/ai/')">
+            <div>
+              <h3>
+                AI 专栏 <svg class="icon" aria-hidden="true"><use href="#sz-up-right" /></svg>
+              </h3>
+              <p>智能体与 AI 编程实践</p>
+            </div>
+            <img :src="orbit" width="160" height="160" alt="" decoding="async" />
+          </a>
           <a :href="withBase('/android-app/')">
             <svg class="cat-icon" viewBox="0 0 40 40">
               <rect x="10" y="3" width="20" height="34" rx="5" />
@@ -169,35 +104,6 @@ onUnmounted(() => {
         </div>
       </section>
       <ArticleList :pages="pages" />
-    </main>
-    <footer>
-      <div class="overview">
-        <a class="brand" :href="withBase('/AboutMe.html')">
-          <img :src="withBase('/logo.svg')" width="30" height="30" alt="" />苏柘
-        </a>
-        <span
-          >{{ stats.totalArticles }} 篇文章 · {{ wordCount }}字<span v-if="month">
-            · 本月更新 {{ monthly }} 篇</span
-          ></span
-        >
-      </div>
-      <div class="links">
-        <a href="https://github.com/SuZhelevel6" rel="noopener" target="_blank">GitHub</a>
-        <a
-          v-for="friend in theme.blog.friend"
-          :key="friend.url"
-          :href="friend.url"
-          rel="noopener"
-          target="_blank"
-          >{{ friend.nickname }}</a
-        >
-        <a class="vp-raw" href="#top"
-          >回到顶部<svg class="icon" aria-hidden="true"><use href="#sz-arrow" /></svg
-        ></a>
-      </div>
-    </footer>
-    <HomeSearch ref="search" :pages="pages" />
-  </div>
+    </template>
+  </SiteFrame>
 </template>
-
-<style lang="scss" src="./home.scss"></style>

@@ -1,0 +1,370 @@
+.suzhe-about {
+  // Let the pass hang from behind the navigation without obscuring its links.
+  main {
+    overflow-x: clip;
+  }
+  .bar {
+    padding: 0 9px 0 21px;
+  }
+  @media (max-width: 650px) {
+    > header {
+      padding-inline: 12px;
+    }
+    .bar {
+      padding: 0 6px 0 14px;
+    }
+  }
+  .bar::before {
+    opacity: 1;
+    background: color-mix(in srgb, var(--mist) 65%, var(--panel));
+  }
+
+  .about-body {
+    width: min(1180px, calc(100% - 2 * var(--side)));
+    margin: auto;
+  }
+  .introduction {
+    clip-path: inset(calc(clamp(16px, 3.5svh, 40px) + 27px) -14% -16%);
+    display: grid;
+    grid-template-columns: 54% 46%;
+    grid-template-areas: 'hello badge' 'bio badge';
+    align-content: center;
+    padding-block: clamp(145px, 21svh, 214px) clamp(72px, 11svh, 134px);
+    min-height: min(80svh, 900px);
+  }
+  .greeting {
+    grid-area: hello;
+    align-self: end;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+    font: 500 clamp(12px, 1vw, 15px) / 1.4 var(--vp-font-family-mono);
+    color: var(--blue);
+  }
+  .eyebrow i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 4px var(--vp-c-brand-soft);
+  }
+  .greeting h1 {
+    font-size: clamp(62px, 7.2vw, 110px);
+    line-height: 1.102;
+    font-weight: 710;
+    letter-spacing: -0.063em;
+    margin: 20px 0 25px -0.04em;
+  }
+  .greeting h1 span {
+    color: var(--blue);
+  }
+  .bio {
+    grid-area: bio;
+    align-self: start;
+  }
+  .bio p,
+  .notes-intro > p:not(.eyebrow) {
+    color: var(--dim);
+    font-size: clamp(16px, 1.28vw, 20px);
+    line-height: 1.83;
+    text-wrap: pretty;
+  }
+  .bio p {
+    max-width: 28em;
+  }
+  .contact-row,
+  .github,
+  .email,
+  .email button {
+    display: flex;
+    align-items: center;
+  }
+  .contact-row {
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .github,
+  .email {
+    border-radius: 28px;
+    height: 48px;
+    font-size: 15px;
+  }
+  .github {
+    background: var(--pill);
+    color: var(--reverse);
+    padding: 0 21px;
+    gap: 16px;
+    font-weight: 570;
+  }
+  .github .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .email {
+    background: var(--frost);
+    box-shadow:
+      inset 0 1px 0 var(--inset),
+      inset 0 0 0 1px var(--rim),
+      0 5px 20px var(--shadow);
+    position: relative;
+  }
+  .email a {
+    padding: 0 13px 0 20px;
+    font: 500 14px/48px var(--vp-font-family-mono);
+  }
+  .email button {
+    width: 43px;
+    height: 43px;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--dim);
+    margin-right: 3px;
+  }
+  .email button .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .email a:hover,
+  .email button:hover {
+    color: var(--blue);
+  }
+  .email button:hover {
+    background: var(--inset);
+  }
+  .email [role='status'] {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    font-size: 12px;
+    color: var(--blue);
+  }
+  .github,
+  .email button,
+  .subjects .icon {
+    transition:
+      transform 0.42s cubic-bezier(0.2, 1.5, 0.42, 1),
+      background-color 0.26s;
+  }
+  .github:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  .github:active,
+  .email button:active {
+    transform: scale(0.93);
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: 45% 1fr;
+    gap: 6%;
+    padding-block: clamp(72px, 8.5vw, 125px);
+  }
+  .notes-intro h2 {
+    margin-block: 17px 22px;
+  }
+  .notes-intro > p {
+    max-width: 26em;
+  }
+  .stack,
+  .interests ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stack {
+    margin-top: 24px;
+  }
+  .stack li {
+    font: 500 12px/1.3 var(--vp-font-family-mono);
+    background: var(--frost);
+    box-shadow: inset 0 0 0 1px var(--rim);
+    border-radius: 18px;
+    padding: 8px 12px;
+  }
+  .subjects a {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-height: 93px;
+    border-top: 1px solid var(--rule);
+    padding-block: 15px;
+    transition:
+      color 0.2s,
+      padding-inline 0.38s cubic-bezier(0.18, 0.88, 0.29, 1);
+  }
+  .subjects a:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .subjects h3 {
+    font-size: clamp(19px, 1.6vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.028em;
+  }
+  .subjects p,
+  .subjects span {
+    font-size: 14px;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+  .subjects p {
+    margin-top: 5px;
+  }
+  .subjects span {
+    margin-left: auto;
+    white-space: nowrap;
+    font-family: var(--vp-font-family-mono);
+  }
+  .subjects .icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .subjects a:is(:hover, :focus-visible) {
+    padding-inline: 9px;
+    color: var(--blue);
+  }
+  .subjects a:is(:hover, :focus-visible) .icon {
+    transform: translate(3px, -3px);
+  }
+  .interests {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    border-top: 1px solid var(--rule);
+    padding-top: 60px;
+  }
+  .interests h2 {
+    font-size: clamp(27px, 2.4vw, 38px);
+  }
+  .interests ul {
+    flex: 1;
+    max-width: 800px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .interests li {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .interests .icon {
+    width: 27px;
+    height: 27px;
+    stroke-width: 1.55;
+    color: var(--blue);
+  }
+  @media (max-width: 940px) {
+    .interests {
+      flex-direction: column;
+      align-items: start;
+    }
+    .interests ul {
+      width: 100%;
+      max-width: none;
+    }
+    .notes {
+      grid-template-columns: 40% 1fr;
+    }
+    .contact-row {
+      gap: 9px;
+    }
+    .email a {
+      padding-inline: 14px 3px;
+      font-size: 13px;
+    }
+    .github {
+      padding-inline: 16px;
+      gap: 10px;
+    }
+  }
+  @media (max-width: 740px) {
+    .introduction {
+      clip-path: inset(38px -5% -16%);
+    }
+    .introduction {
+      grid-template-columns: 58% 42%;
+      grid-template-areas: 'hello badge' 'bio bio';
+      min-height: 0;
+      padding-block: 125px 47px;
+      row-gap: 27px;
+    }
+    .greeting {
+      align-self: center;
+    }
+    .eyebrow {
+      font-size: clamp(10px, 2.1vw, 12px);
+      letter-spacing: 0.035em;
+      gap: 8px;
+    }
+    .eyebrow i {
+      width: 5px;
+      height: 5px;
+    }
+    .greeting h1 {
+      font-size: clamp(32px, 10vw, 62px);
+      margin: 14px 0 0;
+      line-height: 1.17;
+    }
+    .bio p,
+    .notes-intro > p:not(.eyebrow) {
+      font-size: 15px;
+      max-width: 100%;
+    }
+    .contact-row {
+      margin-top: 22px;
+    }
+    .github,
+    .email {
+      height: 44px;
+    }
+    .email a {
+      line-height: 44px;
+    }
+    .notes {
+      display: block;
+      padding-block: 60px;
+    }
+    .notes-intro h2 {
+      margin-block: 11px 15px;
+    }
+    .stack {
+      margin-block: 18px 34px;
+    }
+    .subjects a {
+      gap: 12px;
+      min-height: 80px;
+    }
+    .subjects p,
+    .subjects span {
+      font-size: 12px;
+    }
+    .interests {
+      padding-top: 38px;
+      gap: 27px;
+    }
+    .interests ul {
+      grid-template-columns: repeat(3, 1fr);
+      row-gap: 26px;
+    }
+  }
+  @media (max-width: 380px) {
+    .github {
+      padding-inline: 13px;
+      gap: 5px;
+      font-size: 14px;
+    }
+    .email a {
+      padding-inline: 10px 0;
+      font-size: 12px;
+    }
+  }
+}

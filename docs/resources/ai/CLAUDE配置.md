@@ -1,3 +1,9 @@
+---
+title: CLAUDE.md 配置
+date: 2025-12-14T14:43:16+08:00
+tags: [AI, Claude Code]
+---
+
 # CLAUDE.md 配置
 
 # 语言设置

@@ -4,11 +4,11 @@
   }
 }
 
-html:has(.suzhe-home dialog[open]) {
+html:has(.suzhe-site dialog[open]) {
   overflow: hidden;
 }
 
-.suzhe-home {
+.suzhe-site {
   & {
     color-scheme: light;
     --bg: #f9fafc;
@@ -57,20 +57,15 @@ html:has(.suzhe-home dialog[open]) {
       background-color var(--t),
       color var(--t);
   }
-  h1,
-  h2,
-  h3,
-  p {
+  :where(h1,h2,h3,p):not(.vp-doc *) {
     margin: 0;
   }
-  a,
-  button {
+  :where(a,button):not(.vp-doc *) {
     color: inherit;
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
   }
-  button,
-  input {
+  :where(button,input):not(.vp-doc *) {
     font: inherit;
     border: none;
     background: none;
@@ -88,7 +83,7 @@ html:has(.suzhe-home dialog[open]) {
     color: var(--reverse);
     background: var(--pill);
   }
-  svg {
+  svg:not(.vp-doc *) {
     display: block;
   }
   .symbols {
@@ -108,7 +103,7 @@ html:has(.suzhe-home dialog[open]) {
     stroke-linejoin: round;
   }
   /* 导航 */
-  header {
+  > header {
     position: fixed;
     inset: 0 0 auto;
     z-index: 10;
@@ -121,9 +116,9 @@ html:has(.suzhe-home dialog[open]) {
   .tools,
   .brand,
   footer,
-  footer a,
+  > footer a,
   .listtop,
-  dialog form {
+  .search-bar {
     display: flex;
     align-items: center;
   }
@@ -186,13 +181,13 @@ html:has(.suzhe-home dialog[open]) {
     gap: clamp(16px, 2.5vw, 48px);
     margin-left: auto;
   }
-  header nav a {
+  header nav > a {
     font-size: 14px;
     font-weight: 520;
     position: relative;
     padding: 13px 0;
   }
-  header nav a:after {
+  header nav > a:after {
     content: '';
     position: absolute;
     bottom: 6px;
@@ -203,7 +198,8 @@ html:has(.suzhe-home dialog[open]) {
     transition: transform 0.32s cubic-bezier(0.17, 0.9, 0.29, 1);
     transform-origin: left;
   }
-  header nav a:hover:after {
+  header nav > a[aria-current='page']:after,
+  header nav > a:hover:after {
     transform: none;
   }
   .tools {
@@ -275,7 +271,7 @@ html:has(.suzhe-home dialog[open]) {
     isolation: isolate;
     background: linear-gradient(140deg, #c1ddf7, #e7f1ff 49%, #f9fbff);
   }
-  html.dark & .field {
+  html.dark &.suzhe-home .field {
     background: linear-gradient(#080f20, #0b1e40);
   }
   .field canvas[hidden] {
@@ -288,7 +284,7 @@ html:has(.suzhe-home dialog[open]) {
     height: 100%;
   }
   main,
-  footer {
+  > footer {
     position: relative;
     z-index: 1;
   }
@@ -345,7 +341,7 @@ html:has(.suzhe-home dialog[open]) {
     top: calc(40.5% + min(6.9vw, 12.4svh));
     will-change: opacity, transform;
   }
-  h1 {
+  &.suzhe-home h1 {
     font-size: clamp(59px, min(6.6vw, 11.5svh), 146px);
     line-height: 1.1;
     letter-spacing: -0.055em;
@@ -353,7 +349,7 @@ html:has(.suzhe-home dialog[open]) {
     color: var(--ink);
     transition: color var(--t);
   }
-  h1 span {
+  &.suzhe-home h1 span {
     display: inline-block;
     margin-left: -0.04em;
   }
@@ -361,7 +357,7 @@ html:has(.suzhe-home dialog[open]) {
   .kicker,
   .byline span,
   .meta {
-    font-family: 'Maple Mono Normal NF CN', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-family: var(--vp-font-family-mono);
   }
   .statement p {
     font-size: clamp(11px, 1vw, 17px);
@@ -413,7 +409,7 @@ html:has(.suzhe-home dialog[open]) {
   /* 技术分类 */
   #areas,
   #writing,
-  footer {
+  > footer {
     margin-inline: var(--side);
     max-width: 1800px;
   }
@@ -461,7 +457,7 @@ html:has(.suzhe-home dialog[open]) {
     color: var(--dim);
     margin-bottom: 16px;
   }
-  h2 {
+  &.suzhe-home h2, &.suzhe-about h2 {
     font-size: clamp(30px, 3.4vw, 68px);
     line-height: 1.15;
     letter-spacing: -0.045em;
@@ -517,14 +513,14 @@ html:has(.suzhe-home dialog[open]) {
   }
   .categories {
     display: grid;
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-rows: 1.55fr repeat(3,1fr);
     gap: 16px;
   }
   .categories a {
     display: flex;
     align-items: center;
     gap: 1.6vw;
-    padding: clamp(20px, 2.4vw, 50px);
+    padding: clamp(17px, 1.65vw, 36px) clamp(20px, 2.25vw, 44px);
     position: relative;
   }
   .cat-icon {
@@ -606,7 +602,7 @@ html:has(.suzhe-home dialog[open]) {
     scroll-margin-top: calc(105px - var(--writing-gap));
   }
   .listtop,
-  footer {
+  > footer {
     justify-content: space-between;
   }
   .listtop {
@@ -623,7 +619,7 @@ html:has(.suzhe-home dialog[open]) {
   }
   .filters button {
     height: 38px;
-    width: 65px;
+    width: clamp(50px,5vw,65px);
     font-size: 14px;
     font-weight: 500;
     transition: color 0.22s;
@@ -664,7 +660,7 @@ html:has(.suzhe-home dialog[open]) {
     width: 12%;
     font-weight: 400;
   }
-  footer {
+  > footer {
     margin-top: 80px;
     border-top: 1px solid var(--rule);
     padding: 42px 0 58px;
@@ -677,7 +673,7 @@ html:has(.suzhe-home dialog[open]) {
     transform: rotate(-90deg);
   }
   /* 全站搜索 */
-  dialog {
+  .site-search {
     background: var(--mist);
     color: var(--ink);
     backdrop-filter: saturate(1.4) blur(42px);
@@ -692,24 +688,24 @@ html:has(.suzhe-home dialog[open]) {
     padding: 0;
     max-height: 70svh;
   }
-  dialog::backdrop {
+  .site-search::backdrop {
     background: #09143045;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
-  dialog form {
+  .search-bar {
     padding: 10px 20px;
     gap: 15px;
     border-bottom: 1px solid var(--rule);
   }
-  dialog input {
+  .site-search input {
     flex: 1;
     min-width: 0;
     outline: none;
     height: 47px;
     font-size: 17px;
   }
-  dialog form button {
+  .search-bar button {
     color: var(--blue);
     height: 44px;
     font-size: 14px;
@@ -745,7 +741,7 @@ html:has(.suzhe-home dialog[open]) {
   @media (min-width: 2023px) {
     #areas,
     #writing,
-    footer {
+    > footer {
       margin-inline: auto;
     }
   }
@@ -782,7 +778,7 @@ html:has(.suzhe-home dialog[open]) {
       left: 50%;
       top: 39%;
     }
-    h1 {
+    &.suzhe-home h1 {
       font-size: 8.3vw;
     }
     .byline {
@@ -838,7 +834,7 @@ html:has(.suzhe-home dialog[open]) {
     .brand img {
       width: 28px;
     }
-    header {
+    > header {
       padding-top: max(14px, env(safe-area-inset-top));
     }
     &.compact header {
@@ -853,7 +849,7 @@ html:has(.suzhe-home dialog[open]) {
     header nav {
       gap: 17px;
     }
-    header nav a {
+    header nav > a {
       font-size: 13px;
     }
     .tools {
@@ -875,7 +871,7 @@ html:has(.suzhe-home dialog[open]) {
       top: 34%;
       left: 50.2%;
     }
-    h1 {
+    &.suzhe-home h1 {
       font-size: clamp(39px, 11vw, 66px);
       letter-spacing: -0.055em;
       line-height: 1.12;
@@ -943,7 +939,7 @@ html:has(.suzhe-home dialog[open]) {
       margin-bottom: 24px;
     }
     .filters button {
-      width: clamp(46px, 15.7vw, 60px);
+      width: clamp(42px, 13.8vw, 60px);
       height: 36px;
     }
     .post {
@@ -963,7 +959,7 @@ html:has(.suzhe-home dialog[open]) {
       width: auto;
       font-size: 12px;
     }
-    footer {
+    > footer {
       margin-top: 50px;
     }
   }
@@ -992,7 +988,7 @@ html:has(.suzhe-home dialog[open]) {
     .statement {
       top: 49%;
     }
-    h1 {
+    &.suzhe-home h1 {
       font-size: 53px;
     }
     .byline {
@@ -1045,7 +1041,7 @@ html:has(.suzhe-home dialog[open]) {
     .signature {
       top: 37.5%;
     }
-    h1 {
+    &.suzhe-home h1 {
       font-size: clamp(39px, 11.9vw, 65px);
     }
     .byline,
@@ -1096,7 +1092,7 @@ html:has(.suzhe-home dialog[open]) {
       0 0 0 4px color-mix(in srgb, var(--azure) 12%, transparent),
       0 0 18px var(--azure);
   }
-  header nav a:after {
+  header nav > a:after {
     background: linear-gradient(90deg, var(--azure), var(--aqua));
   }
   @media (max-aspect-ratio: 1/1) {
@@ -1223,7 +1219,7 @@ html:has(.suzhe-home dialog[open]) {
   .tag-filter {
     margin-bottom: 20px;
   }
-  footer {
+  > footer {
     flex-wrap: wrap;
     gap: 26px;
     color: var(--dim);
