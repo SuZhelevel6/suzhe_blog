@@ -174,4 +174,4 @@ void dispatchingValue() {
 - **黏性消息的副作用**  
   某些场景下可能不希望接收到之前的数据，例如事件通知。这时可以采用自定义 Observer 或利用一些第三方库（如 SingleLiveEvent）来实现非黏性消息分发。
 
----
+如果换成 Kotlin Flow，页面返回时还会收到旧值吗？可以用[收藏页的订阅实验](./Flow与StateFlow.md)对照状态回放和上游重启。

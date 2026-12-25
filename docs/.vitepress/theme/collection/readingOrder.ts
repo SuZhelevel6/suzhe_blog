@@ -46,6 +46,36 @@ export const readingOrder: Record<string, Topic[]> = {
         ['/android-app/components/ViewPager', 'ViewPager', '页面滑动切换，实现引导页和 Tab 页'],
       ],
     },
+    {
+      title: '离线阅读清单实战',
+      items: [
+        [
+          '/android-app/components/Flow与StateFlow',
+          'Flow 与 StateFlow',
+          '切回页面时，分清界面重新收集和上游重复加载',
+        ],
+        [
+          '/android-app/basics/Android数据存储',
+          'Android 数据存储选型',
+          '把阅读偏好、收藏记录和离线正文放到合适的位置',
+        ],
+        [
+          '/android-app/components/DataStore',
+          'DataStore 偏好迁移',
+          '保留旧字号和筛选设置，验证重复打开后的结果',
+        ],
+        [
+          '/android-app/components/Room',
+          'Room 数据库迁移',
+          '给收藏表增加已读标记，用旧库测试升级路径',
+        ],
+        [
+          '/android-app/performance/ANR原理与实战',
+          'ANR 排查实战',
+          '对照线程栈与 Perfetto 时间线，找到拖住点击的那把锁',
+        ],
+      ],
+    },
   ],
   'android-system': [
     {

@@ -840,7 +840,7 @@ adb pull /data/local/tmp/heap.hprof
 
 ### 8.1 ANR (Application Not Responding)
 
-ANR 发生条件：
+先根据报告确认超时类型。下面是常见的时间参考，具体阈值受系统版本和设备实现影响。遇到输入分发超时，可以跟着[收藏页的持锁案例](../../../android-app/performance/ANR原理与实战.md)对照线程栈和 Perfetto 时间线。
 
 | 场景 | 超时时间 |
 |-----|---------|
