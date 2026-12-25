@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild@0.21.5: true
+  sharp@0.34.5: true
+  vue-demi@0.14.10: true
+
+peerDependencyRules:
+  ignoreMissing:
+    - '@algolia/client-search'
+    - search-insights

@@ -1,9 +1,6 @@
-<script setup lang="ts">
-import { onMounted, watch } from 'vue'
-import { useRoute } from 'vitepress'
+<script lang="ts">
+import { defineComponent, nextTick, onMounted } from 'vue'
 import { data as stats } from '../../../stats.data'
-
-const route = useRoute()
 
 // 格式化字数
 function formatWordCount(count: number): string {
@@ -13,51 +10,23 @@ function formatWordCount(count: number): string {
   return count.toLocaleString()
 }
 
-function modifyStats() {
-  // 只在首页显示
-  const isHomePage = route.path === '/' ||
-                     route.path === '/index.html' ||
-                     route.path === '/suzhe_blog/' ||
-                     route.path === '/suzhe_blog/index.html'
-  if (!isHomePage) {
-    return
-  }
+export default defineComponent({
+  setup() {
+    onMounted(() => {
+      // 主题在首帧重新计算周更新，等 Vue 写回后再替换为总字数。
+      requestAnimationFrame(async () => {
+        await nextTick()
+        const items = document.querySelectorAll('.VPHome .overview-data .overview-item')
+        const count = items[2]?.querySelector('.count')
+        const label = items[2]?.querySelector('.label')
+        if (count && label?.textContent === '周更新') {
+          count.textContent = formatWordCount(stats.totalWords)
+          label.textContent = '总字数'
+        }
+      })
+    })
 
-  const tryModify = () => {
-    // 修改原有的统计数据（把"周更新"改成"总字数"）
-    const overviewItems = document.querySelectorAll('.overview-data .overview-item')
-    if (overviewItems.length >= 3) {
-      const thirdItem = overviewItems[2]
-      const countEl = thirdItem.querySelector('.count')
-      const labelEl = thirdItem.querySelector('.label')
-      if (countEl && labelEl && labelEl.textContent === '周更新') {
-        countEl.textContent = formatWordCount(stats.totalWords)
-        labelEl.textContent = '总字数'
-        return true
-      }
-    }
-    return false
-  }
-
-  if (!tryModify()) {
-    setTimeout(() => {
-      if (!tryModify()) {
-        setTimeout(tryModify, 500)
-      }
-    }, 100)
-  }
-}
-
-// 监听路由变化
-watch(() => route.path, () => {
-  setTimeout(modifyStats, 100)
-})
-
-onMounted(() => {
-  modifyStats()
+    return () => null
+  },
 })
 </script>
-
-<template>
-  <!-- 无渲染组件 -->
-</template>

@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
-    "@sugarat/theme": "^0.5.9",
+    "@sugarat/theme": "^0.5.34",
     "element-plus": "^2.7.2",
     "oh-my-live2d": "^0.19.3",
     "vue": "^3.5.6"
@@ -29,13 +29,5 @@
     "typescript": "^5.4.5",
     "vitepress": "1.6.4",
     "vitepress-plugin-mermaid": "^2.0.16"
-  },
-  "pnpm": {
-    "peerDependencyRules": {
-      "ignoreMissing": [
-        "@algolia/client-search",
-        "search-insights"
-      ]
-    }
   }
 }
