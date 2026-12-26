@@ -1,8 +1,15 @@
-# Amlogic方案以及项目
+---
+title: Amlogic S905X 系列方案笔记
+description: 整理 S905X 系列项目里的设备调试、产品属性、显示和外设配置。
+date: 2025-12-14T14:43:16+08:00
+tags: [Amlogic, 调试]
+---
 
-## Android各种调试命令
+# Amlogic S905X 系列方案笔记 {#amlogic方案以及项目}
 
-[adb shell中的am pm命令、常用命令总结](https://blog.csdn.net/qq_43472877/article/details/116454039)
+## Android 各种调试命令 {#android各种调试命令}
+
+[adb shell 中的 am pm 命令、常用命令总结](https://blog.csdn.net/qq_43472877/article/details/116454039)
 
 ### 控制台下
 
@@ -29,9 +36,9 @@ adb shell getprop ro.boot.mac
 adb shell getprop ro.serialno
 ```
 
-pm系列
+pm 系列
 
-pm工具为包管理(package manager)的简称，可以使用pm工具来执行应用的安装和查询应用包的信息、系统权限、控制应用。pm工具是Android开发与测试过程中必不可少的工具。通常放置在System/bin下。
+pm 工具为包管理（package manager）的简称，可以使用 pm 工具来执行应用的安装和查询应用包的信息、系统权限、控制应用。pm 工具是 Android 开发与测试过程中必不可少的工具。通常放置在 System/bin 下。
 
 ```C
 # 列出所有已安装应用程序的包名信息
@@ -68,7 +75,7 @@ pm clear PACKAGE_NAME
 am force-stop PACKAGE_NAME
 ```
 
-am系列
+am 系列
 
 ```C
 # 通过命令启动APK
@@ -88,7 +95,7 @@ adb pull /sdcard/screenshot.png ./Pictures/
 screenrecord --time-limit 10 /sdcard/BlackScreen.mp4  
 ```
 
-抓取log
+抓取 log
 
 ```C
 # 清除当前日志缓冲区的内容
@@ -104,7 +111,7 @@ logcat -c && logcat -v time > /data/123.log
 adb pull /data/123.log /本地目标路径/
 ```
 
-控制gpio口
+控制 gpio 口
 
 ```C
 # 创建 GPIO 控制口，将 GPIO 编号 488 导出到/sys/class/gpio/ 目录下
@@ -138,7 +145,7 @@ setprop
 e.g :setprop persist.sys.timezone Asia/Tokyo
 ```
 
-log级别
+log 级别
 
 ```C
 echo 7 >/proc/sys/kernel/printk
@@ -152,7 +159,7 @@ du -sh * 查询目录的磁盘使用空间
 adb shell dumpsys meminfo $package_name or $pid 获取单个进程对应的内存信息
 ```
 
-SVC系列
+SVC 系列
 
 ```Bash
 svc power stayon [true|false|usb|ac|wireless]   // 屏幕保持亮起或暗屏 [长亮|长暗|usb接入长亮|充电长亮|连接wifi长亮]
@@ -177,9 +184,9 @@ svc bluetooth enable                            // 打开蓝牙
 svc bluetooth disable                           // 关闭蓝牙
 ```
 
-### uboot下
+### uboot 下 {#uboot下}
 
-设置kernel log级别
+设置 kernel log 级别
 
 ```C
 # 设置环境变量 loglevel 的值为 7
@@ -192,7 +199,7 @@ s4_ap222# env save
 s4_ap222# reboot
 ```
 
-控制gpio口
+控制 gpio 口
 
 ```C
 # 查看所有 GPIO 口的状态
@@ -207,9 +214,9 @@ gpio clear GPIOX_8
 不过这个操作方式在reboot之后就失去作用了
 ```
 
-### code下
+### code 下 {#code下}
 
-查看apk的包名和权限
+查看 APK 的包名和权限
 
 ```C
 ./sdk_name/prebuilts/sdk/tools/linux/bin/aapt dump badging /apk_path/apkName
@@ -217,14 +224,14 @@ gpio clear GPIOX_8
 example: ./prebuilts/sdk/tools/linux/bin/aapt dump badging ./xxx.apk
 ```
 
-删除out下面的.dtb文件（修改dtsi文件时需要）
+删除 out 下面的.dtb 文件（修改 dtsi 文件时需要）
 
 ```C
 #查找out目录下的所有dtb文件并执行删除
 find out/ -name *.dtb | xargs rm -rf
 ```
 
-查看一个apk的详细信息
+查看一个 APK 的详细信息
 
 ```C
 # 查看 APK 文件的基本信息，包括包名、版本等
@@ -243,7 +250,7 @@ aapt dump badging xxx.apk | grep activity
 aapt dump xmltree example.apk AndroidManifest.xml
 ```
 
-这个命令可以查看到apk的包名，版本信息，启动活动，SDK版本，权限信息，目标设备等
+这个命令可以查看到 APK 的包名，版本信息，启动活动，SDK 版本，权限信息，目标设备等
 
 也可以在【consol】下使用
 
@@ -251,25 +258,25 @@ aapt dump xmltree example.apk AndroidManifest.xml
 dumpsys package 包名
 ```
 
-这个命令不仅会显示apk的基本信息还会显示UID，进程信息等，比较多，建议使用的时候结合grep
+这个命令不仅会显示 APK 的基本信息还会显示 UID，进程信息等，比较多，建议使用的时候结合 grep
 
 ### 常用信息
 
-TV的settings：`am start -n com.android.tv.settings/.MainSettings`
+TV 的 settings：`am start -n com.android.tv.settings/.MainSettings`
 
-TV的settings代码位置：`vendor/amlogic/common/apps/DroidTvSettings/Settings/`
+TV 的 settings 代码位置：`vendor/amlogic/common/apps/DroidTvSettings/Settings/`
 
-在安卓14代码上： `packages/apps/TvSettings/Settings/src/com/android/tv/settings/about/AboutFragment.java`
+在安卓 14 代码上： `packages/apps/TvSettings/Settings/src/com/android/tv/settings/about/AboutFragment.java`
 
-AOSP Settings代码位置：`packages/apps/Settings/`
+AOSP Settings 代码位置：`packages/apps/Settings/`
 
 AOSP Settings：`am start -n com.android.settings/.Settings`
 
 log： `import android.util.Log;`
 
-开机启动的DefaultActivity ：`packages/apps/Provision/src/com/android/provision/DefaultActivity.java`
+开机启动的 DefaultActivity：`packages/apps/Provision/src/com/android/provision/DefaultActivity.java`
 
-开机执行的shell脚本：
+开机执行的 shell 脚本：
 
 ```
 build/make/tools/buildinfo.sh
@@ -294,22 +301,22 @@ settings get secure tv_user_setup_complete
 development/tools/make_key platform '/O=Example/OU=Android/CN=Demo Build'
 ```
 
-在源代码中给apk签名：
+在源代码中给 APK 签名：
 
 ```Java
 java -Djava.library.path="prebuilts/sdk/tools/linux/lib64" -jar ./prebuilts/sdk/tools/lib/signapk.jar vendor/example/android-certs/platform.x509.pem vendor/example/android-certs/platform.pk8 input.apk output_signed.apk
 ```
 
-在Windows使用keystore签名：
+在 Windows 使用 keystore 签名：
 
-这里要使用apksigner进行签名，apksigner 包含在 Android SDK Tools 中，可通过 android studio 中 Tools -> Android -> SDK Manager -> SDK Tools 查看是否安装。
+这里要使用 apksigner 进行签名，apksigner 包含在 Android SDK Tools 中，可通过 Android studio 中 Tools -> Android -> SDK Manager -> SDK Tools 查看是否安装。
 安装了 SDK Tools 后，在 %ANDROID_HOME%/build-tools 文件夹下对应的版本就能找到。
 
 1. 对齐
-   对齐工具使用的是Android Apk优化工具Zipalign，对齐命令为：
+   对齐工具使用的是 Android APK 优化工具 Zipalign，对齐命令为：
    `Zipalign -v 4 src.apk dst.apk`
 
-2. 使用 apksigner签名
+2. 使用 apksigner 签名
    `apksigner sign --ks platform.keystore --ks-key-alias example-key --v1-signing-enabled true --v2-signing-enabled true dst.apk`
 
 3. 使用如下方式验证
@@ -318,10 +325,10 @@ java -Djava.library.path="prebuilts/sdk/tools/linux/lib64" -jar ./prebuilts/sdk/
 
 ### 常见问题
 
-Android 11 进入开发者模式显示`developer options are not available for this user`
+Android 11 进入开发者模式显示 `developer options are not available for this user`
 
-原因是开机没有执行com.android.provision/.DefaultActivity这个开机向导活动
-注意：如果这个DefaultActivity没有效果，那说明没有编译Provision，需要编译这个。
+原因是开机没有执行 com.android.provision/.DefaultActivity 这个开机向导活动
+注意：如果这个 DefaultActivity 没有效果，那说明没有编译 Provision，需要编译这个。
 
 手动输入
 
@@ -336,58 +343,58 @@ settings get secure tv_user_setup_complete
 
 ```
 
-然后重新打开就可以了，更多信息请查看下面的commit：[Changed Provision app  so it can trigger device owner provisioning](https://android.googlesource.com/platform/packages/apps/Provision/+/23356226d971a60ebf8d56ac03abe453a045b5cf)
+然后重新打开就可以了，更多信息请查看下面的 commit：[Changed Provision app  so it can trigger device owner provisioning](https://android.googlesource.com/platform/packages/apps/Provision/+/23356226d971a60ebf8d56ac03abe453a045b5cf)
 
 ### ❗目录结构
 
-**device**：关于各种不同产品的配置，一些ro. 属性，一些软件的内置(Settings), "kl"文件，init.rc文件（权限和服务），开机动画, 语言时区
+**device**：关于各种不同产品的配置，一些 ro. 属性，一些软件的内置（Settings）, "kl"文件，init.rc 文件（权限和服务），开机动画，语言时区
 
 **vendor:**  厂商的定制化软件
 
-**framework:**  系统设置、app权限、按键监听
+**framework:**  系统设置、app 权限、按键监听
 
-| Android源码根目录 | 描述                                               |
+| Android 源码根目录 | 描述                                               |
 | ----------------- | -------------------------------------------------- |
-| art               | 全新的ART运行环境                                  |
-| bionic            | 系统C库                                            |
+| art               | 全新的 ART 运行环境                                  |
+| bionic            | 系统 C 库                                            |
 | bootable          | 启动引导相关代码                                   |
-| build             | 存放系统编译规则及generic等基础开发包配置          |
-| cts               | Android兼容性测试套件标准                          |
-| dalvik            | dalvik虚拟机                                       |
+| build             | 存放系统编译规则及 generic 等基础开发包配置          |
+| cts               | Android 兼容性测试套件标准                          |
+| dalvik            | dalvik 虚拟机                                       |
 | developers        | 开发者目录                                         |
 | development       | 应用程序开发相关                                   |
 | device            | 设备相关配置                                       |
 | docs              | 参考文档目录                                       |
 | external          | 开源模组相关文件                                   |
-| frameworks        | 应用程序框架，Android系统核心部分，由Java和C++编写 |
+| frameworks        | 应用程序框架，Android 系统核心部分，由 Java 和 C++ 编写 |
 | hardware          | 主要是硬件抽象层的代码                             |
-| kernel            | Android的内核配置                                  |
+| kernel            | Android 的内核配置                                  |
 | libcore           | 核心库相关文件                                     |
-| libnativehelper   | 动态库，实现JNI库的基础                            |
+| libnativehelper   | 动态库，实现 JNI 库的基础                            |
 | out               | 编译完成后代码输出在此目录                         |
 | pdk               | Plug Development Kit 的缩写，本地开发套件          |
 | platform_testing  | 平台测试                                           |
-| prebuilts         | x86和arm架构下预编译的一些资源                     |
-| sdk               | sdk和模拟器                                        |
+| prebuilts         | x86 和 arm 架构下预编译的一些资源                     |
+| sdk               | SDK 和模拟器                                        |
 | packages          | 应用程序包                                         |
 | system            | 底层文件系统库、应用和组件                         |
 | test              | 安卓供应商测试套件（VTS）实验室                    |
 | toolchain         | 工具链文件                                         |
 | tools             | 工具文件                                           |
-| Makefile          | 全局Makefile文件，用来定义编译规则                 |
+| Makefile          | 全局 Makefile 文件，用来定义编译规则                 |
 | vendor            | 厂商定制内容                                       |
 
-## Amlogic S905X4方案及项目
+## Amlogic S905X4 方案及项目 {#amlogic-s905x4方案及项目}
 
 基础信息：
 
 Android 11
 
-### OTA-AB开关
+### OTA-AB 开关 {#ota-ab开关}
 
-禁用AB分区，使用非AB分区解决方案
+禁用 AB 分区，使用非 AB 分区解决方案
 
-1. DTS文件更新：将partition_mbox_ab.dtsi替换为partition_mbox.dtsi，确保设备树文件正确引用。
+1. DTS 文件更新：将 `partition_mbox_ab.dtsi` 替换为 `partition_mbox.dtsi`，确保设备树文件正确引用。
 
 ~~~
 diff --git a/common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212.dts b/common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212.dts
@@ -406,7 +413,7 @@ diff --git a/common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212_drm.dts b/commo
  #include <dt-bindings/input/input.h>
 ~~~
 
-2. 恢复文件权限调整：recovery_5.4.fstab的权限更改，增加/vendor_boot和/system_ext的挂载点。
+2. 恢复文件权限调整：recovery_5.4.fstab 的权限更改，增加/vendor_boot 和/system_ext 的挂载点。
 
 ~~~
 diff --git a/device/amlogic/common/recovery/recovery_5.4.fstab b/device/amlogic/common/recovery/recovery_5.4.fstab
@@ -424,7 +431,7 @@ diff --git a/device/amlogic/common/recovery/recovery_5.4.fstab b/device/amlogic/
  /dev/block/oem          /oem    ext4    defaults    defaults
 ~~~
 
-3. 增量OTA安装检查：在releasetools.py中，增加对vbmeta_system和vendor_boot的检查。
+3. 增量 OTA 安装检查：在 releasetools.py 中，增加对 vbmeta_system 和 vendor_boot 的检查。
 
 ~~~
 diff --git a/device/amlogic/common/scripts/releasetools.py b/device/amlogic/common/scripts/releasetools.py
@@ -438,7 +445,7 @@ diff --git a/device/amlogic/common/scripts/releasetools.py b/device/amlogic/comm
    IncrementalOTA_ImageCheck(info, "recovery");
 ~~~
 
-4. SELinux策略更新：在system_app.te中，添加对符号链接文件的读取权限。
+4. SELinux 策略更新：在 system_app.te 中，添加对符号链接文件的读取权限。
 
 ~~~
 diff --git a/device/amlogic/common/sepolicy/system_app.te b/device/amlogic/common/sepolicy/system_app.te
@@ -461,7 +468,7 @@ diff --git a/device/amlogic/ohm/ohm.mk b/device/amlogic/ohm/ohm.mk
  endif
 ~~~
 
-另外查询到AB分区的相关配置：
+另外查询到 AB 分区的相关配置：
 
 device/amlogic/ohm/ohm.mk
 
@@ -472,15 +479,15 @@ BOARD_USES_ODM_EXTIMAGE := true
 endif
 ```
 
-这里对kernel版本是4.9的情况进行处理
+这里对 kernel 版本是 4.9 的情况进行处理
 
-### 串口默认root，不需要su
+### 串口默认 root，不需要 su {#串口默认root-不需要su}
 
-此提交的主要功能是将S905X4设备的SELinux设置为宽松模式，并为控制台服务赋予根权限，从而简化调试和开发过程。
+此提交的主要功能是将 S905X4 设备的 SELinux 设置为宽松模式，并为控制台服务赋予根权限，从而简化调试和开发过程。
 
 实现步骤
 
-1. **修改构建配置**：在`Android.mk`中，将`TARGET_BUILD_VARIANT`的条件从`userdebug`和`eng`扩展为包括`user`，以允许在用户构建中使用初始选项。
+1. **修改构建配置**：在 `Android.mk` 中，将 `TARGET_BUILD_VARIANT` 的条件从 `userdebug` 和 `eng` 扩展为包括 `user`，以允许在用户构建中使用初始选项。
 ~~~
 diff --git a/system/core/init/Android.mk b/system/core/init/Android.mk
 @@ -6,7 +6,7 @@ LOCAL_PATH:= $(call my-dir)
@@ -493,7 +500,7 @@ diff --git a/system/core/init/Android.mk b/system/core/init/Android.mk
      -DALLOW_FIRST_STAGE_CONSOLE=1 \
      -DALLOW_LOCAL_PROP_OVERRIDE=1 \
 ~~~
-2. **更改SELinux行为**：在`selinux.cpp`文件中，修改`IsEnforcing()`函数，使其在宽松模式下始终返回`false`，允许系统在不强制执行SELinux政策的情况下运行。
+2. **更改 SELinux 行为**：在 `selinux.cpp` 文件中，修改 `IsEnforcing()` 函数，使其在宽松模式下始终返回 `false`，允许系统在不强制执行 SELinux 政策的情况下运行。
 ~~~
 diff --git a/system/core/init/selinux.cpp b/system/core/init/selinux.cpp
 
@@ -505,8 +512,8 @@ diff --git a/system/core/init/selinux.cpp b/system/core/init/selinux.cpp
      return false; // [!code ++]
  }
 ~~~
-3. **调整控制台服务权限**：在`init.rc`文件中，为控制台服务添加`system`和`root`组权限，以允许其具有更高的权限级别。
-4. **修改启动条件**：移除`ro.debuggable=1`的条件检查，确保控制台服务在初始化时始终启动。
+3. **调整控制台服务权限**：在 `init.rc` 文件中，为控制台服务添加 `system` 和 `root` 组权限，以允许其具有更高的权限级别。
+4. **修改启动条件**：移除 `ro.debuggable=1` 的条件检查，确保控制台服务在初始化时始终启动。
 
 ~~~
 diff --git a/system/core/rootdir/init.rc b/system/core/rootdir/init.rc
@@ -533,7 +540,7 @@ diff --git a/system/core/rootdir/init.rc b/system/core/rootdir/init.rc
 ~~~
 
 
-### SElinux设置为permissive
+### SElinux 设置为 permissive {#selinux设置为permissive}
 
 方式一
 
@@ -559,7 +566,7 @@ BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 endif
 ```
 
-运行时设置:
+运行时设置：
 
 ```Java
 getenforce   查看当前SELinux策略
@@ -568,14 +575,14 @@ setenforce 0
 
 ### 添加厂商定制化信息
 
-在`device/amlogic/ohm/ohm.mk`等一系列mk中添加了vendor/xxxx/device-xxxx.mk，将其编译进去
+在 `device/amlogic/ohm/ohm.mk` 等一系列 mk 中添加了 `vendor/xxxx/device-xxxx.mk`，将其编译进去
 
-1. 如何将sh脚本编译进去
-2. 如何将APK预置进去
-3. 如何修改签名key
-4. 如何执行shell命令(shellCmd.jar的方式)
+1. 如何将 sh 脚本编译进去
+2. 如何将 APK 预置进去
+3. 如何修改签名 key
+4. 如何执行 shell 命令（`shellCmd.jar` 的方式）
 
-### 预制屏幕宽高、像素密度density、屏幕密度DPI
+### 预制屏幕宽高、像素密度 density、屏幕密度 DPI {#预制屏幕宽高、像素密度density、屏幕密度dpi}
 
 `device/amlogic/oppen/oppen.mk`
 
@@ -640,9 +647,9 @@ TARGET_BUILD_DOLBY_DDP := true // [!code ++]
 vendor/amlogic/common/prebuilt/libstagefrighthw/lib/libHwAudio_dcvdec.so 
 ```
 
-### 配置DDR
+### 配置 DDR {#配置ddr}
 
-目前S904x4上的DDR是自适应的，原因在于：
+目前 S904x4 上的 DDR 是自适应的，原因在于：
 
 bootloader/uboot-repo/bl33/v2019/board/amlogic/configs/sc2_ah212.h
 
@@ -650,7 +657,7 @@ bootloader/uboot-repo/bl33/v2019/board/amlogic/configs/sc2_ah212.h
 #define CONFIG_UPDATE_MMU_TABLE
 ```
 
-这里定义了这个东西，这个东西可以让他自动识别DDR SIZE
+这里定义了这个东西，这个东西可以让他自动识别 DDR SIZE
 
 bootloader/uboot-repo/bl33/v2019/board/amlogic/sc2_ah212_lpddr4/sc2_ah212_lpddr4.c
 
@@ -674,13 +681,13 @@ int mach_cpu_init(void) {
 #endif
 ```
 
-而配置DDR的步骤大体如下：
+而配置 DDR 的步骤大体如下：
 
-1. 加上你的DDR文件
+1. 加上你的 DDR 文件
 
 common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212_drm-4g.dts
 
-1. 在Makefile里面加上文件名
+1. 在 Makefile 里面加上文件名
 
 common/arch/arm64/boot/dts/amlogic/Makefile
 
@@ -690,14 +697,14 @@ common/arch/arm64/boot/dts/amlogic/Makefile
    dtb-y += sc2_s905x4_ah212_mxl258c.dtb
 ```
 
-1. 在device/amlogic/ohm/build.config.meson.arm64.trunk里面加上
+1. 在 `device/amlogic/ohm/build.config.meson.arm64.trunk` 里面加上
 
 ```Java
   KERNEL_DEVICETREE=sc2_s905x4_ah212_drm  // [!code --]
   KERNEL_DEVICETREE="sc2_s905x4_ah212_drm sc2_s905x4_ah212_drm-4g"  // [!code ++]
 ```
 
-1. 在bootloader/uboot-repo/bl33/v2019/board/amlogic/sc2_ah212/firmware/timing.c里面改动
+1. 在 `bootloader/uboot-repo/bl33/v2019/board/amlogic/sc2_ah212/firmware/timing.c` 里面改动
 
 ```Java
  - [4] = ( 30| 13 << 5 | 20 << 10 |  6 << 15 |  0 << 20 |  0 << 25 ),                        + [4] = ( 30| 13 << 5 | 20 << 10 |  6 << 15 |  0 << 20 | 31 << 25 ),
@@ -717,8 +724,8 @@ common/arch/arm64/boot/dts/amlogic/Makefile
 
 1. 按键映射修改
 
-在 `Vendor_0001_Product_0001.kl` 文件中，将按键 600 映射为 F12 键，用于调用蓝牙配对向导。这一步是为了设置后门，当按下F12键的时候能够主动弹出配对界面。
-F12按键根据不同机芯有不同的定义。
+在 `Vendor_0001_Product_0001.kl` 文件中，将按键 600 映射为 F12 键，用于调用蓝牙配对向导。这一步是为了设置后门，当按下 F12 键的时候能够主动弹出配对界面。
+F12 按键根据不同机芯有不同的定义。
 
 2. 添加新的广播
 
@@ -744,7 +751,7 @@ F12按键根据不同机芯有不同的定义。
 
 ### 适配红外遥控器
 
-请参考 [Amlogic方案红外遥控器配置，定制按键，power按键](/android-system/customization/Amlogic方案红外遥控器配置.md)
+请参考 [Amlogic 方案红外遥控器配置，定制按键，power 按键](/android-system/customization/Amlogic方案红外遥控器配置.md)
 
 ### 适配遥控灯
 
@@ -798,9 +805,9 @@ F12按键根据不同机芯有不同的定义。
         };
 ```
 
-**`led_blink`**: 设置一个标志位，表示红外接收信号时是否让LED闪烁。`<1>` 表示启用。
+**`led_blink`**：设置一个标志位，表示红外接收信号时是否让 LED 闪烁。`<1>` 表示启用。
 
-**`led_blink_frq`**: 设置LED闪烁的频率，单位可能是赫兹（Hz）或毫秒（ms），这里是 `100`。
+**`led_blink_frq`**：设置 LED 闪烁的频率，单位可能是赫兹（Hz）或毫秒（ms），这里是 `100`。
 
 `common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212_drm.dts`
 
@@ -836,9 +843,9 @@ F12按键根据不同机芯有不同的定义。
 +       };
 ```
 
-这里使用了gpioleds驱动
+这里使用了 gpioleds 驱动
 
-这个文件里面还有一些奇怪的东西，adc_keypad 前面板按键，我们的产品现在都没有这玩意儿。&sd_emmc_a/b/c是关于sd卡的SDIO配置，要不要开看硬件有没有用到。aml_bt里面则定义了bten脚之类的。
+这个文件里面还有一些奇怪的东西，adc_keypad 前面板按键，我们的产品现在都没有这玩意儿。&`sd_emmc_a/b/c` 是关于 sd 卡的 SDIO 配置，要不要开看硬件有没有用到。aml_bt 里面则定义了 bten 脚之类的。
 
 `device/amlogic/ohm/vendor_prop.mk`
 
@@ -872,11 +879,11 @@ F12按键根据不同机芯有不同的定义。
 
 这里面应该是一些对灯引脚的权限授予操作
 
-### 修改开机logo和开机动画
+### 修改开机 logo 和开机动画 {#修改开机logo和开机动画}
 
-**编译替换开机logo**：
+**编译替换开机 logo**：
 
-替换开机logo很简单，只需要替换bootup.bmp就可以了
+替换开机 logo 很简单，只需要替换 bootup.bmp 就可以了
 
 Android 9 上：
 
@@ -890,24 +897,24 @@ Android 11 上：
 device/amlogic/ohm/logo_img_files/bootup.bmp
 ```
 
-**但是注意，在x4上有可能不是ohm路径下也有可能是common路径下**，在mk中复制过去的时候覆盖了
+**但是注意，在 x4 上有可能不是 ohm 路径下也有可能是 common 路径下**，在 mk 中复制过去的时候覆盖了
 
-关键点就在于`\device\amlogic\planck\BoardConfig.mk `中
+关键点就在于 `\device\amlogic\planck\BoardConfig.mk ` 中
 
 ```Java
 TARGET_AMLOGIC_RES_PACKAGE := device/amlogic/common/logo_img_files
 #TARGET_AMLOGIC_RES_PACKAGE := device/amlogic/$(PRODUCT_DIR)/logo_img_files
 ```
 
-这里把本该放在产品名路径下的logo_img_files 改成了common下面的。
+这里把本该放在产品名路径下的 logo_img_files 改成了 common 下面的。
 
 **编译替换开机动画文件**：
 
-替换开机动画需要制作bootanimation.zip。
+替换开机动画需要制作 bootanimation.zip。
 
-我们一般不直接替换而是加一个example_bootanimation.zip然后再在mk里面指定这个zip
+我们一般不直接替换而是加一个 example_bootanimation.zip 然后再在 mk 里面指定这个 zip
 
-修改`device/amlogic/common/products/``iptv``/product_iptv.mk`来指定
+修改 `device/amlogic/common/products/``iptv``/product_iptv.mk` 来指定
 
 ```Java
 # bootanimation
@@ -917,7 +924,7 @@ $(LOCAL_PATH)/example_bootanimation.zip:system/media/bootanimation.zip
 
 **验证自己制作的开机动画文件：**
 
-如果制作bootanimation.zip的话有一个方式可以让系统自动读取`/data/bootanimation/bootanimation.zip`;文件，然后我们只需要将制作的bootanimation.zip推送到这个地方然后reboot验证就可以了。
+如果制作 bootanimation.zip 的话有一个方式可以让系统自动读取 `/data/bootanimation/bootanimation.zip`；文件，然后我们只需要将制作的 bootanimation.zip 推送到这个地方然后 reboot 验证就可以了。
 
 
 **更多详细的细节流程：**
@@ -926,24 +933,24 @@ $(LOCAL_PATH)/example_bootanimation.zip:system/media/bootanimation.zip
 
 ### 内置软件
 
-系统开机时会进行应用的加载(或者说安装)，所以我们大体上来说就是需要把要内置的apk放到指定目录就行。最常见的应该是下面四个路径:
+系统开机时会进行应用的加载（或者说安装），所以我们大体上来说就是需要把要内置的 APK 放到指定目录就行。最常见的应该是下面四个路径：
 
-- system/app/ ：该目录下存放的是一些系统级的应用，该目录下的应用能获取到比较高的权限，应用不可卸载，如Phone、Contacts等
-- system/priv-app/ ：该目录是从Android 4.4开始出现的目录，它存放的是一些系统核心应用，能获取到比system/app/下应用更高的权限，应用不可卸载，如:Setting、SystemUI等。
-- vendor/app/ ：该目录存放制造商的一些应用，应用不可卸载。
+- system/app/：该目录下存放的是一些系统级的应用，该目录下的应用能获取到比较高的权限，应用不可卸载，如 Phone、Contacts 等
+- system/priv-app/：该目录是从 Android 4.4 开始出现的目录，它存放的是一些系统核心应用，能获取到比 system/app/下应用更高的权限，应用不可卸载，如：Setting、SystemUI 等。
+- vendor/app/：该目录存放制造商的一些应用，应用不可卸载。
 - data/app/：该目录下存放的一些第三方应用，应用可卸载。用户手动安装的应用就是放在这个目录下
 
-我们内部内置的软件一般都放在vendor/xxxx/apps/下面。
+我们内部内置的软件一般都放在 vendor/xxxx/apps/下面。
 
-1. 在`frameworks/base/data/etc/privapp-permissions-platform.xml`下面添加权限。
+1. 在 `frameworks/base/data/etc/privapp-permissions-platform.xml` 下面添加权限。
 
 权限可以通过调试手法中的命令获得。
 
 pm dump PACKAGE | grep permission
 
-1. 在vendor/xxxx/apps/app名字/的目录下放入三个东西：apk，Android.mk文件，lib文件夹
+1. 在 `vendor/xxxx/apps/app` 名字/的目录下放入三个东西：APK，`Android.mk` 文件，lib 文件夹
 
-其中Android.mk中的内容参考：
+其中 `Android.mk` 中的内容参考：
 
 ```C
 # 指定当前 Android.mk 文件所在的目录路径
@@ -975,19 +982,21 @@ LOCAL_PRIVILEGED_MODULE := false
 include $(BUILD_PREBUILT)
 ```
 
-要指定模块名称，模块类别，证书（签名）类型，JNI库文件地址
+要指定模块名称，模块类别，证书（签名）类型，JNI 库文件地址
 
-`LOCAL_CERTIFICATE := PRESIGNED`表示不需要额外签名，如果是platform表示需要platform签名
+`LOCAL_CERTIFICATE := PRESIGNED` 表示不需要额外签名，如果是 platform 表示需要 platform 签名
 
-这里其实有博客提到：如果是通过BUILD_PREBUILT方式引入，编译系统会对文件签名有一定的改动，导致v2签名失效，v3大概也是不行的。所以要包含v1签名。如果保留原签名推荐使用下面完整示例里的shell方法直接copy文件过去，如果需要改成系统签名才使用BUILD_PREBUILT引入。这一部分内容还没有尝试验证过。
+这里其实有博客提到：如果是通过 BUILD_PREBUILT 方式引入，编译系统会对文件签名有一定的改动，导致 v2 签名失效，v3 大概也是不行的。
 
-lib文件夹：
+所以要包含 v1 签名。如果保留原签名推荐使用下面完整示例里的 shell 方法直接 copy 文件过去，如果需要改成系统签名才使用 BUILD_PREBUILT 引入。这一部分内容还没有尝试验证过。
 
-lib文件夹里面则放入了上面mk中所提到的.so文件。
+lib 文件夹：
 
-值得注意的是，这些.so文件是通过将apk的后缀名改为**zip**然后解压，在解压后的lib目录里面存放的，直接copy过来就好。
+lib 文件夹里面则放入了上面 mk 中所提到的.so 文件。
 
-1. 在外部编入这个新加的app
+值得注意的是，这些.so 文件是通过将 APK 的后缀名改为 **zip** 然后解压，在解压后的 lib 目录里面存放的，直接 copy 过来就好。
+
+1. 在外部编入这个新加的 app
 
 vendor/xxxx/device-xxxx.mk
 
@@ -998,39 +1007,41 @@ PRODUCT_PACKAGES += \
                 Gboard
 ```
 
-这里是因为已经有现成的vendor/xxxx/device-xxxx.mk以及配套的很多内容了，如果是新的sdk，没有vendor/xxxx/目录则请参考
+这里是因为已经有现成的 `vendor/xxxx/device-xxxx.mk` 以及配套的很多内容了，如果是新的 SDK，没有 vendor/xxxx/目录则请参考
 
 博客参考：
 
 这个博客里面还讲述了，可卸载和不可卸载的两种方式，可以参考一下。
 
-[Android (内置)预装应用](https://blog.csdn.net/Welcome_Word/article/details/114435483)
+[Android 预装应用](https://blog.csdn.net/Welcome_Word/article/details/114435483)
 
 ### 修改内置输入法
 
-[Android8.1高通平台修改默认输入法_android8.1 修改默认输入法-CSDN博客](https://blog.csdn.net/zmlovelx/article/details/139324281)
+[Android8.1 高通平台修改默认输入法_android8.1 修改默认输入法-CSDN 博客](https://blog.csdn.net/zmlovelx/article/details/139324281)
 
-[Android修改系统默认输入法_android 修改默认输入法-CSDN博客](https://blog.csdn.net/u011370871/article/details/128584274)
+[Android 修改系统默认输入法_android 修改默认输入法-CSDN 博客](https://blog.csdn.net/u011370871/article/details/128584274)
 
-这里string 中要写上输入法的包名和主类，这个类是实现了 `InputMethodService` 的服务类。这个类的主要职责是处理输入法的所有相关功能，包括用户输入、界面显示、输入法设置等。通常会继承 `InputMethodService` 或 `InputMethod` 类，并在 AndroidManifest.xml 文件中声明为一个 `InputMethod` 服务。
+这里 string 中要写上输入法的包名和主类，这个类是实现了 `InputMethodService` 的服务类。这个类的主要职责是处理输入法的所有相关功能，包括用户输入、界面显示、输入法设置等。
 
-使用`adb shell ime list -s` 查看当前的输入法主类
+通常会继承 `InputMethodService` 或 `InputMethod` 类，并在 `AndroidManifest.xml` 文件中声明为一个 `InputMethod` 服务。
+
+使用 `adb shell ime list -s` 查看当前的输入法主类
 
 ### 在设置界面中增加一个设置项
 
-以在**Settings-Device Preferences-About-Status**界面中增加Wifi MAC address设置项以显示以太网Mac地址为例。
+以在 **Settings-Device Preferences-About-Status** 界面中增加 Wi-Fi MAC address 设置项以显示以太网 Mac 地址为例。
 
 **必要信息**
 
-在我们默认的Launcher里面右下角的那个设置的app的包名为：`com.android.tv.settings`
+在我们默认的 Launcher 里面右下角的那个设置的 app 的包名为：`com.android.tv.settings`
 
-设置app的源代码位置为：`vendor/amlogic/common/apps/DroidTvSettings/`
+设置 app 的源代码位置为：`vendor/amlogic/common/apps/DroidTvSettings/`
 
-Status界面的代码位置为：`vendor/amlogic/common/apps/DroidTvSettings/Settings/src/com/android/tv/settings/about/StatusFragment.java`
+Status 界面的代码位置为：`vendor/amlogic/common/apps/DroidTvSettings/Settings/src/com/android/tv/settings/about/StatusFragment.java`
 
 步骤：
 
-1. 在设置页面的xml文件中增加一个`Preference` 这是要显示出来的设置项
+1. 在设置页面的 XML 文件中增加一个 `Preference` 这是要显示出来的设置项
 
 vendor/amlogic/common/apps/DroidTvSettings/Settings/res/xml/device_info_status.xml
 
@@ -1041,11 +1052,11 @@ vendor/amlogic/common/apps/DroidTvSettings/Settings/res/xml/device_info_status.x
         android:persistent="false" />
 ```
 
-key是此设置项的标识，title是设置项的标题，summary的设置是设置项的摘要也就是下面的小字（在这个示例中是我们的以太网MAC地址，默认值是@string/status_unavailable），persistent不用改都是设置的false（似乎是用于指示该首选项是否应该在用户退出应用程序后保持持久性（即，是否应该在应用重新启动时保留其值））
+key 是此设置项的标识，title 是设置项的标题，summary 的设置是设置项的摘要也就是下面的小字（在这个示例中是我们的以太网 MAC 地址，默认值是@string/status_unavailable），persistent 不用改都是设置的 false（似乎是用于指示该首选项是否应该在用户退出应用程序后保持持久性（即，是否应该在应用重新启动时保留其值））
 
-这里注意android:title的值命名方式要和其他的设置项的命名方式风格统一
+这里注意 android:title 的值命名方式要和其他的设置项的命名方式风格统一
 
-2. 在strings.xml文件中增加我们在第一步新设置的值
+2. 在 `strings.xml` 文件中增加我们在第一步新设置的值
 
 `vendor/amlogic/common/apps/DroidTvSettings/Settings/res/values/strings.xml`
 
@@ -1054,15 +1065,15 @@ key是此设置项的标识，title是设置项的标题，summary的设置是�
     <string name="title_eth_mac">Ethernet MAC address</string>
 ```
 
-这里注意这个值摆放的位置最好和其他的风格统一，title就放在title附近
+这里注意这个值摆放的位置最好和其他的风格统一，title 就放在 title 附近
 
-3. 为新加的设置项增加一个新的**XXXPreferenceController.java**
+3. 为新加的设置项增加一个新的 **XXXPreferenceController.java**
 
 `vendor/amlogic/common/apps/DroidTvSettings/Settings/src/com/android/tv/settings/about/EthernetMacPreferenceController.java`
 
-这里参考其他设置项的写法，只需要继承相应的AbstractXXXPreferenceController类就好，具体的实现逻辑要在AbstractXXXPreferenceController类中去实现。
+这里参考其他设置项的写法，只需要继承相应的 AbstractXXXPreferenceController 类就好，具体的实现逻辑要在 AbstractXXXPreferenceController 类中去实现。
 
-4. 将我们刚才写好的XXXPreferenceController.java加到设置界面的代码里面去。
+4. 将我们刚才写好的 `XXXPreferenceController.java` 加到设置界面的代码里面去。
 
 `vendor/amlogic/common/apps/DroidTvSettings/Settings/src/com/android/tv/settings/about/StatusFragment.java`
 
@@ -1081,15 +1092,15 @@ key是此设置项的标识，title是设置项的标题，summary的设置是�
     controllers.add(new ImsStatusPreferenceController(context, lifecycle));
 ```
 
-1. 去Framework的代码里面新加`AbstractXXXPreferenceController.java` 并在其中实现具体逻辑
+1. 去 Framework 的代码里面新加 `AbstractXXXPreferenceController.java` 并在其中实现具体逻辑
 
 `frameworks/base/packages/SettingsLib/src/com/android/settingslib/deviceinfo/AbstractEthernetMacPreferenceController.java`
 
-这里实现获取以太网MAC的逻辑是使用`SystemProperties.get("ro.boot.mac").toLowerCase();`获取并且将其转化为小写以适应其他设置项MAC地址的风格。
+这里实现获取以太网 MAC 的逻辑是使用 `SystemProperties.get("ro.boot.mac").toLowerCase();` 获取并且将其转化为小写以适应其他设置项 MAC 地址的风格。
 
-这里注意，`static final String KEY_XXX` 的这个key要和我们第一步设置的key一样。
+这里注意，`static final String KEY_XXX` 的这个 key 要和我们第一步设置的 key 一样。
 
-### 修复AOSP Settings无效返回按键
+### 修复 AOSP Settings 无效返回按键 {#修复aosp-settings无效返回按键}
 
 ```
 --- a/packages/apps/Settings/src/com/android/settings/SettingsActivity.java
@@ -1119,19 +1130,19 @@ key是此设置项的标识，title是设置项的标题，summary的设置是�
 
 ### 移除某些软件在桌面显示
 
-进入该软件的代码中的AndroidManifest.xml，然后去掉
+进入该软件的代码中的 `AndroidManifest.xml`，然后去掉
 
-`<category android:name="android.intent.category.LAUNCHER"/>`就可以实现不在桌面显示
+`<category android:name="android.intent.category.LAUNCHER"/>` 就可以实现不在桌面显示
 
 如果继续去掉：
 
-`<category android:name="android.intent.category.LEANBACK_LAUNCHER"/>`则会直接在TVSettings中变成隐藏APP，可以找到但是无法打开，只能卸载，可以使用。
+`<category android:name="android.intent.category.LEANBACK_LAUNCHER"/>` 则会直接在 TVSettings 中变成隐藏 APP，可以找到但是无法打开，只能卸载，可以使用。
 
 ### 在编译中添加/删除某些软件
 
-找到负责的mk文件然后添加删除
+找到负责的 mk 文件然后添加删除
 
-如：device/amlogic/common/product_property.mk
+如：`device/amlogic/common/product_property.mk`
 
 ```C
  PRODUCT_PACKAGES += \
@@ -1143,7 +1154,7 @@ key是此设置项的标识，title是设置项的标题，summary的设置是�
  PRODUCT_HOST_PACKAGES += \
      dtc \
 ```
-后面采用在remove_unused_module的mk文件中定义模块，直接覆盖的方式去除不用的app
+后面采用在 remove_unused_module 的 mk 文件中定义模块，直接覆盖的方式去除不用的 app
 
 ~~~
 # remove_unused_modules
@@ -1170,7 +1181,7 @@ $(LOCAL_BUILT_MODULE):
 PACKAGES.$(LOCAL_MODULE).OVERRIDES := $(strip $(LOCAL_OVERRIDES_PACKAGES))
 ~~~
 
-### 默认关闭adb调试
+### 默认关闭 adb 调试 {#默认关闭adb调试}
 
 需要改动两个文件
 
@@ -1178,17 +1189,17 @@ build/make/tools/post_process_props.py
 
 system/core/init/property_service.cpp
 
-第二个文件中，会判断ro.debuggable的值，如果是1 那么则会给persist.sys.usb.config加上adb。
+第二个文件中，会判断 ro.debuggable 的值，如果是 1 那么则会给 persist.sys.usb.config 加上 adb。
 
 [USB 调试开关设置项](https://blog.csdn.net/shijiheike/article/details/122569814)
 
-想要控制adb调试是否默认开启，首先要在`system/core/init/property_service.cpp`中将`is_debuggable=false`让它不会改变我们默认设置的`persist.sys.usb.config`，然后我们在MK中指定`persist.sys.usb.config`就可以了。
+想要控制 adb 调试是否默认开启，首先要在 `system/core/init/property_service.cpp` 中将 `is_debuggable=false` 让它不会改变我们默认设置的 `persist.sys.usb.config`，然后我们在 MK 中指定 `persist.sys.usb.config` 就可以了。
 
-顺带一提，开发者模式中的usb调试开关也是通过改变`persist.sys.usb.config`的值实现的。这个值带有adb则表示开启adb调试
+顺带一提，开发者模式中的 USB 调试开关也是通过改变 `persist.sys.usb.config` 的值实现的。这个值带有 adb 则表示开启 adb 调试
 
-### 开启USB ADB调试
+### 开启 USB ADB 调试 {#开启usb-adb调试}
 
-连接WIFI ADB之前一定检查一下能不能ping通，很多时候是网络不太行，需要重启一下WiFI。
+连接 Wi-Fi ADB 之前一定检查一下能不能 ping 通，很多时候是网络不太行，需要重启一下 Wi-Fi。
 
 ```XML
 --- a/common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212.dts
@@ -1228,21 +1239,21 @@ diff --git a/common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212_drm.dts b/commo
  &usb0 {
 ```
 
-### 开机执行shell脚本
+### 开机执行 shell 脚本 {#开机执行shell脚本}
 
-[Android系统添加开机自动启动执行的shell脚本](https://blog.csdn.net/weixin_44008788/article/details/112057008)
+[Android 系统添加开机自动启动执行的 shell 脚本](https://blog.csdn.net/weixin_44008788/article/details/112057008)
 
-很多时候我们会需要开机执行一些功能，除了可以在DefaultActivity.java里面写代码之外，还可以通过shell脚本的形式执行。下面我们以每隔五分钟存储当前时间，开机读取时间为例讲解如何开机执行shell脚本
+很多时候我们会需要开机执行一些功能，除了可以在 `DefaultActivity.java` 里面写代码之外，还可以通过 shell 脚本的形式执行。下面我们以每隔五分钟存储当前时间，开机读取时间为例讲解如何开机执行 shell 脚本
 
-1. 写入shell脚本
+1. 写入 shell 脚本
 
-这里放置脚本的位置可以是System下面也可以是其他路径。我是做厂商客制化定制内容，所以放在vendor下面。
+这里放置脚本的位置可以是 System 下面也可以是其他路径。我是做厂商客制化定制内容，所以放在 vendor 下面。
 
 vendor/xxx/sh/setdate.sh
 
 vendor/xxx/sh/storedate.sh
 
-2. 修改makefile文件将shell脚本包含进来，从编译路径下拷贝到生成系统文件的指定路径下
+2. 修改 makefile 文件将 shell 脚本包含进来，从编译路径下拷贝到生成系统文件的指定路径下
 
 vendor/xxx/apps/apps.mk
 
@@ -1251,7 +1262,7 @@ PRODUCT_COPY_FILES += \
 $(CUR_PATH)/sh/setdate.sh:vendor/bin/setdate.sh \  $(CUR_PATH)/sh/storedate.sh:vendor/bin/storedate.sh
 ```
 
-3. 在init.rc中创建该服务
+3. 在 `init.rc` 中创建该服务
 
 device/amlogic/common/products/mbox/init.amlogic.system.rc
 
@@ -1280,9 +1291,9 @@ system/core/libcutils/fs_config.cpp
     { 00550, AID_ROOT,      AID_SHELL,     0, "vendor/bin/setdate.sh" },
 ```
 
-### 开启USB口的device模式
+### 开启 USB 口的 device 模式 {#开启usb口的device模式}
 
-需要修改dts文件，将usb口的`controller-type`类型改了
+需要修改 dts 文件，将 USB 口的 `controller-type` 类型改了
 
 common/arch/arm64/boot/dts/amlogic/sc2_s905x4_ah212.dts
 
@@ -1315,7 +1326,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 这里就可以将设置中的版本信息上的编译者改掉，同时[ro.build.user]: [suzhe]也会被改掉
 
-###  更换产品名
+### 更换产品名
 
 device/amlogic/ohm/oem/oem.prop
 
@@ -1384,7 +1395,7 @@ PRODUCT_TYPE := mbox
 
 不过这俩设置有没有用还没验证过
 
-### ROOT权限
+### ROOT 权限 {#root权限}
 
 ```Java
     
@@ -1450,15 +1461,15 @@ diff --git a/system/extras/su/su.cpp b/system/extras/su/su.cpp
 另外，如果是点击软键盘的数字点击不出来的时候，可以看看是不是要遥控器的确认键配错了。
 
 
-y4的项目，具有以下特点
+y4 的项目，具有以下特点
 
-1. device目录下有prebuild文件夹，
-2. 默认屏幕密度是240，
+1. device 目录下有 prebuild 文件夹，
+2. 默认屏幕密度是 240，
 3. `PRODUCT_AAPT_PREF_CONFIG` 指定首选资源密度。例如，可根据显示设备选择 `hdpi` 或 `xhdpi`。
-4. device\amlogic\oppen\vendor_prop.mk中有提到对灯和遥控器唤醒的支持
+4. device\amlogic\oppen\vendor_prop.mk 中有提到对灯和遥控器唤醒的支持
 
 
-### 挂载分区remount
+### 挂载分区 remount {#挂载分区remount}
 
 ```Java
 #这个是挂载的开关
@@ -1473,7 +1484,7 @@ adb remount
 
 `device/amlogic/xxxx/xxx.mk`
 
-这个文件的找寻可以直接mgrep zh_CN然后看应该是那个mk里面
+这个文件的找寻可以直接 mgrep zh_CN 然后看应该是那个 mk 里面
 
 ```Java
 #########################################################################
@@ -1506,13 +1517,13 @@ echo "ro.product.locale.region=CN"
 <string name="config_default_system_locales" translatable="false">en-US</string>
 ```
 
-### DDR配置
+### DDR 配置 {#ddr配置}
 
-1. 首先增加需要的dts文件
+1. 首先增加需要的 dts 文件
 
 `common/arch/arm/boot/dts/amlogic/gxlx3_az201_1g.dts`
 
-2. 在MK中添加进来
+2. 在 MK 中添加进来
 
 `device/amlogic/p291_iptv/Kernel.mk`
 
@@ -1520,7 +1531,7 @@ echo "ro.product.locale.region=CN"
 KERNEL_DEVICETREE := gxlx2_p291 gxlx2_p291_2g gxlx2_p291_3g gxlx2_p295 gxlx2_p295_2g gxlx2_p295_3g gxlx3_az201_2g gxlx3_az202_2g gxlx3_az209_skt_2g gxlx3_az201_1g
 ```
 
-3. 修改`uboot/board/amlogic/gxlx3_az201_v1/firmware/ddr_timing.c`
+3. 修改 `uboot/board/amlogic/gxlx3_az201_v1/firmware/ddr_timing.c`
 
 
 ## [build.prop](https://link.zhihu.com/?target=https%3A//www.jianshu.com/p/dd6cca4ec27d)
@@ -1634,9 +1645,9 @@ net. bt. name=Android （系统名称）
 dalvik.vm.stack-trace-file=/data/anr/traces.txt 
 ```
 
-## WIFI系列
+## Wi-Fi 系列 {#wifi系列}
 
-### 默认的WIFI状态-开启/关闭
+### 默认的 Wi-Fi 状态-开启/关闭 {#默认的wifi状态-开启-关闭}
 
 `frameworks/base/packages/SettingsProvider/res/values/defaults.xml`
 
@@ -1644,7 +1655,7 @@ dalvik.vm.stack-trace-file=/data/anr/traces.txt
 <bool name="def_wifi_on">true</bool>
 ```
 
-### Wifi模块配置
+### Wi-Fi 模块配置 {#wifi模块配置}
 
 `device/amlogic/ohm/wifibt.build.config.trunk.mk`
 
@@ -1669,11 +1680,11 @@ CONFIG_WIFI_MODULES := multiwifi
 endif
 ```
 
-里面还教了你怎么获取最新的WIFI支持list
+里面还教了你怎么获取最新的 Wi-Fi 支持 list
 
-### WIFI信息保存
+### Wi-Fi 信息保存 {#wifi信息保存}
 
-Android11 中所有的wifi列表配置属性都是保存在文件：
+Android 11 中所有的 Wi-Fi 列表配置属性都是保存在文件：
 
 ```C
 wifi信息保存位置：
@@ -1683,39 +1694,39 @@ wifi信息保存位置：
 /data/misc/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml
 ```
 
-有两个比较重要的类，`wifiManager`.和`wifiConfiguration`
+有两个比较重要的类，`wifiManager`.和 `wifiConfiguration`
 
-`wifiConfiguration` 就相当于一个Bean对象，扫描到的wifi列表，每个都有对应的`wifiConfiguration` 对象。
+`wifiConfiguration` 就相当于一个 Bean 对象，扫描到的 Wi-Fi 列表，每个都有对应的 `wifiConfiguration` 对象。
 
 ### 连接过程
 
-[Android11 WiFi连接流程梳理](https://blog.csdn.net/qq_43804080/article/details/120195951)
+[Android11 WiFi 连接流程梳理](https://blog.csdn.net/qq_43804080/article/details/120195951)
 
-Wifi的连接过程最终是由service实现的，但是通过了wifimanager这个桥梁。
+Wi-Fi 的连接过程最终是由 service 实现的，但是通过了 wifimanager 这个桥梁。
 
 1. `packages/apps/Settings/src/com/android/settings/wifi/WifiSettings.java` 
 
-这里面有一个submit函数，里面调用了connect函数来进行连接。connect函数会使用wifimanager的connect方法
+这里面有一个 submit 函数，里面调用了 connect 函数来进行连接。connect 函数会使用 wifimanager 的 connect 方法
 
 2. `frameworks/base/wifi/java/android/net/wifi/WifiManager.java`
 
-WifiManager里面是connect方法调用了connectInternal方法，然后connectInternal方法会启动service 的connect方法连接Wifi
+WifiManager 里面是 connect 方法调用了 connectInternal 方法，然后 connectInternal 方法会启动 service 的 connect 方法连接 Wi-Fi
 
 3. `frameworks/opt/net/wifi/service/java/com/android/server/wifi/WifiServiceImpl.java`
 
-这里会有双AP的判断，分别走ClientModeImpl和QtiClientModeImpl
+这里会有双 AP 的判断，分别走 ClientModeImpl 和 QtiClientModeImpl
 
 4. `frameworks/opt/net/wifi/service/java/com/android/server/wifi/ClientModeImpl.java`
 
-这里面首先是调用WifiConfigManager.addOrUpdateNetwork来更新网络配置。如果保存成功则发送广播。然后检查网络权限等等各项操作结束以后，发送消息CMD_CONNECT_NETWORK。
+这里面首先是调用 WifiConfigManager.addOrUpdateNetwork 来更新网络配置。如果保存成功则发送广播。然后检查网络权限等等各项操作结束以后，发送消息 CMD_CONNECT_NETWORK。
 
-这里面的ConnectModeState是WIFi状态机的实现，会更新AP的信息，然后计分器打分，从底层获取macaddress，然后开启IPClient。上述完成以后开始connectToNetwork
+这里面的 ConnectModeState 是 Wi-Fi 状态机的实现，会更新 AP 的信息，然后计分器打分，从底层获取 macaddress，然后开启 IPClient。上述完成以后开始 connectToNetwork
 
-5. 后面的内容就深入到Native的部分了。这里不再记录
+5. 后面的内容就深入到 Native 的部分了。这里不再记录
 
-## AOSP Settings界面
+## AOSP Settings 界面 {#aosp-settings界面}
 
-### 和Launcher的冲突
+### 和 Launcher 的冲突 {#和launcher的冲突}
 
 使用第三方 Launcher 时，如果设备在开机后无法进入桌面，可以检查 AOSP Settings 的 `AndroidManifest.xml`，确认它是否也声明了 HOME 入口。
 
@@ -1726,17 +1737,17 @@ packages/apps/Settings/AndroidManifest.xml
   <!-- <category android:name="android.intent.category.HOME" /> -->  
 ```
 
-这个表示这个Activity可以作为设备的默认主屏幕，如果用户将这个应用程序设置为默认主屏幕，那么当用户按下设备的HOME键时，系统会启动这个Activity。
+这个表示这个 Activity 可以作为设备的默认主屏幕，如果用户将这个应用程序设置为默认主屏幕，那么当用户按下设备的 HOME 键时，系统会启动这个 Activity。
 
 若 Settings 不承担桌面功能，可移除其 HOME 声明，再分别验证开机和按下 HOME 键后的行为。第三方 Launcher 的版本差异也可能影响结果。
 
-### AppBar的返回按键无效
+### AppBar 的返回按键无效 {#appbar的返回按键无效}
 
 在机顶盒上使用 AOSP Settings 时，需要检查各个控件能否通过遥控器获得焦点并执行操作。
 
 比如左上角的返回按键使用遥控器是无法按下的。
 
-![img](Amlogics905x方案合集.assets/17272547055351.png)
+![显示设置页左上角的返回按钮](Amlogics905x方案合集.assets/17272547055351.png)
 
 因此这里需要在源码中加入对返回键的监听，代码如下
 
@@ -1772,15 +1783,15 @@ packages/apps/Settings/AndroidManifest.xml
              mSwitchBar.setMetricsTag(getMetricsTag());
 ```
 
-### WIFI随机MAC地址功能
+### Wi-Fi 随机 MAC 地址功能 {#wifi随机mac地址功能}
 
-### colorbox合集
+### colorbox 合集 {#colorbox合集}
 
-原本的AOSP Settings对遥控器的适配不太行，很多地方遥控器移过去，当聚焦到某一个设置项的时候会没有阴影聚焦框。这里对部分聚焦框的改动进行总结。
+原本的 AOSP Settings 对遥控器的适配不太行，很多地方遥控器移过去，当聚焦到某一个设置项的时候会没有阴影聚焦框。这里对部分聚焦框的改动进行总结。
 
-#### Preference有onBindViewHolder方法的
+#### Preference 有 onBindViewHolder 方法的 {#preference有onbindviewholder方法的}
 
-以蓝牙配对界面识别到的蓝牙列表项为例。这种只需要在onBindViewHolder中加监听就好了，十分简单。
+以蓝牙配对界面识别到的蓝牙列表项为例。这种只需要在 onBindViewHolder 中加监听就好了，十分简单。
 
 在“配对新设备”页面，用方向键逐项移动焦点，检查当前设备条目是否显示高亮边框。
 
@@ -1849,7 +1860,7 @@ packages/apps/Settings/AndroidManifest.xml
 
 ### MasterSwitchPreference
 
-在`packages/apps/Settings/res/xml/network_and_internet.xml`有好几个是`MasterSwitchPreference`类型的，这里我们统一修改`packages/apps/Settings/src/com/android/settings/widget/MasterSwitchPreference.java`
+在 `packages/apps/Settings/res/xml/network_and_internet.xml` 有好几个是 `MasterSwitchPreference` 类型的，这里我们统一修改 `packages/apps/Settings/src/com/android/settings/widget/MasterSwitchPreference.java`
 
 ```Java
 @@ -30,6 +30,7 @@ import androidx.preference.PreferenceViewHolder;
@@ -1883,7 +1894,7 @@ packages/apps/Settings/AndroidManifest.xml
 
 ### `RestrictedPreference`
 
-这个是xml中的`com.android.settingslib.RestrictedPreference` ，比如`packages/apps/Settings/res/xml/network_and_internet.xml`中的`vpn_settings` 就是这一类，这种直接将这个Preference改了。
+这个是 XML 中的 `com.android.settingslib.RestrictedPreference`，比如 `packages/apps/Settings/res/xml/network_and_internet.xml` 中的 `vpn_settings` 就是这一类，这种直接将这个 Preference 改了。
 
 ```Java
 --- a/packages/apps/Settings/res/xml/connected_devices.xml
@@ -1911,13 +1922,13 @@ diff --git a/packages/apps/Settings/res/xml/network_and_internet.xml b/packages/
          android:title="@string/vpn_settings_title"
 ```
 
-我这边尝试过改成`Preference`或者`com.android.settings.datausage.DataSaverPreference`都直接成功，功能没有受到影响，当然这种粗狂的修改方式很不推荐，如果时间充裕还是仔细研究一下代码修改比较好。
+我这边尝试过改成 `Preference` 或者 `com.android.settings.datausage.DataSaverPreference` 都直接成功，功能没有受到影响，当然这种粗狂的修改方式很不推荐，如果时间充裕还是仔细研究一下代码修改比较好。
 
-### 遥控器无法点击AOSP Settings 的管理存储按钮 MANAGE STORAGE
+### 遥控器无法点击 AOSP Settings 的管理存储按钮 MANAGE STORAGE {#遥控器无法点击aosp-settings-的管理存储按钮-manage-storage}
 
-这里是遇到了MANAGE STORAGE的按钮使用遥控器移动的时候无法聚焦到这个按钮，自然也就无法点击。它只能聚焦到这一整个整体，因此我就设置当点击到这一整个整体时，就相应MANAGE STORAGE按钮的点击事件。
+这里是遇到了 MANAGE STORAGE 的按钮使用遥控器移动的时候无法聚焦到这个按钮，自然也就无法点击。它只能聚焦到这一整个整体，因此我就设置当点击到这一整个整体时，就相应 MANAGE STORAGE 按钮的点击事件。
 
-![img](Amlogics905x方案合集.assets/17272547055353.png)
+![存储管理按钮与可聚焦的设置列表](Amlogics905x方案合集.assets/17272547055353.png)
 
 `packages/apps/Settings/src/com/android/settings/deviceinfo/storage/StorageSummaryDonutPreference.java`
 
@@ -1966,9 +1977,9 @@ diff --git a/packages/apps/Settings/res/xml/network_and_internet.xml b/packages/
  }
 ```
 
-### 遥控器无法点击AOSP Settings 的热点分享二维码
+### 遥控器无法点击 AOSP Settings 的热点分享二维码 {#遥控器无法点击aosp-settings-的热点分享二维码}
 
-WIFI热点功能里面 右边有一个二维码按钮，是用来显示热点二维码的，同样遥控器无法点击，因此这里设置当聚焦到这个设置项的时候按下右键显示二维码
+Wi-Fi 热点功能里面 右边有一个二维码按钮，是用来显示热点二维码的，同样遥控器无法点击，因此这里设置当聚焦到这个设置项的时候按下右键显示二维码
 
 验证时将焦点移到“热点名称”，按遥控器右键后应显示分享二维码。
 
@@ -2184,9 +2195,9 @@ ums启用时是否在通知栏提示
 ```
 
 
-## OTA A/B升级调试导致校验失败
+## OTA A/B 升级调试导致校验失败 {#ota-a-b升级调试导致校验失败}
 
-A/B升级关键的 TAG 是 `update_engine` 。
+A/B 升级关键的 TAG 是 `update_engine`。
 
 升级时校验失败，log：
 
@@ -2198,13 +2209,13 @@ A/B升级关键的 TAG 是 `update_engine` 。
 04-12 16:34:43.888   653   653 E update_engine: [ERROR:download_action.cc(227)] Error ErrorCode::kInstallDeviceOpenError (7) in DeltaPerformer's Write method when processing the received payload -- Terminating processing
 ```
 
-很显眼的 `adb enable-verity` 。
+很显眼的 `adb enable-verity`。
 
-为了方便调试，之前有进行 adb root 、adb remount ，所以检验失败。
+为了方便调试，之前有进行 adb root、adb remount，所以检验失败。
 
-执行 `adb root` 、`adb enable-verity` 后可以校验、升级成功。
+执行 `adb root`、`adb enable-verity` 后可以校验、升级成功。
 
-**谨记：测试OTA时，打底软件不要做调试操作。**
+**谨记：测试 OTA 时，打底软件不要做调试操作。**
 
 调试操作包括但不限于：
 

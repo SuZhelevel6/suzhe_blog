@@ -1,19 +1,15 @@
+---
+title: 音频子系统详解
+description: 从 Android 音频框架到 ALSA，沿播放链路查找配置和调试入口。
+date: 2025-12-14T17:00:50+08:00
+tags: [音频, 驱动]
+---
+
 # 音频子系统详解
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [音频子系统架构](#2-音频子系统架构)
-3. [ALSA 驱动框架](#3-alsa-驱动框架)
-4. [Audio HAL 实现](#4-audio-hal-实现)
-5. [AudioFlinger 服务](#5-audioflinger-服务)
-6. [Audio Policy 配置](#6-audio-policy-配置)
-7. [Dolby MS12 集成](#7-dolby-ms12-集成)
-8. [音频输出通道](#8-音频输出通道)
-9. [蓝牙音频](#9-蓝牙音频)
-10. [项目音频配置](#10-项目音频配置)
-11. [调试与问题排查](#11-调试与问题排查)
-12. [附录](#12-附录)
+[[toc]]
 
 ---
 
@@ -27,17 +23,17 @@
 
 - Amlogic S905X5 芯片平台
 - Android U (Android 14) 系统
-- 内核版本: Linux 5.15 (common14-5.15)
+- 内核版本：Linux 5.15 (common14-5.15)
 
 ### 1.3 音频子系统特性
 
 | 特性 | 说明 |
 |------|------|
 | 音频格式支持 | PCM, AC3, E-AC3, DTS, DTS-HD, TrueHD, MAT, AC4, AAC, MPEGH |
-| 输出接口 | HDMI (ARC/eARC), SPDIF, I2S, 蓝牙 A2DP/SCO/LE Audio |
+| 输出接口 | HDMI (ARC/eARC), SPDIF, I2S，蓝牙 A2DP/SCO/LE Audio |
 | 采样率支持 | 8kHz ~ 192kHz |
 | 声道配置 | Mono, Stereo, 5.1, 7.1, Atmos |
-| 特色功能 | Dolby MS12 解码器, DTS-HD 解码器, 硬件音视频同步 |
+| 特色功能 | Dolby MS12 解码器，DTS-HD 解码器，硬件音视频同步 |
 
 ---
 
@@ -120,7 +116,7 @@ AC --> HDMI
 App → AudioTrack → AudioFlinger → AudioHAL → TinyALSA → ALSA Driver → I2S/TDM → DAC/HDMI
 ```
 
-#### 2.2.2 压缩音频播放路径 (Dolby/DTS)
+#### 2.2.2 压缩音频播放路径（Dolby/DTS）
 
 ```
 App → AudioTrack → AudioFlinger → AudioHAL → MS12/DTS Decoder → TinyALSA → ALSA Driver → HDMI/SPDIF
@@ -177,8 +173,8 @@ struct aml_tdm {
 ```
 
 **主要功能**:
-- 支持 PCM 数据传输 (8~192kHz, 16/24/32bit)
-- 支持多通道输出 (最高 8 通道)
+- 支持 PCM 数据传输（8~192kHz, 16/24/32bit）
+- 支持多通道输出（最高 8 通道）
 - 支持与 HDMI TX 的虚拟链接
 - 支持 sharebuffer 模式与其他模块共享数据
 
@@ -198,9 +194,9 @@ enum SPDIF_SRC {
 
 **硬件特性**:
 - 支持 IEC958/IEC61937 协议
-- 采样率: 8kHz ~ 192kHz
-- 支持 PCM 和压缩音频 (AC3, DTS 等)
-- 支持双 SPDIF 输出 (spdif_a, spdif_b)
+- 采样率：8kHz ~ 192kHz
+- 支持 PCM 和压缩音频（AC3, DTS 等）
+- 支持双 SPDIF 输出（spdif_a, spdif_b）
 
 #### 3.2.3 eARC 驱动
 
@@ -258,9 +254,9 @@ clks/
 ```
 
 **关键时钟参数**:
-- MCLK: 主时钟，通常为采样率的 256/512 倍
-- BCLK: 位时钟，= 采样率 × 位深 × 通道数
-- LRCLK: 帧时钟，= 采样率
+- MCLK：主时钟，通常为采样率的 256/512 倍
+- BCLK：位时钟，= 采样率 × 位深 × 通道数
+- LRCLK：帧时钟，= 采样率
 
 ---
 
@@ -801,9 +797,9 @@ int earctx_fetch_cds(struct aml_mixer_handle *amixer, char *cds_str,
 
 #### 8.3.1 SPDIF 特性
 
-- 支持 IEC958 (PCM) 和 IEC61937 (压缩音频)
-- 采样率: 32kHz, 44.1kHz, 48kHz, 96kHz, 192kHz
-- 支持双 SPDIF 输出 (spdif_a + spdif_b)
+- 支持 IEC958 (PCM) 和 IEC61937（压缩音频）
+- 采样率：32kHz, 44.1kHz, 48kHz, 96kHz, 192kHz
+- 支持双 SPDIF 输出（spdif_a + spdif_b）
 
 #### 8.3.2 支持的压缩格式
 
@@ -814,7 +810,7 @@ int earctx_fetch_cds(struct aml_mixer_handle *amixer, char *cds_str,
 | DTS | 根据帧大小 |
 | DTS-HD | HBR 模式 |
 
-### 8.4 Speaker 输出 (I2S/TDM)
+### 8.4 Speaker 输出（I2S/TDM）
 
 #### 8.4.1 输出设备类型
 
@@ -947,7 +943,7 @@ public:
 </devicePort>
 ```
 
-相关提交: `feat(audio): Add BLE remote voice input support via BLEHID device`
+相关提交： `feat(audio): Add BLE remote voice input support via BLEHID device`
 
 ---
 
@@ -1137,8 +1133,8 @@ adb shell dumpsys media.audio_flinger | grep latency
 #### 11.3.3 Dolby/DTS 无法透传
 
 **检查项**:
-1. Sink 设备能力 (EDID)
-2. 输出模式配置 (AUTO/BYPASS)
+1. Sink 设备能力（EDID）
+2. 输出模式配置（AUTO/BYPASS）
 3. MS12 配置参数
 
 ```bash
@@ -1223,6 +1219,6 @@ adb shell cat /dev/snd/pcmC0D0p > /sdcard/audio_dump.pcm
 | MS12 | Multistream Decoder 12 | Dolby 多流解码器 |
 | DAP | Dolby Audio Processing | Dolby 音频处理 |
 | HBR | High Bit Rate | 高比特率 |
-| MMAP | Memory Mapped | 内存映射 (低延迟) |
+| MMAP | Memory Mapped | 内存映射（低延迟） |
 
 ---

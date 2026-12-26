@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "types": ["node", "vitepress/client"]
+  },
+  "include": [
+    "playwright.config.ts",
+    "tests/**/*.ts",
+    "docs/*.ts",
+    "docs/.vitepress/*.mts",
+    "docs/.vitepress/**/*.ts",
+    "docs/.vitepress/theme/**/*.vue"
+  ],
+  "exclude": ["docs/.vitepress/dist", "docs/.vitepress/cache", "docs/.vitepress/.temp"]
+}

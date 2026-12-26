@@ -1,4 +1,11 @@
-## ViewModel
+---
+title: ViewModel
+description: 旋转屏幕后数据从哪里回来？从创建、共享到清理，追踪 ViewModel 的生命周期。
+date: 2025-12-14T14:43:16+08:00
+tags: [Jetpack, 生命周期]
+---
+
+# ViewModel
 
 ViewModel 是 Jetpack 中的一个重要组件，用于存储和管理 UI 相关数据，具备对宿主生命周期的感知能力。借助 ViewModel，在页面因配置变更（如横竖屏切换、分辨率调整、权限变更、系统字体样式变更等）导致销毁重建后，依然能复用之前保存的数据，从而提升用户体验与应用性能。
 
@@ -137,12 +144,12 @@ class FirstFragment : Fragment() {
 
 - **ViewModelProvider**：负责创建和管理 ViewModel 实例。每个调用 ViewModelProvider 的 Activity 或 Fragment 内部都会关联一个 ViewModelStore。
 - **ViewModelStore**：底层使用一个 HashMap 来存储已创建的 ViewModel 实例。键为 ViewModel 类名，值为对应的实例。
-- **复用原理**：当 Activity 因配置变更（如横竖屏切换）而销毁重建时，系统会通过 getLastNonConfigurationInstance() 方法将 ViewModelStore 中的 ViewModel 传递给新创建的 Activity。这样新实例在调用 ViewModelProvider 时会获取到之前保存的 ViewModel 实例，而不是重新创建。
+- **复用原理**：当 Activity 因配置变更（如横竖屏切换）而销毁重建时，系统会通过 `getLastNonConfigurationInstance()` 方法将 ViewModelStore 中的 ViewModel 传递给新创建的 Activity。这样新实例在调用 ViewModelProvider 时会获取到之前保存的 ViewModel 实例，而不是重新创建。
 
 #### 3.2 NonConfigurationInstances 机制
 
 - Android 系统在配置变更时，并不会直接销毁所有对象，而是将需要保留的对象（例如 ViewModelStore、Fragment 实例）保存在 NonConfigurationInstances 中。
-- 在页面重建后，通过调用 getLastNonConfigurationInstance() 方法，从 NonConfigurationInstances 中恢复 ViewModelStore，从而使 ViewModel 实例得以复用。
+- 在页面重建后，通过调用 `getLastNonConfigurationInstance()` 方法，从 NonConfigurationInstances 中恢复 ViewModelStore，从而使 ViewModel 实例得以复用。
 
 #### 3.3 内部流程示例
 
@@ -185,7 +192,7 @@ onCreate() {
    在宿主 Activity 中创建共享 ViewModel，由多个 Fragment 通过 ViewModelProvider(requireActivity()) 获取同一实例，实现数据共享与通信。
 
 5. **及时清理资源**  
-   在 ViewModel 的 onCleared() 方法中释放资源，如取消协程、关闭数据库连接等，确保应用性能稳定。
+   在 ViewModel 的 `onCleared()` 方法中释放资源，如取消协程、关闭数据库连接等，确保应用性能稳定。
 
 6. **避免过度依赖 ViewModel 存储大量数据**  
    ViewModel 主要用于保存与 UI 相关的状态数据，不适合存储大量非 UI 数据。对于大数据量，建议使用本地缓存或数据库。

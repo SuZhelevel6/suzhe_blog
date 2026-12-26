@@ -1,3 +1,10 @@
+---
+title: DVB Tuner 驱动运作机制分析
+description: 从设备树和产品配置到内核模块加载，追踪调谐器与硬件的通信过程。
+date: 2025-12-14T14:43:16+08:00
+tags: [DVB, 驱动]
+---
+
 # DVB Tuner 驱动运作机制分析
 
 ## 文档概述
@@ -199,10 +206,10 @@ dvb-demux {
 | 参数 | 说明 |
 |------|------|
 | `dmxdev_num` | Demux 设备数量，每个设备可独立处理一路 TS 流 |
-| `tsn_from` | TS 源选择：`demod`(从解调器)、`local`(从内存DMA) |
+| `tsn_from` | TS 源选择：`demod`（从解调器）、`local`（从内存 DMA） |
 | `ts0` / `ts1` | TS 接口模式：`serial-4wire`、`serial-3wire`、`parallel` |
 | `ts0_sid` | Stream ID，用于硬件层区分不同的 TS 流 |
-| `pinctrl-*` | 引脚复用配置，定义在 `&periphs_pinctrl` 节点中（1009-1027行）|
+| `pinctrl-*` | 引脚复用配置，定义在 `&periphs_pinctrl` 节点中（1009-1027 行）|
 
 ### 2.3 引脚配置（行 1009-1027）
 
@@ -282,7 +289,7 @@ endif
 2. **选择路径**：
    - 内核版本：`5.15`
    - Android 版本：`14`（`14_5.15` 目录）
-   - 架构：64位 → `64/14_5.15/cxd2878_fe_64.ko`
+   - 架构：64 位 → `64/14_5.15/cxd2878_fe_64.ko`
 3. **文件拷贝**：
    ```
    源文件: vendor/amlogic/reference/prebuilt/kernel-modules/tuner/64/14_5.15/cxd2878_fe_64.ko
@@ -853,7 +860,7 @@ status = readl(i2c->regs + offset); // 读取
 | 更新方式 | 替换 .ko 文件 | 重新编译内核 |
 | 符号解析 | 动态重定位 | 编译时解析 |
 
-**核心理念：** ko 模块通过**标准接口（ops）**、**指针关联（adapter）**和**内存映射（MMIO）**三种机制，在用户空间、内核框架和物理硬件之间建立了完整的通信链路。
+这里将通信链路分成三部分。内核模块通过标准操作接口（ops）、适配器引用（adapter）和内存映射 I/O（MMIO），连接上层调用与硬件操作。
 
 ---
 
@@ -909,12 +916,12 @@ status = readl(i2c->regs + offset); // 读取
 ```
 
 **信号处理路径：**
-1. **天线 → Tuner**: RF 信号调谐到指定频率，输出 IF 中频信号
-2. **Tuner → Demod**: 解调 IF 信号，还原数字 TS 流
-3. **Demod → SoC**: TS 流通过串行接口输入到芯片
-4. **SoC → Demux**: 硬件 Demux 进行 PID 过滤
-5. **Demux → 驱动**: 内核驱动提供 `/dev/dvb` 接口
-6. **驱动 → 应用**: 用户空间应用通过 ioctl 控制和读取数据
+1. **天线 → Tuner**：RF 信号调谐到指定频率，输出 IF 中频信号
+2. **Tuner → Demod**：解调 IF 信号，还原数字 TS 流
+3. **Demod → SoC**：TS 流通过串行接口输入到芯片
+4. **SoC → Demux**：硬件 Demux 进行 PID 过滤
+5. **Demux → 驱动**：内核驱动提供 `/dev/dvb` 接口
+6. **驱动 → 应用**：用户空间应用通过 ioctl 控制和读取数据
 
 ---
 
@@ -939,7 +946,7 @@ status = readl(i2c->regs + offset); // 读取
 | `TUNER_MODULE` | `cxd2878` | 指定 tuner 类型 |
 | `TARGET_BUILD_KERNEL_VERSION` | `5.15` | 内核版本 |
 | `TARGET_BUILD_KERNEL_USING_14_5.15` | `true` | Android 14 |
-| `KERNEL_A32_SUPPORT` | `false` | 64位架构 |
+| `KERNEL_A32_SUPPORT` | `false` | 64 位架构 |
 | **最终路径** | `64/14_5.15/cxd2878_fe_64.ko` | 选中的 ko 文件 |
 | **安装路径** | `/vendor/lib/modules/cxd2878_fe.ko` | 设备上的位置 |
 | **RC 脚本** | `/vendor/etc/init/cxd2878_fe.rc` | 自动加载脚本 |
@@ -1112,7 +1119,7 @@ insmod: failed to load cxd2878_fe.ko: Invalid module format
    ```
 
 2. **架构不匹配**
-   - 32位 kernel 不能加载 64位 ko
+   - 32 位 kernel 不能加载 64 位 ko
    - 检查 `KERNEL_A32_SUPPORT` 配置
 
 3. **符号未导出**
@@ -1149,12 +1156,12 @@ endif
 - `DMX_STOP`: 停止 demux
 
 **参考文档：**
-- https://www.kernel.org/doc/html/latest/userspace-api/media/dvb/
+- [Linux DVB 用户空间接口](https://www.kernel.org/doc/html/latest/userspace-api/media/dvb/)
 
 ### 10.2 CXD2878 芯片资料
 
 **功能特性：**
-- 支持 DVB-T/T2/C 标准
+- 支持 `DVB-T/T2/C` 标准
 - 集成 AGC、AFC、时钟恢复
 - 支持 OFDM 解调
 - TS 串行/并行输出

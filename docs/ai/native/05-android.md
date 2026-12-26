@@ -1,7 +1,7 @@
 ---
 title: AI Native 的 Android 界面，怎样让用户纠正一次误判？
 description: 在可操作的手机界面上撤回一条证据，断网后重放旧报告。用 Kotlin、StateFlow、SSE 和 Compose 保住用户的纠正。
-date: 2026-12-26
+date: 2026-12-26T12:48:19+08:00
 tags: [AI, AI Native, Android, Compose, Kotlin, StateFlow, SSE]
 ---
 

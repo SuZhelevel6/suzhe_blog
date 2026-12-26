@@ -12,8 +12,16 @@ export const aiNative: Topic = {
     ['/ai/native/01-model', '大模型与第一张诊断卡', '从一条慢 SQL 认识词元、注意力、采样和证据'],
     ['/ai/native/02-retrieval', 'RAG 与上下文工程', '多给一个字节，正确规程为什么反而消失了？'],
     ['/ai/native/03-agent', '从函数调用到 Agent', '同一道取证任务，四种架构会走哪条路？'],
-    ['/ai/native/04-reliability', '让 Agent 从中断处恢复', '工单提交后丢了回执，怎样避免重复建单？'],
-    ['/ai/native/05-android', 'Android 上的 AI 原生交互', '断网后撤回一条证据，让旧报告无法覆盖纠正'],
+    [
+      '/ai/native/04-reliability',
+      '让 Agent 从中断处恢复',
+      '工单提交后丢了回执，怎样避免重复建单？',
+    ],
+    [
+      '/ai/native/05-android',
+      'Android 上的 AI 原生交互',
+      '断网后撤回一条证据，让旧报告无法覆盖纠正',
+    ],
     ['/ai/native/06-evaluation', '评测、灰度与回滚', '逐案核对办结、代价和风险，决定哪一版能上线'],
   ],
 }
@@ -31,7 +39,11 @@ export const readingOrder: Record<string, Topic[]> = {
         ],
         ['/android-app/basics/adb-command', 'ADB 命令手册', 'Android 调试桥常用命令速查'],
         ['/android-app/basics/style-guide', '编程规范', 'Android 项目代码规范与最佳实践'],
-        ['/android-app/basics/第一行代码Android笔记', '《第一行代码》笔记', '经典入门书籍的学习笔记整理'],
+        [
+          '/android-app/basics/第一行代码Android笔记',
+          '《第一行代码》笔记',
+          '经典入门书籍的学习笔记整理',
+        ],
       ],
     },
     {
@@ -54,7 +66,11 @@ export const readingOrder: Record<string, Topic[]> = {
         ['/android-app/components/Lifecycle', 'Lifecycle', '感知组件生命周期，避免内存泄漏'],
         ['/android-app/components/ViewModel', 'ViewModel', '管理界面数据，配置变更时保持状态'],
         ['/android-app/components/LiveData', 'LiveData', '可观察的数据持有者，生命周期感知'],
-        ['/android-app/components/DataBinding', 'DataBinding', '声明式绑定 UI 与数据，减少模板代码'],
+        [
+          '/android-app/components/DataBinding',
+          'DataBinding',
+          '声明式绑定 UI 与数据，减少模板代码',
+        ],
         ['/android-app/components/RecyclerView', 'RecyclerView', '高性能列表展示，支持复杂布局'],
         ['/android-app/components/ViewPager', 'ViewPager', '页面滑动切换，实现引导页和 Tab 页'],
       ],
@@ -127,15 +143,19 @@ export const readingOrder: Record<string, Topic[]> = {
           '从 Bootloader 到 Launcher 的完整启动过程',
         ],
         ['/android-system/framework/源码与编译', '源码与编译', 'AOSP 源码下载与编译环境搭建'],
-        ['/android-system/framework/编译系统', '编译系统', 'Android.mk、Android.bp 与 Soong 构建系统'],
+        [
+          '/android-system/framework/编译系统',
+          '编译系统',
+          'Android.mk、Android.bp 与 Soong 构建系统',
+        ],
         [
           '/android-system/framework/进程间通信(一)',
-          '进程间通信 (一)',
+          '进程间通信（一）',
           'Linux IPC 机制与 Android 进程通信概述',
         ],
         [
           '/android-system/framework/进程间通信(二)',
-          '进程间通信 (二)',
+          '进程间通信（二）',
           'AIDL、Messenger 与跨进程通信实战',
         ],
         [
@@ -163,7 +183,11 @@ export const readingOrder: Record<string, Topic[]> = {
           'Android 权限机制',
           '权限模型、运行时权限与 SELinux',
         ],
-        ['/android-system/framework/OTA升级机制', 'OTA 升级机制', '系统升级流程、A/B 分区与增量更新'],
+        [
+          '/android-system/framework/OTA升级机制',
+          'OTA 升级机制',
+          '系统升级流程、A/B 分区与增量更新',
+        ],
       ],
     },
     {
@@ -210,10 +234,14 @@ export const readingOrder: Record<string, Topic[]> = {
       title: '功能修改',
       folders: ['/android-system/customization/'],
       items: [
-        ['/android-system/customization/sleep-screensaver', '休眠和屏保', '系统休眠策略与屏保功能定制'],
+        [
+          '/android-system/customization/sleep-screensaver',
+          '休眠和屏保',
+          '系统休眠策略与屏保功能定制',
+        ],
         [
           '/android-system/customization/WIFI随机MAC地址',
-          'WIFI 随机 MAC 地址',
+          'Wi-Fi 随机 MAC 地址',
           'MAC 地址随机化配置与禁用',
         ],
         ['/android-system/customization/安卓的签名和权限', '签名和权限', '系统签名机制与权限配置'],
@@ -228,7 +256,11 @@ export const readingOrder: Record<string, Topic[]> = {
           '屏幕旋转按钮',
           '在 Settings 中添加旋转控制',
         ],
-        ['/android-system/customization/分辨率与density', '分辨率与 density', '屏幕分辨率与像素密度配置'],
+        [
+          '/android-system/customization/分辨率与density',
+          '分辨率与 density',
+          '屏幕分辨率与像素密度配置',
+        ],
         [
           '/android-system/customization/修改默认音量和最大音量',
           '修改默认音量',
@@ -254,7 +286,11 @@ export const readingOrder: Record<string, Topic[]> = {
           'udc-core 报错修复',
           'USB Device Controller 报错解决',
         ],
-        ['/android-system/customization/jdwp报错', 'JDWP 报错修复', 'Java Debug Wire Protocol 报错处理'],
+        [
+          '/android-system/customization/jdwp报错',
+          'JDWP 报错修复',
+          'Java Debug Wire Protocol 报错处理',
+        ],
       ],
     },
     {
@@ -274,7 +310,11 @@ export const readingOrder: Record<string, Topic[]> = {
           '',
           '内核模块、字符设备与平台驱动',
         ],
-        ['/android-system/embedded-guide/02-kernel/02-DEVICE_TREE_GUIDE', '', '设备树语法与常用属性'],
+        [
+          '/android-system/embedded-guide/02-kernel/02-DEVICE_TREE_GUIDE',
+          '',
+          '设备树语法与常用属性',
+        ],
       ],
     },
     {
@@ -371,7 +411,7 @@ export const readingOrder: Record<string, Topic[]> = {
         [
           '/android-system/embedded-guide/05-advanced/02-PRACTICAL_PROJECTS_GUIDE',
           '',
-          '待编写 · 嵌入式开发练习计划',
+          '八个板级与系统练习，包含目标、观察方法和验收条件',
         ],
         [
           '/android-system/embedded-guide/05-advanced/03-SEPOLICY_PRACTICE',
@@ -389,7 +429,11 @@ export const readingOrder: Record<string, Topic[]> = {
           '',
           'Settings 与 TvSettings 的选择和适配',
         ],
-        ['/android-system/embedded-guide/06-applications/02-ETHERNET_CONFIG', '', '以太网硬件与配置服务'],
+        [
+          '/android-system/embedded-guide/06-applications/02-ETHERNET_CONFIG',
+          '',
+          '以太网硬件与配置服务',
+        ],
         [
           '/android-system/embedded-guide/06-applications/DVB_APP_DEVELOPMENT_GUIDE',
           '',
@@ -405,11 +449,26 @@ export const readingOrder: Record<string, Topic[]> = {
   ],
   'tech-notes': [
     {
+      title: '博客手记',
+      folders: ['/tech-notes/writing/'],
+      items: [
+        ['/tech-notes/writing/reading-images', '', '同一篇长文，比较改版前后浏览器实际下载的图片'],
+      ],
+    },
+    {
       title: '编程语言',
       folders: ['/tech-notes/programming/'],
       items: [
-        ['/tech-notes/programming/kotlin/kotlin笔记', 'Kotlin 基础', 'Kotlin 语法特性、空安全与扩展函数'],
-        ['/tech-notes/programming/kotlin/kotlin协程', 'Kotlin 协程', '协程原理、作用域与异步编程实践'],
+        [
+          '/tech-notes/programming/kotlin/kotlin笔记',
+          'Kotlin 基础',
+          'Kotlin 语法特性、空安全与扩展函数',
+        ],
+        [
+          '/tech-notes/programming/kotlin/kotlin协程',
+          'Kotlin 协程',
+          '协程原理、作用域与异步编程实践',
+        ],
         ['/tech-notes/programming/shell/shell脚本', 'Shell 脚本', 'Shell 脚本编写与自动化任务'],
       ],
     },
@@ -417,7 +476,11 @@ export const readingOrder: Record<string, Topic[]> = {
       title: '跨平台开发',
       folders: ['/tech-notes/cross-platform/'],
       items: [
-        ['/tech-notes/cross-platform/flutter/Flutter笔记', 'Flutter 笔记', 'Flutter 开发入门与核心概念'],
+        [
+          '/tech-notes/cross-platform/flutter/Flutter笔记',
+          'Flutter 笔记',
+          'Flutter 开发入门与核心概念',
+        ],
         [
           '/tech-notes/projects/Flutter项目搭建指南',
           'Flutter 项目搭建指南',
@@ -430,8 +493,16 @@ export const readingOrder: Record<string, Topic[]> = {
       folders: ['/tech-notes/projects/'],
       items: [
         ['/tech-notes/projects/ComposeTV', 'Compose TV', 'Jetpack Compose for TV 开发实践'],
-        ['/tech-notes/projects/TS码流解析工具', 'TS 码流解析工具', 'Transport Stream 码流分析工具开发'],
-        ['/tech-notes/projects/Kotlin项目开发手册', 'Kotlin 项目开发手册', 'Kotlin 项目开发规范与模板'],
+        [
+          '/tech-notes/projects/TS码流解析工具',
+          'TS 码流解析工具',
+          'Transport Stream 码流分析工具开发',
+        ],
+        [
+          '/tech-notes/projects/Kotlin项目开发手册',
+          'Kotlin 项目开发手册',
+          'Kotlin 项目开发规范与模板',
+        ],
       ],
     },
     {
@@ -464,7 +535,11 @@ export const readingOrder: Record<string, Topic[]> = {
           'Aether，换个 AI，接着上次的工作',
           '一分钟动画、三维架构与四种使用场景，亲手完成一次交接',
         ],
-        ['/ai/aether', '我给 AI 写了个交接工具，叫 Aether', '回到 ANR 排查现场，分清没有查、查空和查询失败'],
+        [
+          '/ai/aether',
+          '我给 AI 写了个交接工具，叫 Aether',
+          '回到 ANR 排查现场，分清没有查、查空和查询失败',
+        ],
       ],
     },
     {
@@ -477,7 +552,11 @@ export const readingOrder: Record<string, Topic[]> = {
       title: 'AI 工具',
       folders: ['/resources/ai/'],
       items: [
-        ['/resources/ai/SuperClaude使用指南', 'SuperClaude 使用指南', 'SuperClaude 增强插件使用方法'],
+        [
+          '/resources/ai/SuperClaude使用指南',
+          'SuperClaude 使用指南',
+          'SuperClaude 增强插件使用方法',
+        ],
         ['/resources/ai/CLAUDE配置', 'CLAUDE.md 配置', 'Claude Code 项目配置与最佳实践'],
       ],
     },

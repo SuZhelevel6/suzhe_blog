@@ -4,6 +4,7 @@ import SiteFrame from './SiteFrame.vue'
 import LightSignature from './LightSignature.vue'
 import ReadingPicks from './ReadingPicks.vue'
 import ArticleList from './ArticleList.vue'
+import RecentPosts from './RecentPosts.vue'
 import { categories } from './articles'
 import { picks } from './picks'
 </script>
@@ -28,6 +29,8 @@ import { picks } from './picks'
       label="Selected writing"
     />
 
+    <RecentPosts :pages="pages" />
+
     <section id="areas" aria-labelledby="areas-title">
       <div class="area-intro">
         <h2 id="areas-title">技术领域</h2>
@@ -51,6 +54,18 @@ import { picks } from './picks'
         </a>
       </div>
       <div class="categories">
+        <a class="labs-link" :href="withBase('/labs/')">
+          <svg class="flask icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M8 3h8m-6 0v6L4 19a1.5 1.5 0 0 0 1.3 2.2h13.4A1.5 1.5 0 0 0 20 19L14 9V3M7 14c5 3 6-2 10 0"
+            />
+          </svg>
+          <div>
+            <h3>互动实验室</h3>
+            <p>动手试一试 Android、AI 和码流解析</p>
+          </div>
+          <svg class="icon" aria-hidden="true"><use href="#sz-up-right" /></svg>
+        </a>
         <a
           v-for="(entry, i) in categories.slice(1)"
           :key="entry.id"

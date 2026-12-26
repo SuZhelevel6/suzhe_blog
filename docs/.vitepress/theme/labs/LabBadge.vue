@@ -51,6 +51,76 @@ defineProps<{ index: number }>()
         <path d="M58 29h30m-30 8h21" />
       </g>
     </g>
+    <g v-else-if="index === 6">
+      <rect class="paper" x="6" y="8" width="36" height="48" rx="7" />
+      <rect class="paper" x="82" y="8" width="36" height="48" rx="7" />
+      <path d="M17 20h14m-14 8h8m68 13h14m-14 7h10M33 63h58" class="thin" />
+      <path d="M27 36h69m-7-7 7 7-7 7" class="route-dash" />
+      <rect class="solid message" x="49" y="27" width="26" height="18" rx="4" />
+    </g>
+    <g v-else-if="index === 7">
+      <rect class="mist" x="29" y="5" width="37" height="60" rx="7" />
+      <rect class="paper message" x="54" y="14" width="38" height="51" rx="6" />
+      <path d="M63 26h19m-19 9h14m-9 22h10" />
+      <path d="M100 15q23 17 0 35m0-9v9h9" />
+    </g>
+    <g v-else-if="index === 8">
+      <path d="M6 17h113M6 53h113" class="thin" />
+      <rect
+        v-for="i in 4"
+        :key="i"
+        :x="i * 25 - 9"
+        y="25"
+        width="15"
+        height="20"
+        rx="3"
+        :class="i === 4 ? 'solid message' : 'paper'"
+      />
+      <path d="M46 10v50m6-50v50" stroke-width="3" />
+    </g>
+    <g v-else-if="index === 9">
+      <path d="M12 6v58m9-51h88m-88 15h88m-88 15h88m-88 15h88" class="thin" />
+      <rect
+        v-for="(value, i) of [42, 67, 30, 83]"
+        :key="i"
+        x="21"
+        :y="8 + i * 15"
+        :width="value"
+        height="10"
+        rx="3"
+        :class="i === 1 ? 'solid' : 'mist'"
+      />
+      <path d="M77 4v62" class="route-dash" />
+    </g>
+    <g v-else-if="index === 10">
+      <path class="thin" d="M6 15h112M6 55h112" />
+      <path d="M10 15h23c16 0 6 40 25 40h14c22 0 4-40 26-40h15" class="draw" stroke-width="3" />
+      <circle cx="20" cy="15" class="solid" r="7" />
+      <circle cx="64" cy="55" class="paper" r="7" />
+      <circle cx="104" cy="15" class="solid" r="7" />
+    </g>
+    <g v-else-if="index === 11">
+      <rect class="mist" x="11" y="12" width="102" height="17" rx="4" />
+      <rect class="solid" x="41" y="39" width="72" height="17" rx="4" />
+      <g class="message">
+        <path d="M41 5v60" stroke-width="2.5" />
+        <circle class="paper" cx="41" cy="21" r="6" />
+      </g>
+    </g>
+    <g v-else-if="index === 12">
+      <g v-for="r in 3" :key="r">
+        <rect
+          v-for="i of 7"
+          :key="i"
+          :x="i * 15 - 12"
+          :y="r * 17 - 5"
+          width="12"
+          height="12"
+          rx="2"
+          :class="r === 1 && i < 5 ? 'solid' : r === 2 && i === 3 ? 'glass' : 'mist'"
+        />
+      </g>
+    </g>
     <g v-else>
       <path d="M11 7v52h103M11 43h103M11 25h103" class="thin" />
       <path d="M14 50 39 31 62 43 83 23 109 12" class="draw" stroke-width="2.5" />

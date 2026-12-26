@@ -1,6 +1,6 @@
 # SuZhe Blog · 苏柘的知识库
 
-[博客首页](https://suzhelevel6.github.io/suzhe_blog/) · [AI 专栏](https://suzhelevel6.github.io/suzhe_blog/ai/)
+[博客首页](https://suzhelevel6.github.io/suzhe_blog/) · [AI 专栏](https://suzhelevel6.github.io/suzhe_blog/ai/) · [互动实验室](https://suzhelevel6.github.io/suzhe_blog/labs/) · [RSS 订阅](https://suzhelevel6.github.io/suzhe_blog/feed.xml)
 
 博客使用 VitePress、Vue 和 [@sugarat/theme](https://theme.sugarat.top/)。页面和交互源码在 `docs/.vitepress/theme/` 下。
 
@@ -21,6 +21,8 @@
 ```md
 ---
 title: 我的 AI 编程工作流
+description: 用一条报错演示怎样提供上下文、核对改动并验证结果。
+date: 2026-12-26T12:00:00+08:00
 tags: [AI, 编程工具]
 ---
 
@@ -29,13 +31,27 @@ tags: [AI, 编程工具]
 ## 开始之前
 ```
 
-- 首页、栏目和搜索会自动收录。可选用 `date` 指定发布日期，或用 `top` 置顶，数字越小越靠前。
+- 首页、栏目、搜索和 RSS 自动收录。建议明确填写 `date` 并带时区，避免日后修订改变发布时间。同日发布时按时间排序，`top` 只影响全部文章列表，数字越小越靠前。
+- `description` 同时用于摘要、搜索引擎和分享卡片。改文章标题时一起改首行一级标题，原有的 `{#固定锚点}` 可以继续保留。
+- 空文件、只有元数据的文件和标记为 `draft: true` 或 `publish: false` 的文件不进入生产构建。新增或切换草稿后重启开发服务器。未公开的素材不要放入 `public/`。
 - 两篇旧 AI 文章保留在 `docs/resources/ai/`，在 AI 专栏中展示，原链接继续有效。
 - 栏目内手工编排的阅读顺序和摘要在 `docs/.vitepress/theme/collection/readingOrder.ts`。新文章可以先发布，之后再调整分组或顺序。
 
+### 排版、图片和长文
+
+- 汉字与英文或阿拉伯数字之间保留半角空格。用反引号标识类名、方法、路径和命令。中文叙述使用全角标点，每段聚焦一件事，参考链接用能说明内容的名称。
+- `pnpm check:prose` 检查 Markdown 正文，`pnpm format:prose` 修复间距和部分标点。也可以只处理指定文章，例如 `pnpm format:prose docs/ai/coding-agents.md`。检查器会跳过代码块、行内代码内容、图片地址、链接目标、原文引用和 Vue 组件，提交前请复查差异。
+- 目录使用 `[[toc]]` 收集二级标题。侧栏跟随阅读位置展开，也可以手动展开。重要标题改名时保留原来的 ID，例如 `## 启动阶段 {#boot}`。
+- 插图使用相对地址和描述性替代文字。独立插图显示图注。构建会读取宽高，给较大的本地图片生成 WebP 预览，放大时加载原图。
+- 超长笔记保留总览页，各章单独建文件。章节 frontmatter 增加 `book` 和 `chapter`。例如 `book: /tech-notes/cross-platform/flutter/Flutter笔记` 和 `chapter: 4`。章节进入全文搜索和站点地图，文章统计与 RSS 只收录总览。生产构建在总览旁生成 `.chapters.json`，让拆分前的带锚点地址跳转到对应章节。
+- 页面中的「阅读设置」可更换字体、字号和行高。阅读偏好和最近 80 个阅读位置仅保存在当前浏览器的本地存储中。文章的「清除阅读进度」按钮可以删除本篇记录。
+- 跨栏目路线在 `docs/.vitepress/theme/collection/paths.ts` 中维护。技术随笔可以放在 `docs/tech-notes/writing/`。
+
 ### AI Native 实战和互动实验
 
-六篇正文在 `docs/ai/native/`。每篇主实验的标题使用固定的 `{#lab}` 锚点。专栏的实验入口和文章共用 `docs/.vitepress/theme/labs/` 下的 Vue 组件。调整阅读顺序时，同步检查 `aiNative.items` 和 `LabGallery.vue` 的入口顺序。
+六篇正文在 `docs/ai/native/`。每篇主实验的标题使用固定的 `{#lab}` 锚点。专栏的实验入口和文章共用 `docs/.vitepress/theme/labs/` 下的 Vue 组件。调整阅读顺序时，同步检查 `aiNative.items` 和 `labs/experiments.ts` 的入口顺序。
+
+统一实验室入口位于 `docs/labs/index.md`。实验登记在 `theme/labs/experiments.ts`，按需加载各自的 Vue 组件，文章和弹窗共用同一份实现。分享时可用 `/suzhe_blog/labs/?lab=boot` 直接打开指定实验。Android、协程和 TS 包演示在 `theme/labs/systems/` 下，模拟数据只在本地计算。
 
 演示只使用合成数据，浏览器不调用模型。配套源码放在 `docs/public/ai-native/`。用 Python 3.10 或更新版本可以复现大部分实验。可选的 SDK 回放和 Kotlin 示例的环境见第 1、5 篇。
 
@@ -71,6 +87,16 @@ pnpm build
 pnpm preview
 ```
 
+提交前运行完整检查。首次运行浏览器测试前需安装 Chromium。
+
+```sh
+pnpm verify
+pnpm exec playwright install --only-shell chromium
+pnpm test:browser
+```
+
+`pnpm verify` 依次检查 Vue 和 TypeScript 类型、模型与排版单元测试、正文格式、生产构建及生成页面。最后一步会核对站内链接、锚点、插图、分享卡片、站点地图、RSS 和全文索引。浏览器测试还会启动本地预览并实际操作桌面与移动端页面。
+
 ## 首页和专栏
 
 - 首页精选和 Android 分层导览的文章在 `docs/.vitepress/theme/home/picks.ts` 中指定。只有文章索引里可见的条目才会显示。
@@ -85,9 +111,9 @@ pnpm preview
 
 ### 字体
 
-全站优先使用本机的 Maple Mono Normal NF CN。未安装时使用随站点发布的 SuZhe Text，这是基于该字体 7.900 版本、按本站字符裁剪并重命名的 WOFF2 子集。界面和文章标题用字优先加载，正文中的其他字由 SuZhe Extra 按需补齐。字体版权和许可证见 [OFL.txt](docs/public/fonts/OFL.txt)。
+正文默认使用系统字体，也可以切换为等宽字体或宋体。界面、标题和代码优先使用本机的 Maple Mono Normal NF CN。未安装时使用随站点发布的 SuZhe Text，这是基于该字体 7.900 版本、按本站字符裁剪并重命名的 WOFF2 子集。界面和文章标题用字优先加载，正文中的其他字由 SuZhe Extra 按需补齐。字体版权和许可证见 [OFL.txt](docs/public/fonts/OFL.txt)。
 
-普通构建不依赖字体工具。未收录的新字会由系统字体补齐。需要更新子集时，准备原始的 `MapleMonoNormal-NF-CN-Regular.ttf` 和 `MapleMonoNormal-NF-CN-Bold.ttf`，在装有 `fonttools` 和 `brotli` 的 Python 环境执行下列命令并提交生成的四个 WOFF2 文件和 `docs/.vitepress/theme/_interface-font.scss`。
+普通构建不依赖字体工具。未收录的新字在网页中会由系统字体补齐。分享卡片使用仓库内的字体，标题包含新字时请更新子集。需要更新子集时，准备原始的 `MapleMonoNormal-NF-CN-Regular.ttf` 和 `MapleMonoNormal-NF-CN-Bold.ttf`，在装有 `fonttools` 和 `brotli` 的 Python 环境执行下列命令并提交生成的四个 WOFF2 文件和 `docs/.vitepress/theme/_interface-font.scss`。
 
 ```sh
 python3 scripts/subset-fonts.py ~/Library/Fonts
@@ -95,4 +121,4 @@ python3 scripts/subset-fonts.py ~/Library/Fonts
 
 ## GitHub Pages
 
-站点基路径为 `/suzhe_blog/`。使用 VitePress 的 `withBase` 生成站内链接。[部署工作流](.github/workflows/deploy.yml) 在推送到 `main` 后构建并发布站点。
+站点基路径为 `/suzhe_blog/`。使用 VitePress 的 `withBase` 生成站内链接。[部署工作流](.github/workflows/deploy.yml) 在拉取请求中运行检查，推送到 `main` 后会把通过验证的 `docs/.vitepress/dist` 直接发布到 GitHub Pages。分享卡片、订阅源和站点地图在构建时生成，不需要提交产物。

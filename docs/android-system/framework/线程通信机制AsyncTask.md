@@ -1,4 +1,11 @@
-# 线程通信机制之过时的AsyncTask
+---
+title: 回看 AsyncTask 的执行与弃用
+description: 读懂旧项目中的 AsyncTask，检查并发、生命周期和替代方案。
+date: 2025-12-14T14:43:16+08:00
+tags: [线程, 异步任务]
+---
+
+# 回看 AsyncTask 的执行与弃用 {#线程通信机制之过时的asynctask}
 
 `AsyncTask` 是 Android 开发中用于简化多线程实现的辅助类，旨在 **在后台执行异步任务**，而 **不会阻塞主线程**，从而保持用户界面的响应性。它适用于处理一些耗时操作，例如网络请求、数据库查询等。
 
@@ -6,7 +13,9 @@
 然而，`AsyncTask` 在 Android 的最新版本中已经被官方标记为 **过时**（deprecated）。这是因为 `AsyncTask` 存在一些潜在的问题和限制，以下是其主要问题：
 
 ### 1. 内存泄漏
-`AsyncTask` 如果没有正确取消或完成，可能会导致内存泄漏。这是因为 `AsyncTask` 持有对外部对象的引用（如 `Activity` 或 `Fragment`）。如果 `Activity` 或 `Fragment` 被销毁，而 `AsyncTask` 仍在执行，则 `AsyncTask` 会持续持有这些对象的引用，从而导致内存泄漏。
+`AsyncTask` 如果没有正确取消或完成，可能会导致内存泄漏。这是因为 `AsyncTask` 持有对外部对象的引用（如 `Activity` 或 `Fragment`）。
+
+如果 `Activity` 或 `Fragment` 被销毁，而 `AsyncTask` 仍在执行，则 `AsyncTask` 会持续持有这些对象的引用，从而导致内存泄漏。
 
 **解决方法：**
 - 在 `Activity` 或 `Fragment` 的 `onDestroy()` 方法中调用 `AsyncTask.cancel()` 来将 `AsyncTask` 设置为已取消状态。
@@ -26,9 +35,9 @@
 - 每个 `AsyncTask` 实例只能调用一次 `execute()` 方法，若多次调用会抛出异常。对于并发任务，可以使用其他的并发工具，如 `ExecutorService` 或 `HandlerThread`。
 
 
-虽然上述问题都是可以通过代码设计来解决的，但是过多的考虑异常case，就违背了选择`AsyncTask` 的初衷，因此Android 官方推荐使用其他的异步任务处理方式。
+虽然上述问题都是可以通过代码设计来解决的，但是过多的考虑异常 case，就违背了选择 `AsyncTask` 的初衷，因此 Android 官方推荐使用其他的异步任务处理方式。
 
-## AsyncTask的使用
+## AsyncTask 的使用 {#asynctask的使用}
 
 `AsyncTask` 必须被子类化并实现至少一个方法（通常是 `doInBackground`），它的典型用法包括以下几个步骤：
 1. **`onPreExecute`**：在 UI 线程上执行，用于设置任务前的准备工作，比如显示进度条。
@@ -124,17 +133,19 @@ public class DownloadTaskActivity extends AppCompatActivity {
 
 代码路径：`./frameworks/base/core/java/android/os/AsyncTask.java`
 
-首先这里附上`AsyncTask`内部工作流程图：
-![](线程通信机制AsyncTask.assets/17345913443906.jpg)
+首先这里附上 `AsyncTask` 内部工作流程图：
+![AsyncTask 在主线程、线程池和任务队列之间的调用顺序](线程通信机制AsyncTask.assets/17345913443906.jpg)
 
 
 ### 线程通信的关键——Handler
 
-我们以`postResult`方法发送结果消息为例，来分析`AsyncTask`进行线程通信的过程。
+我们以 `postResult` 方法发送结果消息为例，来分析 `AsyncTask` 进行线程通信的过程。
 
 #### 后台执行任务——WorkerRunnable
 
-在 `AsyncTask` 中，执行后台任务的关键组件是 `WorkerRunnable`。通过 `WorkerRunnable`，`AsyncTask` 将执行任务的实际逻辑从主线程移到一个单独的后台线程。下面是 `AsyncTask` 中如何使用 `WorkerRunnable` 来执行后台任务的详细分析：
+在 `AsyncTask` 中，执行后台任务的关键组件是 `WorkerRunnable`。通过 `WorkerRunnable`，`AsyncTask` 将执行任务的实际逻辑从主线程移到一个单独的后台线程。
+
+下面是 `AsyncTask` 中如何使用 `WorkerRunnable` 来执行后台任务的详细分析：
 ~~~java
 mWorker = new WorkerRunnable<Params, Result>() {
     public Result call() throws Exception {
@@ -161,16 +172,18 @@ mWorker = new WorkerRunnable<Params, Result>() {
 };
 ~~~
 * `mWorker` 是一个实现了 `WorkerRunnable` 接口的匿名类。`call()` 方法是 `WorkerRunnable` 中定义的一个方法，它会被调用来执行实际的后台任务。
-* 在 `call()` 方法中，首先设置了线程的优先级为后台线程`（Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)）`，这表明该线程应该执行后台任务。
+* 在 `call()` 方法中，首先设置了线程的优先级为后台线程 `（Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)）`，这表明该线程应该执行后台任务。
 * 然后，`doInBackground(mParams)` 在该方法中被调用，`doInBackground()` 是 `AsyncTask` 的核心方法，执行具体的后台操作。这是任务在子线程中执行的地方。
 
-#### 内部的InternalHandler类返回消息给主线程
+#### 内部的 InternalHandler 类返回消息给主线程 {#内部的internalhandler类返回消息给主线程}
 
 在 `AsyncTask` 中，它内部维护了一个静态的 `InternalHandler` 类，该类继承自 `Handler`，用于在后台线程中发送消息给主线程。这一机制是 `AsyncTask` 实现线程间通信的核心。
 
 **特点一：初始化时绑定主线程**
 
-`InternalHandler` 的构造函数接收一个 `Looper` 对象，该 `Looper` 代表的是主线程的 `Looper`。主线程的 `Looper` 是负责处理与主线程相关的消息队列的。`AsyncTask` 在初始化时，会通过 `getMainHandler()` 方法来确保 `InternalHandler` 与主线程的 `Looper` 绑定，从而使得消息能够在主线程中进行处理。
+`InternalHandler` 的构造函数接收一个 `Looper` 对象，该 `Looper` 代表的是主线程的 `Looper`。
+
+主线程的 `Looper` 是负责处理与主线程相关的消息队列的。`AsyncTask` 在初始化时，会通过 `getMainHandler()` 方法来确保 `InternalHandler` 与主线程的 `Looper` 绑定，从而使得消息能够在主线程中进行处理。
 
 ```java
     private static Handler getMainHandler() {
@@ -218,7 +231,7 @@ mWorker = new WorkerRunnable<Params, Result>() {
 	* 调用 `onProgressUpdate` 方法来更新进度
 	* `result.mData` 存储了进度更新的数据
 
-#### 创建消息，发送给InternalHandler
+#### 创建消息，发送给 InternalHandler {#创建消息-发送给internalhandler}
 
 在需要将消息发送到主线程时，`AsyncTask` 会调用 `postResult` 方法来创建一个 `Message` 对象，并通过 `InternalHandler` 来处理消息。
 
@@ -337,9 +350,9 @@ static {
 
 ### 任务的有序性和消息的有序性
 
-Executor 和 MessageQueue 都和有序性有关，但他们处理的是不同层面的。以网络下载任务为例，Executor 管理的是下载任务的按顺序进行以及是否同时进行。而MessageQueue 只负责按顺序传达下载时候的进度这种消息
+Executor 和 MessageQueue 都和有序性有关，但他们处理的是不同层面的。以网络下载任务为例，Executor 管理的是下载任务的按顺序进行以及是否同时进行。而 MessageQueue 只负责按顺序传达下载时候的进度这种消息
 
-### 1. **`Executor` 的作用：管理任务的执行顺序和并发性**
+### 1. `Executor` 的作用：管理任务的执行顺序和并发性
 
 以网络下载任务为例，假设有多个文件需要下载，`Executor` 负责管理这些任务的 **执行顺序** 和 **并发执行**。
 
@@ -348,7 +361,7 @@ Executor 和 MessageQueue 都和有序性有关，但他们处理的是不同层
 
 **总结**：`Executor` 管理的是任务的执行策略，是**调度层面**的控制，决定任务是否按顺序或并发执行。
 
-### 2. **`MessageQueue` 的作用：传递任务进度和结果的消息**
+### 2. `MessageQueue` 的作用：传递任务进度和结果的消息
 
 而 **`MessageQueue`** 和 **`Handler`** 是用于线程间传递消息的机制，通常用于将 **任务进度**、**执行结果** 等信息从后台线程传递到主线程。
 
@@ -358,7 +371,7 @@ Executor 和 MessageQueue 都和有序性有关，但他们处理的是不同层
 
 **总结**：`MessageQueue` 主要负责 **消息的传递**，比如进度更新和任务完成的结果消息。它并不关心任务是串行执行还是并行执行，而是负责将信息从后台线程传递给主线程。
 
-### 总结图解：
+### 总结图解
 
 | 组件            | 作用                          | 示例                  |
 |----------------|-----------------------------|-----------------------|

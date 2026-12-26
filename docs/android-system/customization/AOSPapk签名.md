@@ -1,15 +1,22 @@
-# 生成签名文件release key，通过Android源码对apk进行签名
+---
+title: Android 源码构建与 APK 签名
+description: 整理系统构建使用的签名文件、工具与 Android Studio 配置。
+date: 2025-12-14T14:43:16+08:00
+tags: [AOSP, 构建系统]
+---
+
+# Android 源码构建与 APK 签名 {#生成签名文件release-key-通过android源码对apk进行签名}
 
 ## 简介
-现在apk都需要签名，Flutter做的项目官方规定编译apk必须签名。
+现在 APK 都需要签名，Flutter 做的项目官方规定编译 APK 必须签名。
 签名的好处：
-1. 应用来源验证： 应用签名允许Android系统验证应用的来源。每个应用都使用开发者的私钥进行签名，而应用的签名信息包含在应用的APK文件中。当用户尝试安装应用时，系统会检查应用的签名，以确保它与系统中已知的相匹配。
-2. 应用完整性验证： 应用签名有助于确保应用在传输过程中没有被篡改。如果应用在传输过程中被修改，其签名将失效，系统会拒绝安装或运行该应用。
-3. 权限声明： 应用签名也与应用的权限声明相关。Android系统使用应用签名来确保应用对敏感系统资源和API的访问受到控制。如果应用的签名与其声明的权限不匹配，系统会拒绝授予应用相应的权限。
-4. 防止重放攻击： 应用签名可以防止重放攻击，因为攻击者无法将已签名应用的部分替换为其他内容而不影响签名的有效性
+1. 应用来源验证：应用签名允许 Android 系统验证应用的来源。每个应用都使用开发者的私钥进行签名，而应用的签名信息包含在应用的 APK 文件中。当用户尝试安装应用时，系统会检查应用的签名，以确保它与系统中已知的相匹配。
+2. 应用完整性验证：应用签名有助于确保应用在传输过程中没有被篡改。如果应用在传输过程中被修改，其签名将失效，系统会拒绝安装或运行该应用。
+3. 权限声明：应用签名也与应用的权限声明相关。Android 系统使用应用签名来确保应用对敏感系统资源和 API 的访问受到控制。如果应用的签名与其声明的权限不匹配，系统会拒绝授予应用相应的权限。
+4. 防止重放攻击：应用签名可以防止重放攻击，因为攻击者无法将已签名应用的部分替换为其他内容而不影响签名的有效性
 ## 相关文档
-Android标准签名key文件位于源码的如下位置：`/build/target/product/security/README`
-这个README 给出了相关说明：
+Android 标准签名 key 文件位于源码的如下位置：`/build/target/product/security/README`
+这个 README 给出了相关说明：
 
 ```java
 For detailed information on key types and image signing, please see:
@@ -52,27 +59,29 @@ This is called by build/make/core/Makefile to incorporate the OTA signing keys
 into the recovery image.
 
 ```
-## 四种key
-可以看到在Android系统中，有四种常见的签名密钥，分别是testkey、platform、shared和media。每个密钥用于签署不同类型的应用或组件，具有不同的权限和用途。
+## 四种 key {#四种key}
+可以看到在 Android 系统中，有四种常见的签名密钥，分别是 testkey、platform、shared 和 media。每个密钥用于签署不同类型的应用或组件，具有不同的权限和用途。
 1. testkey：
-   类型： 开发和测试使用。
-   特点： 通常用于开发和测试阶段，不是用于生产环境。应用使用 testkey 签名时，系统会将其标记为测试版本，通常会有一些限制，例如无法安装在未解锁的设备上。
+   类型：开发和测试使用。
+   特点：通常用于开发和测试阶段，不是用于生产环境。应用使用 testkey 签名时，系统会将其标记为测试版本，通常会有一些限制，例如无法安装在未解锁的设备上。
 2. platform：
-   类型： Android平台的系统应用。
-   特点： 用于签署Android平台的系统应用，这些应用是由设备制造商提供的预装应用。这种签名允许应用访问系统的一些敏感权限和功能，而这些权限通常不允许其他应用获得。
+   类型：Android 平台的系统应用。
+   特点：用于签署 Android 平台的系统应用，这些应用是由设备制造商提供的预装应用。这种签名允许应用访问系统的一些敏感权限和功能，而这些权限通常不允许其他应用获得。
 3. shared：
-   类型： 平台的共享系统库。
-   特点： 主要用于签署Android平台上的共享系统库，这些库可以由多个应用共享。共享库可以提供一组通用的功能，供系统上的多个应用使用。这使得库可以更好地重用，减少重复的代码。
+   类型：平台的共享系统库。
+   特点：主要用于签署 Android 平台上的共享系统库，这些库可以由多个应用共享。共享库可以提供一组通用的功能，供系统上的多个应用使用。这使得库可以更好地重用，减少重复的代码。
 4. media：
-   类型： 用于签署媒体库。
-   特点： 主要用于签署Android平台上的媒体库，这些库提供音频和视频处理功能。这样的签名允许库访问系统上的音频和视频资源，这对于多媒体应用和功能非常重要。
+   类型：用于签署媒体库。
+   特点：主要用于签署 Android 平台上的媒体库，这些库提供音频和视频处理功能。这样的签名允许库访问系统上的音频和视频资源，这对于多媒体应用和功能非常重要。
 
-应用程序的Android.mk中有一个LOCAL_CERTIFICATE字段，由它指定哪个key签名，未指定的默认用testkey。
-Android.bp 中的对应配置为 `certificate: "platform"`。在 `build/target/product/security` 目录下可以找到配套文件。
+应用程序的 `Android.mk` 中有一个 LOCAL_CERTIFICATE 字段，由它指定哪个 key 签名，未指定的默认用 testkey。
+`Android.bp` 中的对应配置为 `certificate: "platform"`。在 `build/target/product/security` 目录下可以找到配套文件。
 
 例如，`platform.pk8` 存放私钥，`platform.x509.pem` 是对应的公钥证书。
-## 生成key
-从README可知，key是通过`development/tools`目录下的make_key脚本生成的，脚本需要传入两个参数。其中第一个参数是key的名字，我们可以不修改，使用aosp默认的4个key的名字；第二个参数即是具体的一些属性，此为key真正的关键（我们需要修改的部分），下面对第二个参数的一些具体属性做出分析解释：
+## 生成 key {#生成key}
+从 README 可知，key 是通过 `development/tools` 目录下的 make_key 脚本生成的，脚本需要传入两个参数。
+
+其中第一个参数是 key 的名字，我们可以不修改，使用 AOSP 默认的 4 个 key 的名字；第二个参数即是具体的一些属性，此为 key 真正的关键（我们需要修改的部分），下面对第二个参数的一些具体属性做出分析解释：
 
 ```java
 C —> Country Name (2 letter code) #国家名称（2 个字母代码）
@@ -84,7 +93,7 @@ CN —> Common Name (eg, your name or your server’s hostname) #通用名称（
 emailAddress —> Contact email address #联系电子邮件地址
 ```
 
-因此，在生成key 的时候我们只需要AOSP的根目录使用以下命令，注意替换面的内容为自己的信息。
+因此，在生成 key 的时候我们只需要 AOSP 的根目录使用以下命令，注意替换面的内容为自己的信息。
 
 ```java
   development/tools/make_key testkey  '/O=Example/OU=Android/CN=Demo Build'
@@ -95,17 +104,17 @@ emailAddress —> Contact email address #联系电子邮件地址
 
 `make_key` 会提示设置密钥口令。不要在文档、源码或构建日志中保存真实口令。
 下文以 `vendor/example/android-certs/releasekey` 作为示例证书目录。
-## 验证key
-在生成key后，再使用OpenSSL的工具来验证一下生成的key是否正常进入到`/build/target/product/security`目录，执行如下命令：
+## 验证 key {#验证key}
+在生成 key 后，再使用 OpenSSL 的工具来验证一下生成的 key 是否正常进入到 `/build/target/product/security` 目录，执行如下命令：
 
 ```java
 openssl x509 -noout -subject -issuer -in platform.x509.pem 
 ```
 
 执行后正确输出你的参数信息即可
-## 修改系统默认签名key
-在上面提到如果apk中的编译选项LOCAL_CERTIFICATE没有设置的话，就会使用默认的testkey作为签名key，我们可以修改成自己想要的key，按照上面的步骤制作一个releasekey。
-1. 在build/make/core/Makefile中增加如下内容
+## 修改系统默认签名 key {#修改系统默认签名key}
+在上面提到如果 APK 中的编译选项 LOCAL_CERTIFICATE 没有设置的话，就会使用默认的 testkey 作为签名 key，我们可以修改成自己想要的 key，按照上面的步骤制作一个 releasekey。
+1. 在 `build/make/core/Makefile` 中增加如下内容
 
 ```java
 --- a/build/make/core/Makefile
@@ -124,7 +133,7 @@ openssl x509 -noout -subject -issuer -in platform.x509.pem
  BUILD_VERSION_TAGS := $(subst $(space),$(comma),$(sort $(BUILD_VERSION_TAGS)))
 ```
 
-2. 在具体产品的mk中增加如下内容，vendor/xxxx/android-certs/releasekey为我存放各种key的路径
+2. 在具体产品的 mk 中增加如下内容，`vendor/xxxx/android-certs/releasekey` 为我存放各种 key 的路径
 
 ```java
 --- a/device/amlogic/ohm/ohm.mk
@@ -139,7 +148,7 @@ openssl x509 -noout -subject -issuer -in platform.x509.pem
 +
 ```
 
-3. 修改/system/sepolicy/prebuilts/api/30.0/private/keys.conf下的内容
+3. 修改/system/sepolicy/prebuilts/api/30.0/private/keys.conf 下的内容
 
 ```java
 --- a/system/sepolicy/prebuilts/api/30.0/private/keys.conf
@@ -170,7 +179,7 @@ openssl x509 -noout -subject -issuer -in platform.x509.pem
 ```
 
 5. 验证打包编译好的系统使用的签名
-   编译完成之后也可以在build.prop中查看到变量：
+   编译完成之后也可以在 build.prop 中查看到变量：
 
 ```java
 adb root
@@ -180,7 +189,7 @@ cd system
 cat build.prop
 ```
 
-会看到一行ro.build.tags=release-keys。
+会看到一行 ro.build.tags=release-keys。
 6. 生成 generate_verity_key
    首先：
 
@@ -194,12 +203,12 @@ make generate_verity_key (mmm system/extras/verity/)
 out/host/linux-x86/bin/generate_verity_key -convert build/target/product/security/verity.x509.pem  verity_key
 ```
 
-重命名verity_key.pub为verity_key拷贝至`build/target/product/security/` 目录，替换相应的 key。
-根据以上步骤把生成的相应的key替换系统中`build/target/product/security/` 目录下的key后重新编译系统，即可使用自己生成的系统签名key。
-## 系统key文件生成keystore
-生成keystore文件主要是给外部apk开发签名使用的；
-以常用的platform签名为例：
-如果之前没有生成platform.pem文件，现在可以执行以下命令生成：
+重命名 verity_key.pub 为 verity_key 拷贝至 `build/target/product/security/` 目录，替换相应的 key。
+根据以上步骤把生成的相应的 key 替换系统中 `build/target/product/security/` 目录下的 key 后重新编译系统，即可使用自己生成的系统签名 key。
+## 系统 key 文件生成 keystore {#系统key文件生成keystore}
+生成 keystore 文件主要是给外部 APK 开发签名使用的；
+以常用的 platform 签名为例：
+如果之前没有生成 platform.pem 文件，现在可以执行以下命令生成：
 
 ```java
 cd android/build/target/product/security
@@ -212,7 +221,7 @@ keytool -importkeystore -destkeystore ./platform.keystore -srckeystore ./platfor
 ```
 
 在命令行提示时交互输入口令，生成的 `platform.keystore` 应保存在仓库外。
-## AndroidStudio导入生成的keystore文件
+## Android Studio 导入生成的 keystore 文件 {#androidstudio导入生成的keystore文件}
 下面以 Groovy DSL 为例，从本地环境变量读取密钥库路径、别名和口令。
 
 ```java
@@ -241,17 +250,17 @@ android {
 }
 ```
 
-之后clean peoject之后重新build apk并且install，apk即可拥有platform签名。
-## 将编译好的apk进行系统签名
-首先确认你的`/build/make/target/product/security/`目录下有.pem和.pk8的签名文件，然后确认有签名工具`prebuilts/sdk/tools/lib/signapk.jar`
-然后将你要签名的apk放在在AOSP根目录使用以下命令，替换app.apk为你的apk名，替换app_signed.apk为你想要签完名的apk的名字。
+之后 clean peoject 之后重新 build APK 并且 install，APK 即可拥有 platform 签名。
+## 将编译好的 APK 进行系统签名 {#将编译好的apk进行系统签名}
+首先确认你的 `/build/make/target/product/security/` 目录下有.pem 和.pk8 的签名文件，然后确认有签名工具 `prebuilts/sdk/tools/lib/signapk.jar`
+然后将你要签名的 APK 放在在 AOSP 根目录使用以下命令，替换 app.apk 为你的 APK 名，替换 app_signed.apk 为你想要签完名的 APK 的名字。
 
 ```java
 java -Djava.library.path="prebuilts/sdk/tools/linux/lib64" -jar ./prebuilts/sdk/tools/lib/signapk.jar ./build/make/target/product/security/platform.x509.pem ./build/make/target/product/security/platform.pk8 app.apk app_signed.apk
 ```
 ## 参考
-生产key：
-[Android系统签名生成&Studio导入系统keystore](https://blog.csdn.net/qq_37580586/article/details/124479855)
+生产 key：
+[Android 系统签名生成&Studio 导入系统 keystore](https://blog.csdn.net/qq_37580586/article/details/124479855)
 
-签名key：
-[通过Android源码对apk进行签名](https://blog.csdn.net/qq_37580586/article/details/124479855)
+签名 key：
+[通过 Android 源码对 apk 进行签名](https://blog.csdn.net/qq_37580586/article/details/124479855)

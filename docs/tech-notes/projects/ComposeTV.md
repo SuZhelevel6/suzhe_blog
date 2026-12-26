@@ -1,34 +1,47 @@
+---
+title: Compose TV
+description: 从应用入口到焦点和按键处理，查看电视端界面各模块的组织方式。
+date: 2025-12-14T14:43:16+08:00
+tags: [Compose, Android TV]
+---
+
 # Compose TV
 
-本文主要介绍ComposeTv, 一个基于Google的`Jetpack Compose`技术栈，专门用于构建Android TV应用程序的开源示例项目。它展示了如何利用Compose的强大功能来设计和实现适合电视屏幕的用户界面（UI），支持用户浏览媒体内容目录、查看详细信息以及享受流畅的屏幕间过渡体验。通过这个项目，开发者可以学习到如何在电视平台上利用声明式编程模型简化UI开发，从而提升开发效率并优化用户交互。
+本文主要介绍 ComposeTv，一个基于 Google 的 `Jetpack Compose` 技术栈，专门用于构建 Android TV 应用程序的开源示例项目。
 
-项目地址：https://github.com/UmairKhalid786/ComposeTv
+它展示了如何利用 Compose 的强大功能来设计和实现适合电视屏幕的用户界面（UI），支持用户浏览媒体内容目录、查看详细信息以及享受流畅的屏幕间过渡体验。
 
-这个Demon是个很简单的Demon，有一些现成的组件可以在开发时直接使用过来。对于抽屉的实现和Navigation的使用比较有借鉴意义。
+通过这个项目，开发者可以学习到如何在电视平台上利用声明式编程模型简化 UI 开发，从而提升开发效率并优化用户交互。
+
+[Compose TV 示例工程](https://github.com/UmairKhalid786/ComposeTv)
+
+这个 Demon 是个很简单的 Demon，有一些现成的组件可以在开发时直接使用过来。对于抽屉的实现和 Navigation 的使用比较有借鉴意义。
 
 ## 目录结构
 
-![img](Compose-TV.assets/17275762733469.png)
+![Compose TV 示例工程的模块划分](Compose-TV.assets/17275762733469.png)
 
 其中几个主要的目录是：
 
 **app**：程序主代码目录，也是我主要分析的代码部分
 
-**baselineprofile和benchmark模块** ： 用于测试应用的较大用例，包括应用启动和复杂的界面操作，详情请查看：[编写 Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/) 。具体的我也不了解，没仔细研究过。
+**baselineprofile 和 benchmark 模块** ：用于测试应用的较大用例，包括应用启动和复杂的界面操作，详情请查看：[编写 Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/) 。具体的我也不了解，没仔细研究过。
 
-**exoplayer模块**：通过封装ExoPlayer实现了`TLPlayer`接口，主要功能包括播放、暂停、停止、跳转、以及状态监听，实现了播放控制、状态监听、内存管理（通过`WeakReference`来持有上下文，防止内存泄漏）、媒体源控制（使用`ProgressiveMediaSource`来设置媒体源，支持从URI加载媒体内容）等功能。
+**exoplayer 模块**：通过封装 ExoPlayer 实现了 `TLPlayer` 接口，主要功能包括播放、暂停、停止、跳转、以及状态监听，实现了播放控制、状态监听、内存管理（通过 `WeakReference` 来持有上下文，防止内存泄漏）、媒体源控制（使用 `ProgressiveMediaSource` 来设置媒体源，支持从 URI 加载媒体内容）等功能。
 
 **player**：定义了媒体播放器的状态管理和接口。PlayerState（播放器的各种状态）、PlayerStateListener（播放器状态的变化的回调）、TLPlayer（定义了媒体播放器的基本功能）
 
-**utils**：目前里面仅仅放了一些测试tag。
+**utils**：目前里面仅仅放了一些测试 tag。
 
-我们接下来以app/目录下的代码为主介绍。
+我们接下来以 app/目录下的代码为主介绍。
 
-## Timber日志记录框架 - MainApp
+## Timber 日志记录框架 - MainApp {#timber日志记录框架-mainapp}
 
-Timber的相关介绍请参考：[深入了解 Timber：全面掌握 Android 日志记录的最佳实践](https://blog.csdn.net/weixin_37600397/article/details/140286579)
+Timber 的相关介绍请参考：[深入了解 Timber：全面掌握 Android 日志记录的最佳实践](https://blog.csdn.net/weixin_37600397/article/details/140286579)
 
-在`MainActivity`中使用了Timber日志记录框架。Timber 是一个简化 Android 日志记录的库，是对原生Log框架的封装，不再需要手动指定 TAG。通过实现自定义的 Tree, 可以创建一个 Tree 将日志记录到文件中，或将日志发送到远程服务器。还可以自定义日志格式化和日志过滤。
+在 `MainActivity` 中使用了 Timber 日志记录框架。Timber 是一个简化 Android 日志记录的库，是对原生 Log 框架的封装，不再需要手动指定 TAG。
+
+通过实现自定义的 Tree，可以创建一个 Tree 将日志记录到文件中，或将日志发送到远程服务器。还可以自定义日志格式化和日志过滤。
 
 **代码展示：**
 
@@ -47,11 +60,11 @@ class MainApp : Application() {
 Timber.d("State $state")
 ```
 
-其他推荐的日志框架还有XLog等
+其他推荐的日志框架还有 XLog 等
 
 ## 注册返回按键监听 - MainActivity
 
-通过其他文件中自定义按键监听，然后在`MainActivity`里面使用lambda表达式传入事件的方式实现按键的监听。
+通过其他文件中自定义按键监听，然后在 `MainActivity` 里面使用 lambda 表达式传入事件的方式实现按键的监听。
 
 注意，这是专门用来处理返回按键监听的。
 
@@ -94,7 +107,7 @@ fun ComponentActivity.registerOnBackPress(onBackPress: () -> Unit) {
 
 **相关拓展：**
 
-如果想要监听其他的按键可以采用重写 `dispatchKeyEvent` 或 `onKeyDown` 方法捕捉按键事件。这里由于使用的是Compose TV 库因此无法调用`androidx.core` 组中的 `ComponentActivity.dispatchKeyEvent`，但是可以使用 `onKeyDown` 。
+如果想要监听其他的按键可以采用重写 `dispatchKeyEvent` 或 `onKeyDown` 方法捕捉按键事件。这里由于使用的是 Compose TV 库因此无法调用 `androidx.core` 组中的 `ComponentActivity.dispatchKeyEvent`，但是可以使用 `onKeyDown`。
 
 ```JSON
 override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -112,15 +125,15 @@ override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
 
 实际测试的时候发现有些按键在主界面会监听不到，可能是由于被消费的缘故。
 
-## 自定义DialogUI - CustomDialogUI
+## 自定义 DialogUI - CustomDialogUI {#自定义dialogui-customdialogui}
 
 **界面展示：**
 
-该弹窗的作用是在按下返回键之后，让用户确认是否要退出APP。
+该弹窗的作用是在按下返回键之后，让用户确认是否要退出 APP。
 
-![img](Compose-TV.assets/17275762732561.png)
+![按下返回键后显示的退出确认弹窗](Compose-TV.assets/17275762732561.png)
 
-官方这里使用Dialog，使用displayDialog.value来控制是否显示Dialog，定义了onDismissRequest回调方法，可以在关闭弹窗的时候自动的将前面的值设置为false
+官方这里使用 Dialog，使用 displayDialog.value 来控制是否显示 Dialog，定义了 onDismissRequest 回调方法，可以在关闭弹窗的时候自动的将前面的值设置为 false
 
 **代码展示：**
 
@@ -163,20 +176,22 @@ fun CustomDialogUI(
 
 弹窗开启关闭的控制：
 
-我曾经自己写Dialog的时候采用的方法是：直接写了一个compose函数里面使用AlertDialog来绘制UI，使用isDialogVisible来控制弹窗是否关闭。这里我需要在ViewModel中写方法手动控制isDialogVisible的值来控制是否关闭开启弹窗。而这里的方式有所不同。
+我曾经自己写 Dialog 的时候采用的方法是：直接写了一个 compose 函数里面使用 AlertDialog 来绘制 UI，使用 isDialogVisible 来控制弹窗是否关闭。
 
-1. `MainActivity` 中使用 `displayDialog` 来控制是否显示弹窗，`mutableState`使得当该变量发生变化时，UI会自动更新。
-2. 将`displayDialog` 作为构造参数传入变成 `openDialogCustom`
-3. 在UI中按钮的点击事件会将该值设置成false，达到关闭弹窗的目的。
+这里我需要在 ViewModel 中写方法手动控制 isDialogVisible 的值来控制是否关闭开启弹窗。而这里的方式有所不同。
 
-点击事件`onExitClick`的传递：
+1. `MainActivity` 中使用 `displayDialog` 来控制是否显示弹窗，`mutableState` 使得当该变量发生变化时，UI 会自动更新。
+2. 将 `displayDialog` 作为构造参数传入变成 `openDialogCustom`
+3. 在 UI 中按钮的点击事件会将该值设置成 false，达到关闭弹窗的目的。
 
-这里CustomDialogUI接受两个参数`openDialogCustom` 和 `onExitClick`。
+点击事件 `onExitClick` 的传递：
+
+这里 CustomDialogUI 接受两个参数 `openDialogCustom` 和 `onExitClick`。
 在 Kotlin 中，当高阶函数的最后一个参数是函数类型时，可以将 lambda 表达式放在函数调用的括号外面。
-这里是使用 `lambda` 表达式传入`onExitClick`。因此`onExitClick`的内容其实就是Activity中写的`{ finish() }`
+这里是使用 `lambda` 表达式传入 `onExitClick`。因此 `onExitClick` 的内容其实就是 Activity 中写的 `{ finish() }`
 
 
-**UI结构**：
+**UI 结构**：
 
 ```JSON
 Dialog
@@ -194,25 +209,25 @@ Dialog
 
 整个 UI 包括一个标题、说明文本、图片、以及两个按钮，分别表示 "Yes" 和 "No" 的选项。
 
-Card 组件：最外层定义了圆角的Card组件作为整体外观。
+Card 组件：最外层定义了圆角的 Card 组件作为整体外观。
 
 Image 组件：定义了一个圆形图标
 
 Text 组件：定义了标题和文字，居中显示并占满宽度，使用了 `MaterialTheme.typography.labelLarge` 样式，限制了最大行数为 2 行，超过时会以省略号 (`TextOverflow.Ellipsis`) 处理。
 
-TextButton 组件：用于创建一个文本按钮。点击时，按钮会将 `openDialogCustom.value = false`，关闭对话框。通过 `Modifier.weight(1F)`，该按钮的宽度会占据一半的空间。并且在两个按钮中间还是用了Divider作为隔断。
+TextButton 组件：用于创建一个文本按钮。点击时，按钮会将 `openDialogCustom.value = false`，关闭对话框。通过 `Modifier.weight(1F)`，该按钮的宽度会占据一半的空间。并且在两个按钮中间还是用了 Divider 作为隔断。
 
 **背景色的定义：**
 
-这里有一个细节，整个弹出的背景色不是定义在最外层的Card组件中，而是定义在Colum组件中。可能是因为在 `Column` 中设置背景色可以精确控制卡片内部的样式，而 `Card` 本身仍然保持其容器角色。这样可以实现内容区域的自定义颜色，而不影响外部容器的通用样式。
+这里有一个细节，整个弹出的背景色不是定义在最外层的 Card 组件中，而是定义在 Colum 组件中。可能是因为在 `Column` 中设置背景色可以精确控制卡片内部的样式，而 `Card` 本身仍然保持其容器角色。这样可以实现内容区域的自定义颜色，而不影响外部容器的通用样式。
 
 ## 主活动视图 - AppNavigation
 
-主活动的视图，采用AppNavigation进行管理。
+主活动的视图，采用 AppNavigation 进行管理。
 
-这里面定义了七个页面，分别是LoginToken、WhoIsWatching
+这里面定义了七个页面，分别是 LoginToken、WhoIsWatching
 
-**UI结构**：
+**UI 结构**：
 
 ```Kotlin
 AppNavigation
@@ -313,9 +328,9 @@ fun NavHostController.navigateSingleTopTo(route: String) =
 
 **界面展示：**
 
-![img](Compose-TV.assets/17275762732562.png)
+![电视端登录页的验证码和扫码入口](Compose-TV.assets/17275762732562.png)
 
-**UI结构**：
+**UI 结构**：
 
 ```Kotlin
 DeviceTokenAuthenticationContent
@@ -341,28 +356,28 @@ DeviceTokenAuthenticationContent
             └── Text (Skip)
 ```
 
-这个界面很有意思，是打开APP的第一个界面，也是登录界面前的界面。里面第一行是一段文字，通过传入的参数告诉你要去那个网址登录。
+这个界面很有意思，是打开 APP 的第一个界面，也是登录界面前的界面。里面第一行是一段文字，通过传入的参数告诉你要去那个网址登录。
 
-中间是一段水平布局，在布局的左侧显示一个大型的文本元素，用来显示 token。在布局的中间是一个竖向分割线，并且两段分割线中间还有一个“OR” 文本 。在布局的右侧绘制了一个二维码。
+中间是一段水平布局，在布局的左侧显示一个大型的文本元素，用来显示 token。在布局的中间是一个竖向分割线，并且两段分割线中间还有一个“OR” 文本。在布局的右侧绘制了一个二维码。
 
 **二维码的展示：**
 
-- 使用 QrCodeDrawable 来将url生成二维码，背景色、前景色以及边框色都是灰色（LTGRAY），通过 QrVectorColors 配置。
+- 使用 QrCodeDrawable 来将 url 生成二维码，背景色、前景色以及边框色都是灰色（LTGRAY），通过 QrVectorColors 配置。
 - 生成的二维码通过 qrCodeView.toBitmap(400, 400) 转换为 Bitmap，并使用 Image 组件将其显示为图像。
 
 **按钮的作用：**
 
-TvButton (Login with Email) ： 跳转到LoginScreen
+TvButton (Login with Email)：跳转到 LoginScreen
 
-TvButton (Skip)： 跳转到HomeScreen
+TvButton (Skip)：跳转到 HomeScreen
 
 ## 登录界面 - LoginScreen
 
 **界面展示：**
 
-![img](Compose-TV.assets/17275762732563.png)
+![账号与密码输入界面](Compose-TV.assets/17275762732563.png)
 
-**UI结构**：
+**UI 结构**：
 
 ```Kotlin
 LoginScreen
@@ -379,11 +394,13 @@ LoginScreen
                 └── Text ("LOGIN", center aligned)
 ```
 
-登录界面的设计其实非常简单。它首先是一个Screen，里面调用了LoginPage这个界面，并且传入了一个回调函数。传入的这个回调函数是用来设置用户名密码的校验，以及登录成功后跳转到哪里的。但是由于是个Demon，因此就没有对用户名和密码进行校验，直接调用goToHomeScreen跳转到WhoIsWatching界面了（在AppNavigation中定义的）。
+登录界面的设计其实非常简单。它首先是一个 Screen，里面调用了 LoginPage 这个界面，并且传入了一个回调函数。传入的这个回调函数是用来设置用户名密码的校验，以及登录成功后跳转到哪里的。
 
-而LoginPage里面则是简单的自定义输入框TvTextField 以及按钮TvButton的组合。
+但是由于是个 Demon，因此就没有对用户名和密码进行校验，直接调用 goToHomeScreen 跳转到 WhoIsWatching 界面了（在 AppNavigation 中定义的）。
 
-### 自定义TV输入框 - TvTextField
+而 LoginPage 里面则是简单的自定义输入框 TvTextField 以及按钮 TvButton 的组合。
+
+### 自定义 TV 输入框 - TvTextField {#自定义tv输入框-tvtextfield}
 
 **代码展示：**
 
@@ -414,9 +431,9 @@ fun TvTextField(
 }
 ```
 
-这个自定义输入框有个特殊的效果，就是当聚焦到这个输入框的时候，原本里面的提示文字(username,passwork)会移动到输入框顶部。它是基于 Jetpack Compose 的 `OutlinedTextField` 来实现的。
+这个自定义输入框有个特殊的效果，就是当聚焦到这个输入框的时候，原本里面的提示文字（username,passwork）会移动到输入框顶部。它是基于 Jetpack Compose 的 `OutlinedTextField` 来实现的。
 
-正是`OutlinedTextField` 的`label`标签实现了当输入框聚焦时，标签会浮动到输入框上方的功能。visualTransformation 标签可以设置为密码模式。
+正是 `OutlinedTextField` 的 `label` 标签实现了当输入框聚焦时，标签会浮动到输入框上方的功能。visualTransformation 标签可以设置为密码模式。
 
 onValueChange 标签则是个回调函数，用来将新的文本值传递给外部处理逻辑。
 
@@ -463,9 +480,9 @@ fun TvButton(
 
 **界面展示：**
 
-![img](Compose-TV.assets/17275762732564.png)
+![多用户头像切换时的焦点状态](Compose-TV.assets/17275762732564.png)
 
-**UI结构**：
+**UI 结构**：
 
 ```Shell
 WhoIsWatchingContent
@@ -548,15 +565,15 @@ fun HomeScreenContent(
 }
 ```
 
-主界面首先是定义了导航栏，可以在HomeViewModel.kt 更改_usedTopBar的值来选择使用顶栏 (TopBar) 还是抽屉式导航栏 (Drawer) ，默认使用后者。
+主界面首先是定义了导航栏，可以在 `HomeViewModel.kt` 更改_usedTopBar 的值来选择使用顶栏（TopBar）还是抽屉式导航栏（Drawer），默认使用后者。
 
-我们以HomeDrawer 为例，介绍这一段的UI结构。这里给HomeDrawer 传递了三个参数。
+我们以 HomeDrawer 为例，介绍这一段的 UI 结构。这里给 HomeDrawer 传递了三个参数。
 
-- 第一个参数是Composable类型的函数content作为显示在抽屉外的主界面, 里面是一个NestedHomeNavigation。
-- 第二个参数是selectedId，被选中的菜单项的 ID，用来确定哪一项应该被高亮显示。
+- 第一个参数是 Composable 类型的函数 content 作为显示在抽屉外的主界面，里面是一个 NestedHomeNavigation。
+- 第二个参数是 selectedId，被选中的菜单项的 ID，用来确定哪一项应该被高亮显示。
 - 第三个参数是 { navController.navigate(it.id) }这样一个函数，作为点击事件处理。
 
-由于这里只是选择不同的视图类型，所以就不贴图了，下一个HomeDrawer的介绍会贴上详细的图。
+由于这里只是选择不同的视图类型，所以就不贴图了，下一个 HomeDrawer 的介绍会贴上详细的图。
 
 ### 导航栏 - HomeDrawer
 
@@ -564,13 +581,13 @@ fun HomeScreenContent(
 
 侧边栏打开状态：
 
-![img](Compose-TV.assets/17275762732565.png)
+![侧边导航展开后的用户、内容和设置区域](Compose-TV.assets/17275762732565.png)
 
 侧边栏收起状态：
 
-![img](Compose-TV.assets/17275762732566.png)
+![导航栏收起后留给内容的可用空间](Compose-TV.assets/17275762732566.png)
 
-**UI结构**：
+**UI 结构**：
 
 ```Shell
 HomeDrawer
@@ -592,19 +609,19 @@ HomeDrawer
 
 使用了 Jetpack Compose 的 `ModalNavigationDrawer` 组件来实现抽屉式的导航界面。
 
-整体是一个大的`ModalNavigationDrawer` ，使用drawerState属性来记住状态（打开或关闭）。drawerContent 里面则放置的是抽屉菜单的主体内容，使用Column 排列。
+整体是一个大的 `ModalNavigationDrawer`，使用 drawerState 属性来记住状态（打开或关闭）。drawerContent 里面则放置的是抽屉菜单的主体内容，使用 Column 排列。
 
-- 主体第一部分是自定义的Header，里面是个NavigationDrawerItem对象，包含了电脑图标和ComposeTV文字。并且由于将图标进行放大，因此图标和文字不在同一行显示。然后还设置了selected = false,让其无法被选中。
-- 主体第二部分是五个菜单项，是自定义的NavigationRow组件，里面仍然是个NavigationDrawerItem对象。在MenuData中定义了这个list ,这部分可以选中，也有自己的点击事件。
-- 主体第三部分是最下面的设置项，也是自定义的NavigationRow组件，设置项之所以可以在最下面是中间穿插了一个Spacer(modifier = Modifier.weight(1f))占据了所有剩余空间。
+- 主体第一部分是自定义的 Header，里面是个 NavigationDrawerItem 对象，包含了电脑图标和 ComposeTV 文字。并且由于将图标进行放大，因此图标和文字不在同一行显示。然后还设置了 selected = false，让其无法被选中。
+- 主体第二部分是五个菜单项，是自定义的 NavigationRow 组件，里面仍然是个 NavigationDrawerItem 对象。在 MenuData 中定义了这个 list，这部分可以选中，也有自己的点击事件。
+- 底部的设置项同样使用 `NavigationRow`。中间的 `Spacer(modifier = Modifier.weight(1f))` 占满剩余空间，把设置项推到最下方。
 
-NavigationDrawerItem 中的selected属性，是用来判断当前菜单项是否处于被选中的状态,选中后有视觉反馈。通过selectedId == item.id来判断是否是该项被选中。
+NavigationDrawerItem 中的 selected 属性，是用来判断当前菜单项是否处于被选中的状态，选中后有视觉反馈。通过 selectedId == item.id 来判断是否是该项被选中。
 
-追本溯源，右边那个BOX，也就是代码中传入的content，实际上是主屏幕导航`NestedHomeScreenNavigation`（原谅我不知道怎么起中文名了）
+追本溯源，右边那个 BOX，也就是代码中传入的 content，实际上是主屏幕导航 `NestedHomeScreenNavigation`（原谅我不知道怎么起中文名了）
 
 ### 主屏幕导航 - NestedHomeScreenNavigation
 
-UI结构:
+UI 结构：
 
 ```Shell
 NestedHomeScreenNavigation
@@ -623,7 +640,7 @@ NestedHomeScreenNavigation
         └── SettingsScreen (设置功能界面)
 ```
 
-这也是上面提到的`ModalNavigationDrawer` 组件的最后一个参数content，是一个compose函数，也就是一个界面。
+这也是上面提到的 `ModalNavigationDrawer` 组件的最后一个参数 content，是一个 compose 函数，也就是一个界面。
 
 `composable` 屏幕有如下几个：
 
@@ -634,13 +651,13 @@ NestedHomeScreenNavigation
 5. **`NestedScreens.Favorites.title`**：展示收藏夹的 `FavoritesScreen`。
 6. **`NestedScreens.Settings.title`**：展示设置页面的 `SettingsScreen`，传递了 `toggleTopBar` 和 `usedTopBar` 参数，用于控制顶栏的显示和隐藏。
 
-前面抽屉栏的选项点击后就会导航到这里的具体的某一个Screen上。
+前面抽屉栏的选项点击后就会导航到这里的具体的某一个 Screen 上。
 
 ## 主页屏幕- HomeNestedScreen
 
 界面展示：
 
-![img](Compose-TV.assets/17275762732577.png)
+![首页焦点图与横向内容列表的层级](Compose-TV.assets/17275762732577.png)
 
 这里里面包含两个主要元素：
 
@@ -649,7 +666,7 @@ NestedHomeScreenNavigation
 
 ### 图片卡片 - HeroItem()
 
-是一个较为精美的卡片+文字，采用Card实现。卡片有阴影立体效果，具有文字描述，边框圆角。
+是一个较为精美的卡片+文字，采用 Card 实现。卡片有阴影立体效果，具有文字描述，边框圆角。
 
 这个部分展示了页面顶部的 "Hero" 项目，通常用于重要的宣传或推荐内容。
 
@@ -681,7 +698,7 @@ fun HomeCarousel(
 ) 
 ```
 
-其中由onItemFocus方法由上一层HomeNestedScreen传递
+其中由 onItemFocus 方法由上一层 HomeNestedScreen 传递
 
 ```Shell
 // app/src/main/java/com/techlads/composetv/features/home/HomeNestedScreen.kt
@@ -712,9 +729,9 @@ fun NestedHomeScreenNavigation(
         }
 ```
 
-这里就需要注意了， `HomeNestedScreen(onItemFocus = `**`{ `**`_, _ `**`-> }`**`, onItemClick = onItemClick)`由这一行代码可以知道，方格卡片的onItemFocus聚焦事件是空的，啥也不干。方格卡片的onItemClick 点击事件是NestedHomeScreenNavigation的onItemClick。
+这里就需要注意了， `HomeNestedScreen(onItemFocus = `**`{ `**`_, _ `**`-> }`**`, onItemClick = onItemClick)` 由这一行代码可以知道，方格卡片的 onItemFocus 聚焦事件是空的，啥也不干。方格卡片的 onItemClick 点击事件是 NestedHomeScreenNavigation 的 onItemClick。
 
-继续追本溯源会发现onItemClick 的定义在下面这个地方
+继续追本溯源会发现 onItemClick 的定义在下面这个地方
 
 ```XML
 // app/src/main/java/com/techlads/composetv/navigation/AppNavigation.kt
@@ -730,15 +747,15 @@ composable(
 HomeScreen` 函数中的第二个参数 `{ navController.navigate(Screens.ProductDetail.title) }` 就是 `onItemClick` 的具体实现，导航到`ProductDetailsScreen
 ```
 
-同时这里的onSongClick 函数，也会在SongsScreen页面中传递，作为音乐界面的点击事件函数。
+同时这里的 onSongClick 函数，也会在 SongsScreen 页面中传递，作为音乐界面的点击事件函数。
 
 ## 产品详情页面 - ProductDetailsScreen
 
 界面展示：
 
-![img](Compose-TV.assets/17275762732578.png)
+![详情页海报、背景与播放操作区](Compose-TV.assets/17275762732578.png)
 
-UI结构：
+UI 结构：
 
 ```XML
 ProductDetailsScreen
@@ -760,7 +777,7 @@ ProductDetailsScreen
     └── Rating
 ```
 
-除开缩略图卡片不看，这就是个很明显的上中下三层，分别是BannerImage (横幅图像)、ButtonSection (播放按钮区域)、DetailsSection (详细信息区域)，而这个突兀的ThumbnailImageCard (缩略图卡片)其实是使用了Modifier 专门定义的位置。
+除开缩略图卡片不看，这就是个很明显的上中下三层，分别是 BannerImage（横幅图像）、ButtonSection（播放按钮区域）、DetailsSection（详细信息区域），而这个突兀的 ThumbnailImageCard（缩略图卡片）其实是使用了 Modifier 专门定义的位置。
 
 ```XML
 ThumbnailImageCard(
@@ -773,13 +790,13 @@ ThumbnailImageCard(
         }
 ```
 
-点击播放按钮则会导航到PlayerScreen界面
+点击播放按钮则会导航到 PlayerScreen 界面
 
 ## 视频播放界面 - PlayerScreen
 
 界面展示：由于这个界面无法截屏，所以没办法展示
 
-UI结构：
+UI 结构：
 
 ```XML
 PlayerScreen
@@ -793,7 +810,7 @@ PlayerScreen
         └── PlayerControls (播放器控制)
 ```
 
-这里面AndroidView 是用来播放视频的，PlayerControls 是自定义的播放器控制，也就是视频下面的那些个按钮。这里对androidx.media3.exoplayer.ExoPlayer进行了封装，封装成了一个TLPlayer。
+这里面 AndroidView 是用来播放视频的，PlayerControls 是自定义的播放器控制，也就是视频下面的那些个按钮。这里对 androidx.media3.exoplayer.ExoPlayer 进行了封装，封装成了一个 TLPlayer。
 
 首先， `PlayerFactory.create(context)` 是创建 `ExoPlayerImpl` 实例的工厂方法。
 
@@ -803,7 +820,7 @@ val player = remember {
 }
 ```
 
-在工厂方法中，首先调用了 `ExoPlayer.Builder` 创建一个 `ExoPlayer` 实例。然后返回 `ExoPlayerImpl` 实例。这里传入了三个参数，分别是WeakReference、exoPlayer 、PlayerView(View类型的对象)
+在工厂方法中，首先调用了 `ExoPlayer.Builder` 创建一个 `ExoPlayer` 实例。然后返回 `ExoPlayerImpl` 实例。这里传入了三个参数，分别是 WeakReference、exoPlayer、PlayerView（View 类型的对象）
 
 ```XML
 fun create(
@@ -835,31 +852,31 @@ fun create(
 
 **主要方法**
 
-**`prepare(uri: String, playWhenReady: Boolean)`**: 准备媒体资源，设置播放时机并配置播放器参数。
+**`prepare(uri: String, playWhenReady: Boolean)`**：准备媒体资源，设置播放时机并配置播放器参数。
 
-**`getView()`**: 返回播放器的视图 `PlayerView`。
+**`getView()`**：返回播放器的视图 `PlayerView`。
 
-**`play()`**: 开始播放视频。
+**`play()`**：开始播放视频。
 
-**`pause()`**: 暂停视频播放。
+**`pause()`**：暂停视频播放。
 
-**`stop()`**: 停止视频播放。
+**`stop()`**：停止视频播放。
 
-**`seekTo(positionMs: Long)`**: 将播放进度跳转到指定时间位置。
+**`seekTo(positionMs: Long)`**：将播放进度跳转到指定时间位置。
 
-**`seekForward()`**: 向前跳过播放进度。
+**`seekForward()`**：向前跳过播放进度。
 
-**`seekBack()`**: 向后跳过播放进度。
+**`seekBack()`**：向后跳过播放进度。
 
-**`release()`**: 释放播放器资源，清理内存。
+**`release()`**：释放播放器资源，清理内存。
 
-**`setPlaybackEvent(callback: PlayerStateListener)`**: 添加播放状态监听器，监听播放器状态变化。
+**`setPlaybackEvent(callback: PlayerStateListener)`**：添加播放状态监听器，监听播放器状态变化。
 
-**`removePlaybackEvent(callback: PlayerStateListener)`**: 移除播放状态监听器。
+**`removePlaybackEvent(callback: PlayerStateListener)`**：移除播放状态监听器。
 
 ### 播放器控制 - PlayerControls
 
-UI结构：
+UI 结构：
 
 ```XML
 PlayerControls
@@ -889,7 +906,7 @@ PlayerControls
 
 `VideoPlayerControllerIndicator` 是一个自定义的播放进度条，用于视频播放控制器中，允许用户通过 D-pad 键来调整视频的进度。它提供视觉反馈，当用户选中时，进度条变高，用户可以左右键调整进度，并通过确认键（Enter）提交新的进度值。
 
-UI层级：
+UI 层级：
 
 ```XML
 - Row (父布局)
@@ -910,13 +927,13 @@ UI层级：
 `RowScope.VideoPlayerControllerIndicator` 是对 `RowScope` 的扩展函数。这意味着 `VideoPlayerControllerIndicator` 只能在 `RowScope` 内部使用，也就是说，它必须被用在 `Row` 组件的子元素中。
 
 1. 绘制了两条线分别代表已播放进度和背景进度线，采用双端圆角处理更加平滑，不同的颜色以示区分
-2. 焦点管理（isFocused）：获得焦点示线条高度变为2.5倍，使用LocalFocusManager管理
+2. 焦点管理（isFocused）：获得焦点示线条高度变为 2.5 倍，使用 LocalFocusManager 管理
 3. 选中管理（isSelected）：选中时改变两个线条的颜色，按下确认键时会被选中。
-4. 按键监听（handleDPadKeyEvents）：自定义的按键监听，监听上下左右以及确认键，通过对Modifier进行拓展实现。
+4. 按键监听（handleDPadKeyEvents）：自定义的按键监听，监听上下左右以及确认键，通过对 Modifier 进行拓展实现。
 
-## ExoPlayer的使用
+## ExoPlayer 的使用 {#exoplayer的使用}
 
-这里简单的介绍Media3的ExoPlayer的使用。
+这里简单的介绍 Media3 的 ExoPlayer 的使用。
 
 1. 将 ExoPlayer 添加为依赖项，Gradle 应用的 `build.gradle` 文件中增加：
 
@@ -926,7 +943,7 @@ implementation("androidx.media3:media3-exoplayer-dash:1.4.1")
 implementation("androidx.media3:media3-ui:1.4.1")
 ```
 
-2. 创建播放器(`ExoPlayer` 实例)
+2. 创建播放器（`ExoPlayer` 实例）。
 
 ```XML
 val player = ExoPlayer.Builder(context).build()
@@ -934,7 +951,7 @@ val player = ExoPlayer.Builder(context).build()
 
 3. 将播放器附加到视图
 
-如果使用xml，需要如下的PlayerView视图
+如果使用 XML，需要如下的 PlayerView 视图
 
 ```XML
 <androidx.media3.ui.PlayerView
@@ -949,7 +966,7 @@ android:layout_height="match_parent" />
 binding.playView.player = player
 ```
 
-如果使用compose，则需要结合AndroidView
+如果使用 compose，则需要结合 AndroidView
 
 ```XML
 AndroidView(

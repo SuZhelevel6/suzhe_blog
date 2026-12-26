@@ -5,6 +5,7 @@ import type { DefaultTheme } from 'vitepress'
  * 简洁的顶部导航，每个分类直接链接到索引页
  */
 export const nav: DefaultTheme.NavItem[] = [
+  { text: '互动实验室', link: '/labs/' },
   { text: '关于本博客', link: '/AboutMe.md' },
   { text: 'Android 应用', link: '/android-app/' },
   { text: 'Android 系统', link: '/android-system/' },

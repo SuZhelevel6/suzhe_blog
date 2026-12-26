@@ -1,7 +1,7 @@
 ---
 title: Android 数据存储怎么选？从一条收藏记录说起
 description: 用收藏、离线正文、缩略图和导出文档划分 DataStore、Room、应用目录与系统文件选择器的职责。
-date: 2026-12-25
+date: 2026-12-25T13:01:57+08:00
 tags: [Android, 数据存储, DataStore, Room, 离线阅读清单]
 ---
 

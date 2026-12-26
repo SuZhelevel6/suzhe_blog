@@ -1,5 +1,6 @@
 ---
 title: SuperClaude 使用指南
+description: 查找 SuperClaude 的工作模式、命令和智能体使用示例。
 date: 2025-12-14T14:43:16+08:00
 tags: [AI, Claude Code]
 ---
@@ -17,10 +18,10 @@ tags: [AI, Claude Code]
 | 类型 | 说明 | 文档链接 |
 |------|------|---------|
 | 🎯 **斜杠命令** | 完整的 /sc 命令列表 | [commands.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/commands.md) |
-| 🤖 **智能体指南** | 16个专业智能体详解 | [agents.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/agents.md) |
-| 🎨 **行为模式** | 7种自适应模式说明 | [modes.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/modes.md) |
+| 🤖 **智能体指南** | 16 个专业智能体详解 | [agents.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/agents.md) |
+| 🎨 **行为模式** | 7 种自适应模式说明 | [modes.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/modes.md) |
 | 🚩 **标志指南** | 控制行为参数详解 | [flags.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/flags.md) |
-| 🔧 **MCP服务器** | 8个服务器集成配置 | [mcp-servers.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/mcp-servers.md) |
+| 🔧 **MCP 服务器** | 8 个服务器集成配置 | [mcp-servers.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/mcp-servers.md) |
 | 💼 **会话管理** | 保存和恢复状态 | [session-management.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/docs/user-guide/session-management.md) |
 
 ### ⚡ 常用命令速查
@@ -124,28 +125,9 @@ superclaude doctor               # 验证安装
 
 ---
 
-## 📖 目录
+## 📖 目录 {.ignore-header .contents-heading}
 
-- [项目简介](#项目简介)
-- [核心统计](#核心统计)
-- [安装方法](#安装方法)
-- [核心功能特性](#核心功能特性)
-  - [16 个专业智能体](#16-个专业智能体)
-  - [30 个斜杠命令](#30-个斜杠命令)
-  - [7 种行为模式](#7-种行为模式)
-  - [深度研究能力](#深度研究能力)
-  - [MCP 服务器集成](#mcp-服务器集成)
-- [快速上手](#快速上手)
-- [工作模式详解](#工作模式详解)
-- [斜杠命令参考](#斜杠命令参考)
-- [智能体介绍](#智能体介绍)
-- [深度研究功能](#深度研究功能)
-- [MCP 集成详解](#mcp-集成详解)
-- [必读文档](#必读文档)
-- [最佳实践](#最佳实践)
-- [性能对比](#性能对比)
-- [支持项目](#支持项目)
-- [参考资源](#参考资源)
+[[toc]]
 
 ---
 
@@ -672,7 +654,7 @@ SuperClaude 通过 **airis-mcp-gateway** 集成了 8 个强大的 MCP 服务器�
 
 #### 如何启用 MCP
 
-在github发布页写了：https://github.com/agiletec-inc/airis-mcp-gateway
+[Airis MCP Gateway 项目](https://github.com/agiletec-inc/airis-mcp-gateway)
 
 ---
 
@@ -760,13 +742,13 @@ SuperClaude 通过 **airis-mcp-gateway** 集成了 8 个强大的 MCP 服务器�
 
 ## 工作模式详解
 
-（此章节已在[7 种行为模式](#7-种行为模式)中详细说明）
+（此章节已在 [7 种行为模式](#🎯-7-种行为模式)中详细说明）
 
 ---
 
 ## 斜杠命令参考
 
-（此章节已在[30 个斜杠命令](#30-个斜杠命令)中详细说明）
+（此章节已在 [30 个斜杠命令](#📚-30-个斜杠命令)中详细说明）
 
 完整命令列表和使用示例请参考项目文档：
 - [PLANNING.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/PLANNING.md)
@@ -776,7 +758,7 @@ SuperClaude 通过 **airis-mcp-gateway** 集成了 8 个强大的 MCP 服务器�
 
 ## 智能体介绍
 
-（此章节已在[16 个专业智能体](#16-个专业智能体)中详细说明）
+（此章节已在 [16 个专业智能体](#🤖-16-个专业智能体)中详细说明）
 
 ### 如何调用特定智能体
 
@@ -797,7 +779,7 @@ SuperClaude 通过 **airis-mcp-gateway** 集成了 8 个强大的 MCP 服务器�
 
 ## 深度研究功能
 
-（此章节已在[深度研究能力](#深度研究能力)中详细说明）
+（此章节已在[深度研究能力](#🔬-深度研究能力)中详细说明）
 
 ### 研究命令参数
 
@@ -819,7 +801,7 @@ SuperClaude 通过 **airis-mcp-gateway** 集成了 8 个强大的 MCP 服务器�
 
 ## MCP 集成详解
 
-（此章节已在[MCP 服务器集成](#mcp-服务器集成)中详细说明）
+（此章节已在 [MCP 服务器集成](#🔧-mcp-服务器集成)中详细说明）
 
 ### 推荐配置
 
@@ -965,17 +947,17 @@ SuperClaude 是开源项目，维护需要持续投入。如果这个工具对�
 ### 如何支持？
 
 1. **Ko-fi**：一次性捐赠
-   - [https://ko-fi.com/superclaude](https://ko-fi.com/superclaude)
+   - [SuperClaude 的 Ko-fi 页面](https://ko-fi.com/superclaude)
 
 2. **Patreon**：月度订阅支持
-   - [https://patreon.com/superclaude](https://patreon.com/superclaude)
+   - [SuperClaude 的 Patreon 页面](https://patreon.com/superclaude)
 
 3. **GitHub Sponsors**：灵活支持层级
    - [GitHub Sponsors](https://github.com/sponsors/SuperClaude-Org)
 
 ### 其他贡献方式
 
-除了资金支持,你还可以通过以下方式贡献：
+除了资金支持，你还可以通过以下方式贡献：
 
 | 优先级 | 领域 | 具体内容 |
 |--------|------|---------|
@@ -1023,7 +1005,7 @@ SuperClaude 是开源项目，维护需要持续投入。如果这个工具对�
 
 本项目（SuperClaude）与 Anthropic 公司**无关联或认可**。Claude Code 由 Anthropic 公司构建和维护。
 
-SuperClaude 是一个独立的社区项目,旨在增强 Claude Code 的使用体验。
+SuperClaude 是一个独立的社区项目，旨在增强 Claude Code 的使用体验。
 
 ---
 
@@ -1049,32 +1031,32 @@ SuperClaude 是一个独立的社区项目,旨在增强 Claude Code 的使用体
 
 ### Q1: SuperClaude 和 Claude Code 有什么区别？
 
-**A**: Claude Code 是 Anthropic 官方提供的 AI 辅助编程工具，SuperClaude 是一个**配置框架**，通过添加智能体、命令和工作流来增强 Claude Code 的功能。
+**A**：Claude Code 是 Anthropic 官方提供的 AI 辅助编程工具，SuperClaude 是一个**配置框架**，通过添加智能体、命令和工作流来增强 Claude Code 的功能。
 
-### Q2: 必须启用 MCP 吗？
+### Q2：必须启用 MCP 吗？
 
-**A**: 不是必须的。不使用 MCP 时，SuperClaude 功能完整，只是速度稍慢、token 消耗稍高。启用 MCP 可以获得 2-3 倍的速度提升和 30-50% 的成本降低。
+**A**：不是必须的。不使用 MCP 时，SuperClaude 功能完整，只是速度稍慢、token 消耗稍高。启用 MCP 可以获得 2-3 倍的速度提升和 30-50% 的成本降低。
 
-### Q3: 如何选择研究深度？
+### Q3：如何选择研究深度？
 
-**A**: 参考此表格：
+**A**：参考此表格：
 - 快速查证 → quick
 - 日常调研 → standard
 - 架构决策 → deep
 - 学术研究 → exhaustive
 
-### Q4: 哪些智能体最常用？
+### Q4：哪些智能体最常用？
 
-**A**: 根据统计，最常用的智能体是：
+**A**：根据统计，最常用的智能体是：
 1. 深度研究智能体
 2. 安全工程师
 3. 前端架构师
 4. 性能优化专家
 5. PM Agent
 
-### Q5: 如何升级到最新版本？
+### Q5：如何升级到最新版本？
 
-**A**: 使用 pipx 安装的用户：
+**A**：使用 pipx 安装的用户：
 ```bash
 pipx upgrade superclaude
 superclaude install
@@ -1087,9 +1069,9 @@ git pull
 ./install.sh
 ```
 
-### Q6: 遇到问题如何获取帮助？
+### Q6：遇到问题如何获取帮助？
 
-**A**: 按以下顺序尝试：
+**A**：按以下顺序尝试：
 1. 查看 [KNOWLEDGE.md](https://github.com/SuperClaude-Org/SuperClaude_Framework/blob/master/KNOWLEDGE.md) 故障排除章节
 2. 搜索 [GitHub Issues](https://github.com/SuperClaude-Org/SuperClaude_Framework/issues)
 3. 在 GitHub Discussions 提问
@@ -1123,7 +1105,7 @@ superclaude doctor
 
 ---
 
-**文档版本**: v1.0
-**最后更新**: 2025-11-19
+**文档版本**：v1.0
+**最后更新**：2025-11-19
 **维护者**: [SuperClaude 社区]
-**许可证**: MIT
+**许可证**：MIT

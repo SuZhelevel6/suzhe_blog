@@ -1,3 +1,10 @@
+---
+title: 以太网配置指南
+description: 从设置页面到系统服务，追踪以太网地址配置如何落到设备上。
+date: 2025-12-14T17:00:50+08:00
+tags: [以太网, 网络]
+---
+
 # 以太网配置指南
 
 > Ethernet IP 配置与网络设置
@@ -8,16 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [硬件配置 (PHY/MAC)](#2-硬件配置-phymac)
-3. [EthernetConfigService](#3-ethernetconfigservice)
-4. [命令行配置](#4-命令行配置)
-5. [代码集成](#5-代码集成)
-6. [网络调试](#6-网络调试)
-7. [高级配置](#7-高级配置)
-8. [调试命令集](#8-调试命令集)
+[[toc]]
 
 ---
 
@@ -40,7 +40,7 @@
 
 ---
 
-## 2. 硬件配置 (PHY/MAC)
+## 2. 硬件配置（PHY/MAC）
 
 ### 2.1 以太网控制器概述
 
@@ -126,7 +126,7 @@ Amlogic S905X5 支持内置 100M PHY 和外置千兆 PHY：
 
 ### 2.4 MAC 地址配置
 
-**方法一: U-Boot 环境变量**
+**方法一：U-Boot 环境变量**
 
 ```bash
 # U-Boot 命令行
@@ -134,7 +134,7 @@ setenv ethaddr 00:11:22:33:44:55
 saveenv
 ```
 
-**方法二: 从 Unifykey 读取**
+**方法二：从 Unifykey 读取**
 
 ```dts
 &ethmac {
@@ -143,7 +143,7 @@ saveenv
 };
 ```
 
-**方法三: Android 属性**
+**方法三：Android 属性**
 
 ```bash
 # 运行时查看 MAC 地址
@@ -200,7 +200,7 @@ packages/apps/TvSettings/Settings/src/com/android/tv/settings/connectivity/Ether
 | `prefixLen` | 子网前缀长度 | `24` |
 | `gateway` | 网关地址 | `192.168.1.1` |
 | `dns1` | 主 DNS | `8.8.8.8` |
-| `dns2` | 备用 DNS (可选) | `8.8.4.4` |
+| `dns2` | 备用 DNS（可选） | `8.8.4.4` |
 
 ### 2.3 AndroidManifest 注册
 
@@ -293,7 +293,7 @@ set_static() {
 
 ## 5. 代码集成
 
-### 5.1 应用内调用 (Intent)
+### 5.1 应用内调用（Intent）
 
 ```java
 // 需要 android.permission.NETWORK_SETTINGS 权限
@@ -424,17 +424,17 @@ adb logcat | grep -E "Ethernet|eth0"
 
 ### 6.4 常见问题排查
 
-**问题 1: 服务启动失败**
+**问题 1：服务启动失败**
 
 ```
 Error: Permission Denial: not allowed to start service
 ```
 
-**解决**: 确保调用方具有 `NETWORK_SETTINGS` 权限
+**解决**：确保调用方具有 `NETWORK_SETTINGS` 权限
 
-**问题 2: 配置不生效**
+**问题 2：配置不生效**
 
-1. 检查接口名是否正确 (通常是 `eth0`)
+1. 检查接口名是否正确（示例使用 `eth0`）。
 2. 检查网线是否连接
 3. 查看 logcat 中的错误信息
 
@@ -448,9 +448,9 @@ cat /sys/class/net/eth0/carrier
 # 应为 "1"
 ```
 
-**问题 3: 静态 IP 无法访问外网**
+**问题 3：静态 IP 无法访问外网**
 
-1. 检查子网掩码 (prefixLen) 是否正确
+1. 检查子网掩码（prefixLen）是否正确
 2. 检查网关是否可达
 3. 检查 DNS 配置
 
@@ -468,7 +468,7 @@ nslookup google.com 8.8.8.8
 
 ### 7.1 开机自动配置
 
-通过 init.rc 在开机时配置以太网：
+通过 `init.rc` 在开机时配置以太网：
 
 ```rc
 # device/amlogic/<product>/init.device.rc
@@ -536,6 +536,6 @@ logcat -s EthernetConfigService EthernetManager
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: commit fbe9da34987 + 实践经验*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：commit fbe9da34987 + 实践经验*

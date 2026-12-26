@@ -1,7 +1,7 @@
 ---
 title: Agent 建完工单就断线了，再点一次会怎样？
 description: 用两份 SQLite 数据库重现工单回执丢失。对比直接重试、检查点和幂等对账，推演人工审批、任务恢复与取消。
-date: 2026-12-26
+date: 2026-12-26T12:48:19+08:00
 tags: [AI, AI Native, Agent, Harness, 幂等, LangGraph]
 ---
 

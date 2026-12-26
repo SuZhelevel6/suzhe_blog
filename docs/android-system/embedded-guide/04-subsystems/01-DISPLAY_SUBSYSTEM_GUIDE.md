@@ -1,28 +1,23 @@
-# Display Subsystem 开发指南
+---
+title: 显示子系统开发指南
+description: 从系统合成到显示输出，查看图层、分辨率和硬件驱动的协作。
+date: 2025-12-14T17:00:50+08:00
+tags: [显示, 驱动]
+---
+
+# 显示子系统开发指南 {#display-subsystem-开发指南}
 
 > **文档状态**: ✅ 完成
-> **适用平台**: Amlogic S905X5M (S7D)
-> **Android 版本**: Android 14
-> **内核版本**: 5.15
-> **最后更新**: 2025-12-12
+> **适用平台**：Amlogic S905X5M (S7D)
+> **Android 版本**：Android 14
+> **内核版本**：5.15
+> **最后更新**：2025-12-12
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [硬件架构](#2-硬件架构)
-3. [软件架构](#3-软件架构)
-4. [内核显示配置](#4-内核显示配置)
-5. [HAL 层实现](#5-hal-层实现)
-6. [分辨率与模式管理](#6-分辨率与模式管理)
-   - [6.4 屏幕密度与 DPI 配置](#64-屏幕密度与-dpi-配置)
-7. [HDMI 功能支持](#7-hdmi-功能支持)
-   - [7.4 开机画面定制](#74-开机画面定制)
-   - [7.5 CVBS 配置](#75-cvbs-配置)
-8. [调试方法](#8-调试方法)
-9. [常见问题排查](#9-常见问题排查)
-10. [附录](#10-附录)
+[[toc]]
 
 ---
 
@@ -32,11 +27,11 @@
 
 S905X5M (S7D) 平台的显示子系统基于 **DRM/KMS (Direct Rendering Manager / Kernel Mode Setting)** 架构，负责处理从内核到 Android Framework 的完整显示流程。该子系统支持：
 
-- **多图层混合**: OSD1/OSD2 图层 + VD1/VD2 视频图层
-- **4K@120Hz 输出**: HDMI 2.1 支持
-- **HDR 显示**: HDR10/HLG/Dolby Vision
-- **HDMI CEC/ARC**: 消费电子控制和音频回传
-- **动态分辨率切换**: 运行时无缝切换输出模式
+- **多图层混合**：OSD1/OSD2 图层 + VD1/VD2 视频图层
+- **4K@120Hz 输出**：HDMI 2.1 支持
+- **HDR 显示**：HDR10/HLG/Dolby Vision
+- **HDMI CEC/ARC**：消费电子控制和音频回传
+- **动态分辨率切换**：运行时无缝切换输出模式
 
 ### 1.2 关键组件
 
@@ -136,11 +131,11 @@ POST --> CVBS
 
 **关键特性**:
 
-- **OSD1/OSD2**: 支持 RGBA8888/RGB565/ARGB1555 格式，用于 UI 显示
-- **VD1/VD2**: 支持 NV12/NV21 YUV 格式，用于视频解码输出
-- **Alpha Blending**: 硬件支持 4 层混合，每层独立 alpha 通道
-- **Scaler**: 支持 4K 下变换到 1080p，或 1080p 上变换到 4K
-- **工作频率**: 最高 666.7MHz (clk_level = 8)
+- **OSD1/OSD2**：支持 `RGBA8888/RGB565/ARGB1555` 格式，用于 UI 显示
+- **VD1/VD2**：支持 NV12/NV21 YUV 格式，用于视频解码输出
+- **Alpha Blending**：硬件支持 4 层混合，每层独立 alpha 通道
+- **Scaler**：支持 4K 下变换到 1080p，或 1080p 上变换到 4K
+- **工作频率**：最高 666.7MHz (clk_level = 8)
 
 ### 2.2 HDMI 2.1 TX 模块
 
@@ -178,7 +173,7 @@ hdmitx: hdmitx@ff600000 {
 
 ### 2.3 Display Timing 示例
 
-**4K@60Hz Timing** (从 EDID 解析):
+**4K@60Hz Timing**（从 EDID 解析）:
 
 | 参数 | 值 |
 |------|------|
@@ -264,10 +259,10 @@ static int meson_drm_bind(struct device *dev)
 **关键概念**:
 
 - **DRM Device** (`/dev/dri/card0`): 应用层访问入口
-- **CRTC (Cathode Ray Tube Controller)**: 控制扫描输出时序
-- **Plane**: 图层对象 (OSD1/OSD2/VD1/VD2)
-- **Encoder**: 信号编码器 (HDMI/CVBS)
-- **Connector**: 物理连接器 (HDMI-A-1)
+- **CRTC (Cathode Ray Tube Controller)**：控制扫描输出时序
+- **Plane**：图层对象（`OSD1/OSD2/VD1/VD2`）
+- **Encoder**：信号编码器（HDMI/CVBS）
+- **Connector**：物理连接器（HDMI-A-1）
 
 ### 3.3 Atomic Commit 流程
 
@@ -747,7 +742,7 @@ void hdmitx_edid_parse(struct hdmitx_dev *hdev)
 
 <!-- source: Amlogics905x 方案合集.md#L578-L596 -->
 
-Android 系统通过屏幕密度 (density) 和 DPI 控制 UI 元素的大小。
+Android 系统通过屏幕密度（density）和 DPI 控制 UI 元素的大小。
 
 **配置文件** (`device/amlogic/<product>/<product>.mk`):
 
@@ -761,7 +756,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
 endif
 ```
 
-**AAPT 配置** (`device/amlogic/<product>/device.mk`):
+**aapt 配置** (`device/amlogic/<product>/device.mk`):
 
 ```makefile
 # 资源选择偏好 (xhdpi=320, hdpi=240, mdpi=160)
@@ -778,7 +773,7 @@ PRODUCT_AAPT_PREF_CONFIG := xhdpi
 | 320 | xhdpi | -xhdpi | 超高密度 |
 | 480 | xxhdpi | -xxhdpi | 4K 显示 |
 
-**运行时修改 DPI** (调试用):
+**运行时修改 DPI**（调试用）:
 
 ```bash
 # 临时修改 DPI
@@ -835,8 +830,8 @@ void cec_send_msg(unsigned char *msg, unsigned char len)
 
 **HDCP 版本支持**:
 
-- HDCP 1.4: 用于 1080p 及以下分辨率
-- HDCP 2.2: 用于 4K 内容
+- HDCP 1.4：用于 1080p 及以下分辨率
+- HDCP 2.2：用于 4K 内容
 - HDCP 2.3: HDMI 2.1 增强版本
 
 **sysfs 接口**:
@@ -895,11 +890,11 @@ int hdcp22_auth_start(struct hdmitx_dev *hdev)
 
 **HDR 类型**:
 
-- **HDR10**: 静态元数据 (SMPTE ST 2084 EOTF)
-- **HLG (Hybrid Log-Gamma)**: 广播标准
-- **Dolby Vision**: 动态元数据
+- **HDR10**：静态元数据（SMPTE ST 2084 EOTF）
+- **HLG (Hybrid Log-Gamma)**：广播标准
+- **Dolby Vision**：动态元数据
 
-**设置 HDR 模式** (通过 sysfs):
+**设置 HDR 模式**（通过 sysfs）:
 
 ```bash
 # 读取 HDR 支持能力
@@ -971,7 +966,7 @@ void hdmitx_set_hdr_infoframe(enum hdr_type type)
 | Android 11+ | `device/amlogic/<product>/logo_img_files/bootup.bmp` |
 | 通用路径 | `device/amlogic/common/logo_img_files/bootup.bmp` |
 
-**BoardConfig.mk 配置**:
+**`BoardConfig.mk` 配置**:
 
 ```makefile
 # 指定 Logo 资源目录
@@ -981,9 +976,9 @@ TARGET_AMLOGIC_RES_PACKAGE := device/amlogic/$(PRODUCT_DIR)/logo_img_files
 ```
 
 **Logo 图片要求**:
-- 格式: BMP (推荐 24-bit RGB)
-- 尺寸: 与输出分辨率匹配或自动缩放
-- 背景: 建议使用黑色背景以减少闪烁
+- 格式：BMP（推荐 24-bit RGB）
+- 尺寸：与输出分辨率匹配或自动缩放
+- 背景：建议使用黑色背景以减少闪烁
 
 **编译 Logo**:
 
@@ -1009,7 +1004,7 @@ device/amlogic/<product>/
 └── example_bootanimation.zip      # 示例替换动画
 ```
 
-**product.mk 配置**:
+**`product.mk` 配置**:
 
 ```makefile
 # device/amlogic/common/products/iptv/product_iptv.mk
@@ -1039,7 +1034,7 @@ p 1 0 part0                # p=播放, 1=循环次数(1次), 0=暂停帧数, par
 p 0 0 part1                # p=播放, 0=无限循环, 0=暂停帧数, part1=目录
 ```
 
-**快速验证动画** (无需编译):
+**快速验证动画**（无需编译）:
 
 ```bash
 # 推送到特定位置后系统会自动读取
@@ -1123,7 +1118,7 @@ echo ntsc > /sys/class/display/cvbs_mode  # NTSC 制式
 cat /sys/class/display/cvbs_mode
 ```
 
-**注意**: CVBS 和 HDMI 可同时输出，但分辨率需匹配 CVBS 支持的制式 (480i/576i)。
+**注意**：CVBS 和 HDMI 可同时输出，但分辨率需匹配 CVBS 支持的制式（480i/576i）。
 
 ---
 
@@ -1214,7 +1209,7 @@ echo 0x00000001 > /sys/class/register/val
 
 ### 8.3 HDMI 信号调试
 
-**HPD (热插拔检测) 调试**:
+**HPD（热插拔检测）调试**:
 
 ```bash
 # 读取 HPD 状态
@@ -1299,7 +1294,7 @@ python systrace.py -t 10 -o trace.html gfx view sched freq idle
 
 ### 9.1 无显示输出
 
-**问题**: 开机后屏幕黑屏,无任何显示
+**问题**：开机后屏幕黑屏，无任何显示
 
 **排查步骤**:
 
@@ -1335,7 +1330,7 @@ python systrace.py -t 10 -o trace.html gfx view sched freq idle
 
 ### 9.2 分辨率异常
 
-**问题**: 显示分辨率不是预期的 4K,而是 1080p
+**问题**：显示分辨率不是预期的 4K，而是 1080p
 
 **排查步骤**:
 
@@ -1364,14 +1359,14 @@ python systrace.py -t 10 -o trace.html gfx view sched freq idle
    ```
 
 5. **检查 HDMI 线材质量**:
-   - 4K@60Hz 需要 HDMI 2.0 高速线材 (18Gbps)
-   - 4K@120Hz 需要 HDMI 2.1 超高速线材 (48Gbps)
+   - 4K@60Hz 需要 HDMI 2.0 高速线材（18Gbps）
+   - 4K@120Hz 需要 HDMI 2.1 超高速线材（48Gbps）
 
 ### 9.3 画面撕裂/闪烁
 
-**问题**: 画面出现水平撕裂线或闪烁
+**问题**：画面出现水平撕裂线或闪烁
 
-**原因**: VSync 同步问题
+**原因**：VSync 同步问题
 
 **排查步骤**:
 
@@ -1399,14 +1394,14 @@ python systrace.py -t 10 -o trace.html gfx view sched freq idle
    # 中断计数应该持续增加 (每秒 60 次 for 60Hz)
    ```
 
-5. **禁用自适应 VSync** (调试用):
+5. **禁用自适应 VSync**（调试用）:
    ```bash
    adb shell setprop debug.sf.nobootanimation 1
    ```
 
 ### 9.4 HDR 颜色异常
 
-**问题**: HDR 内容颜色过饱和或过暗
+**问题**：HDR 内容颜色过饱和或过暗
 
 **排查步骤**:
 
@@ -1442,7 +1437,7 @@ python systrace.py -t 10 -o trace.html gfx view sched freq idle
 
 ### 9.5 HDCP 认证失败
 
-**问题**: 受保护内容无法播放,提示 HDCP 错误
+**问题**：受保护内容无法播放，提示 HDCP 错误
 
 **排查步骤**:
 
@@ -1465,20 +1460,20 @@ python systrace.py -t 10 -o trace.html gfx view sched freq idle
    echo 22 > /sys/class/amhdmitx/amhdmitx0/hdcp_mode # 启用 HDCP 2.2
    ```
 
-4. **检查 Repeater 拓扑** (如果使用 HDMI 分配器):
+4. **检查 Repeater 拓扑**（如果使用 HDMI 分配器）:
    ```bash
    cat /sys/class/amhdmitx/amhdmitx0/hdcp_topology
    # 显示下游设备数量
    ```
 
-5. **降级到 HDCP 1.4** (兼容性测试):
+5. **降级到 HDCP 1.4**（兼容性测试）:
    ```bash
    echo 14 > /sys/class/amhdmitx/amhdmitx0/hdcp_mode
    ```
 
 ### 9.6 CEC 控制失效
 
-**问题**: 无法通过遥控器控制外部设备
+**问题**：无法通过遥控器控制外部设备
 
 **排查步骤**:
 
@@ -1648,24 +1643,24 @@ device/amlogic/common/products/mbox/s7d/
 
 | 术语 | 全称 | 说明 |
 |------|------|------|
-| **VPU** | Video Processing Unit | 视频处理单元,负责图像合成和显示输出 |
-| **OSD** | On-Screen Display | 屏幕显示层,用于 UI 界面 |
+| **VPU** | Video Processing Unit | 视频处理单元，负责图像合成和显示输出 |
+| **OSD** | On-Screen Display | 屏幕显示层，用于 UI 界面 |
 | **DRM** | Direct Rendering Manager | Linux 图形子系统框架 |
-| **KMS** | Kernel Mode Setting | 内核模式设置,DRM 的一部分 |
+| **KMS** | Kernel Mode Setting | 内核模式设置，DRM 的一部分 |
 | **CRTC** | CRT Controller | 控制扫描输出时序 |
-| **Plane** | Display Plane | 显示图层 (硬件概念) |
-| **Encoder** | Display Encoder | 将数字信号编码为物理信号 (HDMI/CVBS) |
-| **Connector** | Display Connector | 物理连接器 (HDMI-A/VGA/DP) |
-| **VSync** | Vertical Sync | 垂直同步信号,用于防止画面撕裂 |
+| **Plane** | Display Plane | 显示图层（硬件概念） |
+| **Encoder** | Display Encoder | 将数字信号编码为物理信号（HDMI/CVBS） |
+| **Connector** | Display Connector | 物理连接器（HDMI-A/VGA/DP） |
+| **VSync** | Vertical Sync | 垂直同步信号，用于防止画面撕裂 |
 | **HWC** | Hardware Composer | 硬件合成器 HAL |
 | **HPD** | Hot Plug Detect | 热插拔检测 |
 | **EDID** | Extended Display Identification Data | 显示器标识数据 |
 | **CEC** | Consumer Electronics Control | 消费电子控制协议 |
 | **HDCP** | High-bandwidth Digital Content Protection | 高清数字内容保护 |
 | **HDR** | High Dynamic Range | 高动态范围 |
-| **VIC** | Video Identification Code | 视频标识码 (CEA-861 标准) |
+| **VIC** | Video Identification Code | 视频标识码（CEA-861 标准） |
 | **DMA-BUF** | Direct Memory Access Buffer | 直接内存访问缓冲区 |
-| **ION** | In-Out-Navigator | Android 内存管理器 (已废弃,替代为 DMA-BUF Heap) |
+| **ION** | In-Out-Navigator | Android 内存管理器（已废弃，替代为 DMA-BUF Heap） |
 
 ### 10.4 参考文档
 

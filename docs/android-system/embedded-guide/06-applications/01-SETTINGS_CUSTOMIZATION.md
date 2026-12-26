@@ -1,3 +1,10 @@
+---
+title: Settings 应用定制指南
+description: 梳理 Settings 与 TvSettings 的差异，检查大屏界面和遥控器操作。
+date: 2025-12-14T17:00:50+08:00
+tags: [Settings, Android TV]
+---
+
 # Settings 应用定制指南
 
 > AOSP Settings / TvSettings 定制与遥控器适配
@@ -8,14 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [Settings 与 TvSettings 选择](#2-settings-与-tvsettings-选择)
-3. [常见问题修复](#3-常见问题修复)
-4. [遥控器适配](#4-遥控器适配)
-5. [系统默认值配置](#5-系统默认值配置)
-6. [关于页面定制](#6-关于页面定制)
+[[toc]]
 
 ---
 
@@ -64,9 +66,9 @@ PRODUCT_PACKAGES += \
 
 <!-- source: Amlogics905x 方案合集.md#L1724-L1737 -->
 
-**问题**: 使用自定义 Launcher 后开机卡住
+**问题**：使用自定义 Launcher 后开机卡住
 
-**原因**: Settings 的 `AndroidManifest.xml` 中声明了 `HOME` category
+**原因**：Settings 的 `AndroidManifest.xml` 中声明了 `HOME` category
 
 **解决方案**:
 
@@ -85,7 +87,7 @@ PRODUCT_PACKAGES += \
 
 <!-- source: Amlogics905x 方案合集.md#L1739-L1779 -->
 
-**问题**: 遥控器无法点击左上角返回按键
+**问题**：遥控器无法点击左上角返回按键
 
 **解决方案** (`packages/apps/Settings/src/com/android/settings/SettingsActivity.java`):
 
@@ -111,7 +113,7 @@ toolbar.setNavigationOnClickListener(new View.OnClickListener() {
 
 <!-- source: Amlogics905x 方案合集.md#L1923-L1974 -->
 
-**问题**: 存储页面的"管理存储"按钮遥控器无法聚焦
+**问题**：存储页面的"管理存储"按钮遥控器无法聚焦
 
 **解决方案** (`packages/apps/Settings/src/com/android/settings/deviceinfo/storage/StorageSummaryDonutPreference.java`):
 
@@ -146,7 +148,7 @@ private void onDeleteHelperButtonClick(View v) {
 
 ## 4. 遥控器适配
 
-### 4.1 聚焦框 (Focus Highlight) 适配
+### 4.1 聚焦框（Focus Highlight） 适配
 
 <!-- source: Amlogics905x 方案合集.md#L1785-1920 -->
 
@@ -186,9 +188,9 @@ public void onBindViewHolder(PreferenceViewHolder view) {
 
 ### 4.3 确认键点击适配
 
-**问题**: 某些控件按确认键无响应
+**问题**：某些控件按确认键无响应
 
-**解决方案** (以蓝牙设备为例):
+**解决方案**（以蓝牙设备为例）:
 
 ```java
 rootView.setOnKeyListener(new View.OnKeyListener() {
@@ -363,6 +365,6 @@ pm clear com.android.settings
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md + 实践经验*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md + 实践经验*

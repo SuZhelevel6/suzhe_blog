@@ -34,6 +34,9 @@ html[theme='el-blue'] {
   --vp-c-bg-alt: #f2f6fc;
   --vp-c-bg-soft: #edf3fb;
   --sz-font: 'Maple Mono Normal NF CN', 'SuZhe Text', 'PingFang SC', 'Microsoft YaHei', monospace;
+  --body-font:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --vp-font-family-base: var(--sz-font);
   --vp-font-family-mono: var(--sz-font);
 }

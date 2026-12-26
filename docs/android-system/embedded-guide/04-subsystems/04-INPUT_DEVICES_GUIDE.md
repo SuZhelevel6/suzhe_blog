@@ -1,3 +1,10 @@
+---
+title: 输入设备指南
+description: 从红外、GPIO 和 ADC 按键到 Android 输入事件，逐层核对映射。
+date: 2025-12-14T17:00:50+08:00
+tags: [输入设备, 驱动]
+---
+
 # 输入设备指南
 
 > 红外遥控器、蓝牙遥控器、LED 指示灯、键盘配置
@@ -8,15 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [红外遥控器](#1-红外遥控器)
-2. [GPIO Key 配置](#2-gpio-key-配置)
-3. [ADC Key 配置](#3-adc-key-配置)
-4. [LED 指示灯](#4-led-指示灯)
-5. [按键映射 (Key Layout)](#5-按键映射-key-layout)
-6. [键盘与软键盘](#6-键盘与软键盘)
-7. [常见问题](#7-常见问题)
+[[toc]]
 
 ---
 
@@ -193,7 +194,7 @@ gpio_keypad {
 ```
 
 **注意事项**:
-- GPIO 默认高电平，按下接地 (抬起=1，按下=0)
+- GPIO 默认高电平，按下接地（抬起=1，按下=0）
 - 驱动不支持长按，由 Android 检测按下时间实现
 - 驱动支持多个 GPIO 按键，但不支持组合按键
 
@@ -216,14 +217,14 @@ getevent
 
 ### 3.1 U-Boot ADC Power Key 配置
 
-获取 ADC 采样值:
+获取 ADC 采样值：
 ```bash
 # U-Boot 下按住 ADC 按键，执行
 saradc getval
 # 将获取的 10bit 值左移 2 位转为 12bit 值
 ```
 
-配置文件:
+配置文件：
 ```c
 // bootloader/uboot-repo/bl30/src_ao/demos/amlogic/n200/s4/s4_ap222/keypad.c
 
@@ -249,7 +250,7 @@ adc_keypad {
 };
 ```
 
-**说明**: 作为标准 input 驱动只负责识别按键和上报事件，长按由 Android 上层处理。同一 ADC 通道上的按键不支持组合按键。
+**说明**：作为标准 input 驱动只负责识别按键和上报事件，长按由 Android 上层处理。同一 ADC 通道上的按键不支持组合按键。
 
 ### 3.3 调试命令
 
@@ -330,7 +331,7 @@ gpioleds {
 
 ### 4.3 权限配置
 
-在 init.rc 中配置 LED 节点权限：
+在 `init.rc` 中配置 LED 节点权限：
 
 ```bash
 # device/amlogic/common/products/mbox/init.amlogic.system.rc
@@ -369,7 +370,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 ---
 
-## 5. 按键映射 (Key Layout)
+## 5. 按键映射（Key Layout）
 
 ### 5.1 Key Layout 文件结构
 
@@ -451,7 +452,7 @@ adb shell dumpsys input
 
 ### 6.1 外接键盘导致软键盘消失
 
-**问题**: 插上 USB 键盘后，软键盘（输入法）自动隐藏
+**问题**：插上 USB 键盘后，软键盘（输入法）自动隐藏
 
 **解决方案**:
 
@@ -469,7 +470,7 @@ public void onConfigurationChanged(Configuration newConfig) {
 }
 ```
 
-**系统级修改** (不推荐):
+**系统级修改**（不推荐）:
 
 ```xml
 <!-- frameworks/base/core/res/res/values/config.xml -->
@@ -501,7 +502,7 @@ adb shell ime set <输入法ID>
 
 ## 7. 常见问题
 
-### Q7.1: 遥控器按键不响应
+### Q7.1：遥控器按键不响应
 
 **排查步骤**:
 
@@ -519,7 +520,7 @@ getevent -l /dev/input/eventX
 cat /sys/class/remote/amremote/debug_ir
 ```
 
-### Q5.2: 按键映射不正确
+### Q5.2：按键映射不正确
 
 **检查点**:
 
@@ -554,7 +555,7 @@ cat /sys/kernel/debug/gpio | grep "led"
 echo 1 > /sys/class/leds/sys_led/brightness
 ```
 
-### Q5.4: 蓝牙遥控器语音功能不工作
+### Q5.4：蓝牙遥控器语音功能不工作
 
 **检查点**:
 
@@ -591,6 +592,6 @@ dumpsys input | grep -A 20 "KeyLayoutFile"
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md*

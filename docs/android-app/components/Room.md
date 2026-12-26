@@ -1,7 +1,7 @@
 ---
 title: Room 收藏表加一列，旧数据怎样保住？
 description: 给收藏表增加已读标记，区分 Kotlin 与 SQL 默认值，用历史 schema 和真实旧行验证升级结果。
-date: 2026-12-25
+date: 2026-12-25T13:01:57+08:00
 tags: [Android, Jetpack, Room, 数据库迁移, 离线阅读清单]
 ---
 
@@ -38,7 +38,9 @@ android {
 }
 ```
 
-在版本 1 上开启 `exportSchema = true`，构建一次，保留 `schemas/数据库完整类名/1.json`。改完版本 2 以后再生成 `2.json`。这两份文件都应该随源码保存，方便测试还原旧结构。若项目已经在用 Room Gradle 插件配置 schema 目录，沿用原来的配置即可。
+在版本 1 上开启 `exportSchema = true`，构建一次，保留 `schemas/数据库完整类名/1.json`。改完版本 2 以后再生成 `2.json`。
+
+这两份文件都应该随源码保存，方便测试还原旧结构。若项目已经在用 Room Gradle 插件配置 schema 目录，沿用原来的配置即可。
 
 假设版本 1 的表结构如下。它是迁移的起点，正常启动应用时不需要再手动建这张表。
 
@@ -163,7 +165,7 @@ class ReadingMigrationTest {
 
 列表整体相等，同时检查了数量、每条记录的原始字段和新增字段。再用正式的数据库构造器打开一份旧库，就能检查有没有漏掉 `addMigrations`。如果旧版本已经发布却没保留 `1.json`，应从对应的历史版本重新导出。用新结构手改一份假旧表，容易让测试和迁移代码一起犯错。更多用法见 [Room 数据库迁移指南](https://developer.android.com/training/data-storage/room/migrating-db-versions)。
 
-### 目录里有 2.json，为什么测试还说找不到？
+### 目录里有 2. json，为什么测试还说找不到？
 
 这次在 Robolectric 上复跑时，第一次就遇到了这个问题。构建日志中，合并测试资源的任务先于 KSP 执行，打包进去的只有 `1.json`。KSP 随后虽然生成了 `2.json`，已经合并的资源里却没有它。测试在加载目标结构时就停了，迁移 SQL 还没得到完整验证。
 

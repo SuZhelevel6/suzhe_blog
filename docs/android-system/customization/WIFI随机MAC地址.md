@@ -1,4 +1,11 @@
-# AOSP Settings WIFI随机MAC地址功能
+---
+title: Android 设置中的 Wi-Fi 随机 MAC 地址
+description: 从资源配置、系统属性到网络详情页，梳理随机地址选项如何生效。
+date: 2025-12-14T14:43:16+08:00
+tags: [Settings, Wi-Fi]
+---
+
+# Android 设置中的 Wi-Fi 随机 MAC 地址 {#aosp-settings-wifi随机mac地址功能}
 
 ## 背景
 
@@ -6,13 +13,13 @@
 
 本文以 AOSP Settings 为例，介绍设置界面和框架层的对应改动。
 
-看了一下，其实Amlogic提供的settings在这部分的代码量少多了。更好修改。
+看了一下，其实 Amlogic 提供的 settings 在这部分的代码量少多了。更好修改。
 
-[Android11 Wifi Mac地址设置随机或者固定分析_android11 获取wifi mac-CSDN博客](https://blog.csdn.net/wenzhi20102321/article/details/129372629)
+[Android11 Wifi Mac 地址设置随机或者固定分析_android11 获取 wifi mac-CSDN 博客](https://blog.csdn.net/wenzhi20102321/article/details/129372629)
 
-## 一、配置文件属性决定全局开启/关闭WIFI随机MAC
+## 一、配置文件属性决定全局开启/关闭 Wi-Fi 随机 MAC {#一、配置文件属性决定全局开启-关闭wifi随机mac}
 
-如果是需要固定死开启/关闭WIFI随机MAC，只需要改动下面这个文件就可以了。
+如果是需要固定死开启/关闭 Wi-Fi 随机 MAC，只需要改动下面这个文件就可以了。
 
 frameworks/opt/net/wifi/service/res/values/config.xml
 
@@ -36,13 +43,13 @@ frameworks/opt/net/wifi/service/res/values/config.xml
 
 因此需要把这个判断逻辑改掉，不用它判断。
 
-## 二、修改判断逻辑为prop属性
+## 二、修改判断逻辑为 prop 属性 {#二、修改判断逻辑为prop属性}
 
-由于我们要新增加一个prop属性，所以写属性的读取属性的方法都要写。
+由于我们要新增加一个 prop 属性，所以写属性的读取属性的方法都要写。
 
 frameworks/opt/net/wifi/service/java/com/android/server/wifi/ClientModeImpl.java
 
-这个函数是判断资源文件中是否随机WIFI MAC的位置
+这个函数是判断资源文件中是否随机 Wi-Fi MAC 的位置
 
 ```C
     /**
@@ -56,7 +63,7 @@ frameworks/opt/net/wifi/service/java/com/android/server/wifi/ClientModeImpl.java
     }
 ```
 
-我们将其修改成判断prop属性：
+我们将其修改成判断 prop 属性：
 
 ```C
 --- a/frameworks/opt/net/wifi/service/java/com/android/server/wifi/ClientModeImpl.java
@@ -84,7 +91,7 @@ frameworks/opt/net/wifi/service/java/com/android/server/wifi/ClientModeImpl.java
      }
 ```
 
-还有一个地方也涉及到随机WIFI MAC的判断
+还有一个地方也涉及到随机 Wi-Fi MAC 的判断
 
 ```C
 --- a/frameworks/opt/net/wifi/service/java/com/android/server/wifi/WifiConfigManager.java
@@ -117,7 +124,7 @@ frameworks/opt/net/wifi/service/java/com/android/server/wifi/ClientModeImpl.java
 
 我是在同时修改上面两处内容后才成功的。
 
-## 三、在WIFI 详细内容界面增加Switch开关用来开启关闭该功能
+## 三、在 Wi-Fi 详细内容界面增加 Switch 开关用来开启关闭该功能 {#三、在wifi-详细内容界面增加switch开关用来开启关闭该功能}
 
 packages/apps/Settings/res/xml/wifi_network_details_fragment2.xml
 
@@ -136,7 +143,7 @@ packages/apps/Settings/res/xml/wifi_network_details_fragment2.xml
 +
 ```
 
-这里WIFI 详细内容界面的xml文件是上面这个。
+这里 Wi-Fi 详细内容界面的 XML 文件是上面这个。
 
 然后我们要在这个界面的具体逻辑代码中进行实现。
 
@@ -206,20 +213,20 @@ packages/apps/Settings/res/xml/wifi_network_details_fragment2.xml
 +
 ```
 
-在代码中搜索的时候我发现有WifiNetworkDetailsFragment2.java和WifiNetworkDetailsFragment.java两个差不多的文件，根据验证我的是WifiNetworkDetailsFragment2.java。
+在代码中搜索的时候我发现有 `WifiNetworkDetailsFragment2.java` 和 `WifiNetworkDetailsFragment.java` 两个差不多的文件，根据验证我的是 `WifiNetworkDetailsFragment2.java`。
 
-1. 这里我首先添加了setRandomMacAddress和isMacRandomizationSupported方法，用来写入和读取prop属性。
-2. 然后在onCreate方法中获取到我们新建的自动连接Switch按钮与属性相绑定。如果没有改属性则写入属性。
+1. 这里我首先添加了 setRandomMacAddress 和 isMacRandomizationSupported 方法，用来写入和读取 prop 属性。
+2. 然后在 onCreate 方法中获取到我们新建的自动连接 Switch 按钮与属性相绑定。如果没有改属性则写入属性。
 3. 在开关的事件监听中改变属性值
 
 ## 四、最终现象
 
-默认的效果是WIFI MAC不随机。
+默认的效果是 Wi-Fi MAC 不随机。
 
-在点开我们新加的Switch前也是没有prop属性的。
+在点开我们新加的 Switch 前也是没有 prop 属性的。
 
-在打开开关后，新连接的WIFI的MAC地址会随机掉。
+在打开开关后，新连接的 Wi-Fi 的 MAC 地址会随机掉。
 
-在关掉开关后，所有的WIFI MAC地址会变成一样的。
+在关掉开关后，所有的 Wi-Fi MAC 地址会变成一样的。
 
-注意，如果你随机到新MAC之后关闭这个开关，那么所有的WIFI MAC都会变成你新随机到的这个，而不是出厂默认MAC
+注意，如果你随机到新 MAC 之后关闭这个开关，那么所有的 Wi-Fi MAC 都会变成你新随机到的这个，而不是出厂默认 MAC

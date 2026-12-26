@@ -1,5 +1,11 @@
+---
+title: 编程规范与项目结构
+description: 从命名、目录布局到分支和提交记录，让团队更容易找到并读懂一段代码。
+date: 2025-12-14T17:13:02+08:00
+tags: [代码规范, Git]
+---
 
-# 编程规范
+# 编程规范与项目结构 {#编程规范}
 
 > 记录自己所总结和遵守的编程规范（即个人风格指南）
 > 
@@ -25,7 +31,7 @@
 
 ::: info
 本规范适用于 Android 开发，涵盖文件命名、变量命名和其他最佳实践。
-也可以参考内容: [otlin开始基础知识(三）：编码规范](https://blog.csdn.net/m0_47308415/article/details/131779165)
+也可以参考内容： [Kotlin 编码规范](https://blog.csdn.net/m0_47308415/article/details/131779165)
 :::
 
 ### 文件命名规范
@@ -121,11 +127,11 @@ app
 
 ## `Git` 规范
 
-这里给大家推荐阅读: [一种简洁又不失优雅的工作流：极狐 flow](https://xie.infoq.cn/article/6b1f70c0203e38ceaccd11879)
+这里给大家推荐阅读： [一种简洁又不失优雅的工作流：极狐 flow](https://xie.infoq.cn/article/6b1f70c0203e38ceaccd11879)
 
-### `Git` 流程规范(极狐flow)
+### `Git` 流程规范（极狐 flow） {#git-流程规范-极狐flow}
 
-注意：`极狐flow`适用于公司小型项目，github开源项目最好使用`github flow`。
+注意：`极狐flow` 适用于公司小型项目，GitHub 开源项目最好使用 `github flow`。
 [一种简洁又不失优雅的工作流：极狐 flow](https://xie.infoq.cn/article/6b1f70c0203e38ceaccd11879) 有介绍三种不同的工作流。
 
 **分支模型**
@@ -134,9 +140,9 @@ app
 
  - 共享开发分支（Develop）：用于集成功能分支的代码，由于设置了保护分支，所以应根据需求创建特性分支，通过自动化流水线进行质量看护，经代码评审后合入共享开发分支，同时默认删除特性分支；
 
- - 主分支（Main）：用于正式版本和热修复版本发布。由于`Master`一词有所争议，因此我们主分支采用`Main`
+ - 主分支（Main）：用于正式版本和热修复版本发布。由于 `Master` 一词有所争议，因此我们主分支采用 `Main`
 
-![img](style-guide.assets/c2d8786167c5a21787e1be17d99423e3.png)
+![主分支、开发分支与发布分支之间的合并顺序](style-guide.assets/c2d8786167c5a21787e1be17d99423e3.png)
 
 **分支命名规范**
 
@@ -163,13 +169,13 @@ app
 使用极狐 GitLab 创建需求/缺陷应使用「feature|bugfix|hotfix」开头，可以一键创建符合规范的分支，开发人员再也不用为分支命名发愁。另外中文需求（issue）可自动转化为拼音分支名，例如：Feature：SMS 登录变为 1-feature-sms-deng-lu。
 
 ::: tip 提示
-这里提到的需求/缺陷的 ID，就是我们提的`issue`的ID。
+这里提到的需求/缺陷的 ID，就是我们提的 `issue` 的 ID。
 
-注意`issue`意为问题，不止包括缺陷，也包括需求。
+注意 `issue` 意为问题，不止包括缺陷，也包括需求。
 :::
 
 
-### `Git` 提交规范(github)
+### `Git` 提交规范（GitHub）
 
 > `git commit message` 的格式
 
@@ -185,7 +191,7 @@ app
 - `scope`（选填）：`commit` 的影响范围
 - `subject`（必填）：`commit` 信息的简短描述（50 字以内）
 - `body`（选填）：`commit` 信息的具体描述
-- `footer`（选填）：重大变化（`Breaking Change`）和需要关闭的`Issue`
+- `footer`（选填）：重大变化（`Breaking Change`）和需要关闭的 `Issue`
 
 **正则校验规则**：
 
@@ -248,7 +254,7 @@ ISSUES CLOSED: #21
 
 当提取 Git tag 用作 Docker、maven、npm 等版本号时，应在使用时去除 v 前缀，比如：
 
-[https://Github.com/nodejs/node/releases/tag/v19.1.0](https://github.com/nodejs/node/releases/tag/v19.1.0)
+[Node.js v19.1.0 发布记录](https://github.com/nodejs/node/releases/tag/v19.1.0)
 
 docker pull node:19.1.0
 

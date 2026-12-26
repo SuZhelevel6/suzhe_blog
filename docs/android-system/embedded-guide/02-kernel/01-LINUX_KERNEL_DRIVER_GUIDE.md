@@ -1,21 +1,19 @@
+---
+title: Linux 内核驱动开发指南
+description: 从内核模块到字符设备和平台驱动，串起设备注册、匹配与调试。
+date: 2025-12-14T17:00:50+08:00
+tags: [Linux, 驱动]
+---
+
 # Linux 内核驱动开发指南
 
 > 本文档介绍 Linux 内核驱动开发的基础知识，并结合 Amlogic S905X5M (S7D) 平台的实际代码进行讲解。
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [内核模块基础](#1-内核模块基础)
-2. [字符设备驱动开发](#2-字符设备驱动开发)
-3. [平台设备与平台驱动](#3-平台设备与平台驱动)
-4. [中断处理](#4-中断处理)
-5. [内存映射与 I/O 操作](#5-内存映射与-io-操作)
-6. [sysfs 与 procfs 接口](#6-sysfs-与-procfs-接口)
-7. [本项目内核驱动架构](#7-本项目内核驱动架构)
-8. [实战：分析 Watchdog 驱动](#8-实战分析-watchdog-驱动)
-9. [内核模块编译与加载](#9-内核模块编译与加载)
-10. [调试技巧](#10-调试技巧)
+[[toc]]
 
 ---
 
@@ -301,7 +299,7 @@ module_platform_driver(my_driver);
 
 ### 3.3 probe 函数实现
 
-**本项目示例** (`meson_gxbb_wdt.c` 简化版):
+**本项目示例**（`meson_gxbb_wdt.c` 简化版）
 
 ```c
 static int meson_gxbb_wdt_probe(struct platform_device *pdev)
@@ -1035,8 +1033,8 @@ aarch64-linux-gnu-gdb vmlinux
 - [Bootlin Training Materials](https://bootlin.com/training/kernel/)
 
 ### 本项目相关
-- 内核源码: `common/common14-5.15/common/`
-- Amlogic 驱动: `common/common14-5.15/common/common_drivers/drivers/`
-- 设备树: `common/common14-5.15/out/.../arm64/amlogic/`
+- 内核源码： `common/common14-5.15/common/`
+- Amlogic 驱动： `common/common14-5.15/common/common_drivers/drivers/`
+- 设备树： `common/common14-5.15/out/.../arm64/amlogic/`
 
 ---

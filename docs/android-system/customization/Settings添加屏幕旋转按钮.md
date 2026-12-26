@@ -1,4 +1,11 @@
-# 【Android 11】AOSP Settings添加屏幕旋转按钮
+---
+title: 给 Android 11 的 Settings 添加屏幕旋转按钮
+description: 对照界面效果和代码，梳理旋转开关在设置应用中的实现。
+date: 2025-12-14T14:43:16+08:00
+tags: [Settings, 显示]
+---
+
+# 给 Android 11 的 Settings 添加屏幕旋转按钮 {#【android-11】aosp-settings添加屏幕旋转按钮}
 在 AOSP Settings 中增加旋转按钮之前，可以先用 ADB 验证屏幕方向设置。
 
 ```java
@@ -7,11 +14,11 @@ adb shell settings put system user_rotation 1
 #屏幕正常模式
 adb shell settings put system user_rotation 0
 ```
-这里的值可以是0，1，2，3 的任意一个。我这里没有陀螺仪，所以只需要这个命令就够了。更多的可以参考[android 通过adb shell命令旋转Android屏幕朝向方向](https://blog.csdn.net/sinat_31057219/article/details/127548765)
+这里的值可以是 0，1，2，3 的任意一个。我这里没有陀螺仪，所以只需要这个命令就够了。更多的可以参考 [android 通过 adb shell 命令旋转 Android 屏幕朝向方向](https://blog.csdn.net/sinat_31057219/article/details/127548765)
 但是这有个缺陷，就是开机的动画不能随着设置好的屏幕方向旋转
 ## 图片效果
-![在这里插入图片描述](Settings添加屏幕旋转按钮.assets/2ac46d508865310807aa785d96c01ebc.png)
-![在这里插入图片描述](Settings添加屏幕旋转按钮.assets/fe173ec16c3494f77431d07c3dc99b63.png)
+![显示设置新增的屏幕旋转入口](Settings添加屏幕旋转按钮.assets/2ac46d508865310807aa785d96c01ebc.png)
+![屏幕旋转角度选择对话框](Settings添加屏幕旋转按钮.assets/fe173ec16c3494f77431d07c3dc99b63.png)
 
 
 ## 代码
@@ -24,7 +31,7 @@ adb shell settings put system user_rotation 0
 +    <!-- Screen rotate summary-->
 +    <string name="screen_rotate_summary">Control screen orientation</string>
 ```
-添加了两个字段，分别是screen_rotate_title screen_rotate_summary
+添加了两个字段，分别是 screen_rotate_title screen_rotate_summary
 
 2. 然后配置我们的四个选项值
    `packages/apps/Settings/res/values/arrays.xml`
@@ -55,7 +62,7 @@ adb shell settings put system user_rotation 0
 +    </string-array>
 +
 ```
-3. 在xml中增加我们需要的List按钮，我这里放在了settings——display界面。
+3. 在 XML 中增加我们需要的 List 按钮，我这里放在了 settings——display 界面。
    `packages/apps/Settings/res/xml/display_settings.xml`
 
 ```java
@@ -70,7 +77,7 @@ adb shell settings put system user_rotation 0
 +
 
 ```
-4. 写Controller文件，就是我们上一步设置的`com.android.settings.display.ScreenRotatePreferenceController`
+4. 写 Controller 文件，就是我们上一步设置的 `com.android.settings.display.ScreenRotatePreferenceController`
 
 ```java
 package com.android.settings.display;
@@ -145,7 +152,7 @@ public class ScreenRotatePreferenceController extends BasePreferenceController i
 }
 
 ```
-5. 把上面这个加到DisplaySettings.java里面
+5. 把上面这个加到 `DisplaySettings.java` 里面
    `packages/apps/Settings/src/com/android/settings/DisplaySettings.java`
 
 ```java

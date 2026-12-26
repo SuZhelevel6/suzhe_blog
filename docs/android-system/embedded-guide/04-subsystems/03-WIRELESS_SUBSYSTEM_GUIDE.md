@@ -1,6 +1,13 @@
+---
+title: 无线子系统指南
+description: 整理 Wi-Fi、蓝牙的设备配置、模块选择与调试方法。
+date: 2025-12-14T17:00:50+08:00
+tags: [Wi-Fi, 蓝牙]
+---
+
 # 无线子系统指南
 
-> WiFi、蓝牙配置与定制
+> Wi-Fi、蓝牙配置与定制
 >
 > 适用平台: S905X4/S905X5M (S7D) Android 14
 
@@ -8,18 +15,15 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [WiFi 子系统](#1-wifi-子系统)
-2. [蓝牙子系统](#2-蓝牙子系统)
-3. [模块配置与裁剪](#3-模块配置与裁剪)
-4. [常见问题](#4-常见问题)
+[[toc]]
 
 ---
 
-## 1. WiFi 子系统
+## 1. Wi-Fi 子系统 {#_1-wifi-子系统}
 
-### 1.1 WiFi 模块架构
+### 1.1 Wi-Fi 模块架构 {#_1-1-wifi-模块架构}
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -58,9 +62,9 @@
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 1.2 WiFi 默认状态配置
+### 1.2 Wi-Fi 默认状态配置 {#_1-2-wifi-默认状态配置}
 
-控制 WiFi 开机时的默认状态：
+控制 Wi-Fi 开机时的默认状态：
 
 ```xml
 <!-- frameworks/base/packages/SettingsProvider/res/values/defaults.xml -->
@@ -72,14 +76,14 @@
 <bool name="def_wifi_on">false</bool>
 ```
 
-### 1.3 WiFi 配置文件存储
+### 1.3 Wi-Fi 配置文件存储 {#_1-3-wifi-配置文件存储}
 
 | 文件 | 路径 | 内容 |
 |------|------|------|
-| WiFi 配置 | `/data/misc/apexdata/com.android.wifi/WifiConfigStore.xml` | 保存的 WiFi 网络列表 |
+| Wi-Fi 配置 | `/data/misc/apexdata/com.android.wifi/WifiConfigStore.xml` | 保存的 Wi-Fi 网络列表 |
 | 热点配置 | `/data/misc/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml` | 热点设置 |
 
-### 1.4 WiFi 连接流程
+### 1.4 Wi-Fi 连接流程 {#_1-4-wifi-连接流程}
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -116,7 +120,7 @@
 | WifiServiceImpl | `frameworks/opt/net/wifi/service/java/com/android/server/wifi/WifiServiceImpl.java` |
 | ClientModeImpl | `frameworks/opt/net/wifi/service/java/com/android/server/wifi/ClientModeImpl.java` |
 
-### 1.5 WiFi 随机 MAC 地址
+### 1.5 Wi-Fi 随机 MAC 地址 {#_1-5-wifi-随机-mac-地址}
 
 Android 10+ 默认启用随机 MAC 地址功能。如需禁用：
 
@@ -125,7 +129,7 @@ Android 10+ 默认启用随机 MAC 地址功能。如需禁用：
 <integer name="def_wifi_enhanced_mac_randomization">0</integer>
 ```
 
-或在 Settings 中：设置 → 网络 → WiFi → 选择网络 → 隐私 → 使用设备 MAC
+或在 Settings 中：设置 → 网络 → Wi-Fi → 选择网络 → 隐私 → 使用设备 MAC
 
 ---
 
@@ -205,7 +209,7 @@ if (SystemProperties.getBoolean("ro.vendor.need.btsetup", false)) {
 
 ## 3. 模块配置与裁剪
 
-### 3.1 WiFi 模块配置
+### 3.1 Wi-Fi 模块配置 {#_3-1-wifi-模块配置}
 
 <!-- commit: 4d3c2f74a5f, dd8209a77b2 -->
 
@@ -232,7 +236,7 @@ MULTI_WIFI := false
 cd vendor/amlogic/common/wifi_bt/wifi/tools && make get_modules
 ```
 
-### 3.2 各产品 WiFi 配置示例
+### 3.2 各产品 Wi-Fi 配置示例 {#_3-2-各产品-wifi-配置示例}
 
 | 产品 | CONFIG_WIFI_MODULES | 说明 |
 |------|---------------------|------|
@@ -240,7 +244,7 @@ cd vendor/amlogic/common/wifi_bt/wifi/tools && make get_modules
 | raman | `ap6398s rtl8822cs` | Broadcom + Realtek |
 | ohm | `ap6398s rtl8822cs w1` | 支持 Amlogic W1 |
 
-### 3.3 WiFi 模块配置文件路径
+### 3.3 Wi-Fi 模块配置文件路径 {#_3-3-wifi-模块配置文件路径}
 
 ```
 device/amlogic/<product>/
@@ -255,7 +259,7 @@ device/amlogic/<product>/
 
 ## 4. 常见问题
 
-### Q4.1: WiFi 无法扫描到网络
+### Q4.1: Wi-Fi 无法扫描到网络 {#q4-1-wifi-无法扫描到网络}
 
 **排查步骤**:
 
@@ -273,7 +277,7 @@ ps -A | grep wpa_supplicant
 adb logcat -s WifiService WifiNative wpa_supplicant
 ```
 
-### Q4.2: 蓝牙无法发现设备
+### Q4.2：蓝牙无法发现设备
 
 **排查步骤**:
 
@@ -288,7 +292,7 @@ dumpsys android.hardware.bluetooth@1.0::IBluetoothHci
 adb logcat -s bt_btif bluetooth
 ```
 
-### Q4.3: WiFi 连接后无法上网
+### Q4.3: Wi-Fi 连接后无法上网 {#q4-3-wifi-连接后无法上网}
 
 **可能原因**:
 1. DNS 配置问题
@@ -309,7 +313,7 @@ ping -c 3 8.8.8.8
 ping -c 3 www.baidu.com
 ```
 
-### Q4.4: 蓝牙遥控器配对失败
+### Q4.4：蓝牙遥控器配对失败
 
 **检查点**:
 1. 遥控器电池是否充足
@@ -328,7 +332,7 @@ getprop | grep bluetooth
 
 ## 5. 调试命令集
 
-### WiFi 调试
+### Wi-Fi 调试 {#wifi-调试}
 
 ```bash
 # 开关 WiFi
@@ -362,6 +366,6 @@ settings get secure bluetooth_address
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md + git log*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md + git log*

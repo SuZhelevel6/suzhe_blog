@@ -1,14 +1,23 @@
+---
+title: Lifecycle
+description: 观察 Activity 和 Fragment 状态切换，追踪事件如何到达观察者。
+date: 2025-12-14T14:43:16+08:00
+tags: [Jetpack, 生命周期]
+---
 
+# Lifecycle
 
-## Lifecycle
+Android Lifecycle 是 Jetpack 组件中非常重要的一环，通过它可以实现对宿主（Activity、Fragment、Service 等）生命周期的监控和管理，从而提升代码的健壮性与资源管理效率。
 
-Android Lifecycle 是 Jetpack 组件中非常重要的一环，通过它可以实现对宿主（Activity、Fragment、Service 等）生命周期的监控和管理，从而提升代码的健壮性与资源管理效率。本文将详细介绍 Lifecycle 的基本概念、使用方式、以及它在 Fragment 和 Activity 中的具体实现原理，并附带代码示例，帮助大家更好地理解和应用这一机制。
+本文将详细介绍 Lifecycle 的基本概念、使用方式、以及它在 Fragment 和 Activity 中的具体实现原理，并附带代码示例，帮助大家更好地理解和应用这一机制。
 
 ### 1. Lifecycle 基础概念
 
-在 Android 开发中，组件（如 Activity、Fragment、Service）都有自己的生命周期。Lifecycle 组件通过定义一系列状态和事件（如 `INITIALIZED`、`CREATED`、`STARTED`、`RESUMED`、`DESTROYED` 以及 `ON_CREATE`、`ON_START`、`ON_RESUME` 等）来描述这些变化。开发者可以通过注册观察者（`LifecycleObserver`）来监听并响应这些生命周期事件。
+在 Android 开发中，组件（如 Activity、Fragment、Service）都有自己的生命周期。Lifecycle 组件通过定义一系列状态和事件（如 `INITIALIZED`、`CREATED`、`STARTED`、`RESUMED`、`DESTROYED` 以及 `ON_CREATE`、`ON_START`、`ON_RESUME` 等）来描述这些变化。
 
-![image-20250405150251604](Lifecycle.assets/image-20250405150251604.png)
+开发者可以通过注册观察者（`LifecycleObserver`）来监听并响应这些生命周期事件。
+
+![Lifecycle 的状态变化与对应事件](Lifecycle.assets/image-20250405150251604.png)
 
 更多细节可以参考官方文档：[官方文档](https://developer.android.google.cn/topic/libraries/architecture/lifecycle?hl=zh-cn)。
 
@@ -16,7 +25,9 @@ Android Lifecycle 是 Jetpack 组件中非常重要的一环，通过它可以�
 
 #### 2.1 注册 LifecycleObserver
 
-在默认情况下，Activity 和 Fragment 已经实现了 `LifecycleOwner` 接口，我们可以直接调用 `lifecycle` 获取 Lifecycle 实例。要监听生命周期变化，只需让自己的类实现 `LifecycleObserver` 接口（更推荐使用 `DefaultLifecycleObserver`），然后在宿主组件中注册该观察者即可。
+在默认情况下，Activity 和 Fragment 已经实现了 `LifecycleOwner` 接口，我们可以直接调用 `lifecycle` 获取 Lifecycle 实例。
+
+要监听生命周期变化，只需让自己的类实现 `LifecycleObserver` 接口（更推荐使用 `DefaultLifecycleObserver`），然后在宿主组件中注册该观察者即可。
 
 以下代码示例展示了如何实现并注册一个自定义的生命周期观察者：
 
@@ -249,7 +260,7 @@ LifecycleRegistry 作为 Lifecycle 的具体实现类，其核心逻辑主要体
 - **同步观察者状态**：再次通过 while 循环遍历所有注册的观察者，并依次调用 `ObserverWithState.dispatchEvent()` 方法，确保观察者状态逐级更新，从而收到所有中间状态的变化。
 
 ---
->推荐阅读：https://juejin.cn/post/7120472134853328909
+>推荐阅读：[Lifecycle 分发机制](https://juejin.cn/post/7120472134853328909)
 
 
 

@@ -1,8 +1,15 @@
-# Android TV因未完成开机向导导致HOME按键失效的解决方案
+---
+title: Android TV 开机向导与 Home 键失效
+description: 从日志和设备初始化状态排查按下 Home 键后无法回到桌面的问题。
+date: 2025-12-14T14:43:16+08:00
+tags: [Android TV, Settings]
+---
+
+# Android TV 开机向导与 Home 键失效 {#android-tv因未完成开机向导导致home按键失效的解决方案}
 
 在调试 Android TV 设备时，可能会遇到遥控器 **HOME 键失效** 的问题。这种现象并非由按键映射错误引起，而是与设备的开机向导（**Provision**）状态有关。本文将逐步分析问题原因并提供解决方法。
 
-## 查看logcat 日志
+## 查看 logcat 日志 {#查看logcat-日志}
 按下 **HOME** 键 后，通过 logcat 捕获的日志可能显示如下信息：
 ~~~
 HdmiControlService: Local playback device not available
@@ -16,7 +23,7 @@ WindowManager: Not starting activity because user setup is in progress: Intent {
 
 * 如果上述属性未设置为 1，系统会限制某些关键功能的使用，例如无法启动 Launcher。
 
-## 检查Settings属性
+## 检查 Settings 属性 {#检查settings属性}
 
 使用控制台命令
 ~~~
@@ -41,7 +48,7 @@ settings put global <key> <value>
 /data/system/users/0/settings_secure.xml
 /data/system/users/0/settings_global.xml
 
-## 检查Provison 开机向导是否存在
+## 检查 Provison 开机向导是否存在 {#检查provison-开机向导是否存在}
 
 执行以下命令，检查开机向导应用是否已编译进系统：
 ~~~
@@ -101,9 +108,9 @@ grep -rnw USER_SETUP_COMPLETE frameworks/
 在这种情况下，需要检查替代应用是否正确设置了相关属性。
 
 2. 未执行代码
-若 Provision 应用已编译进系统但未运行。provision成功编译进去了，但是就是没有执行里面的代码，我遇到这个情况的时候尚未查到背后的原因，解决方法是将Provision里面的内容加到我自己的某个APK里面去，来代替Provision的功能。
+若 Provision 应用已编译进系统但未运行。provision 成功编译进去了，但是就是没有执行里面的代码，我遇到这个情况的时候尚未查到背后的原因，解决方法是将 Provision 里面的内容加到我自己的某个 APK 里面去，来代替 Provision 的功能。
 
-    如果想要在自己的APP中进行Settings设置可以参考如下代码：
+    如果想要在自己的 APP 中进行 Settings 设置可以参考如下代码：
 ~~~
 private void initializeDeviceSettings() {
     try {
@@ -116,8 +123,8 @@ private void initializeDeviceSettings() {
     }
 ~~~
 这里之所以
-使用`user_setup_complete`而不是`Settings.Secure.USER_SETUP_COMPLETE`
-使用`tv_user_setup_complete` 而不是`Settings.Secure.TV_USER_SETUP_COMPLETE`
+使用 `user_setup_complete` 而不是 `Settings.Secure.USER_SETUP_COMPLETE`
+使用 `tv_user_setup_complete` 而不是 `Settings.Secure.TV_USER_SETUP_COMPLETE`
 是因为这两个属性是隐藏的。
 
 ## 取消对开机引导的判断

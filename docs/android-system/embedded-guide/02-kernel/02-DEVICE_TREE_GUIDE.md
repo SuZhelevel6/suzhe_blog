@@ -1,20 +1,19 @@
-# 设备树 (Device Tree) 指南
+---
+title: 设备树（Device Tree）指南
+description: 从 DTS 节点和属性入手，追踪硬件描述如何与驱动匹配。
+date: 2025-12-14T17:00:50+08:00
+tags: [设备树, 驱动]
+---
+
+# 设备树（Device Tree）指南
 
 > 本文档介绍设备树（Device Tree）的概念、语法和配置方法，并结合 Amlogic S905X5M (S7D) 平台的实际代码进行讲解。
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [设备树概述](#1-设备树概述)
-2. [设备树语法基础](#2-设备树语法基础)
-3. [常用设备树属性](#3-常用设备树属性)
-4. [设备树绑定](#4-设备树绑定)
-5. [本项目设备树结构](#5-本项目设备树结构)
-6. [实战：设备树配置示例](#6-实战设备树配置示例)
-7. [设备树编译与调试](#7-设备树编译与调试)
-8. [外设配置与调试](#8-外设配置与调试)
-9. [设备树覆盖 (DTO)](#9-设备树覆盖-dto)
+[[toc]]
 
 ---
 
@@ -410,20 +409,20 @@ android-example/
 
 ### 5.3 主要设备树内容
 
-**SoC 层（meson-g12a.dtsi）**:
+**SoC 层（`meson-g12a.dtsi`）**:
 - CPU 核心配置
 - 内存控制器
-- 中断控制器 (GIC)
+- 中断控制器（GIC）
 - 时钟控制器
 - 串口、I2C、SPI 控制器
 - USB、以太网控制器
 - 显示、视频硬件
 
-**板级层（ross.dts）**:
+**板级层（`ross.dts`）**:
 - 内存大小配置
 - 串口启用/禁用
 - GPIO 使用配置
-- 外设连接（WiFi、蓝牙、存储）
+- 外设连接（Wi-Fi、蓝牙、存储）
 - 显示输出配置
 - 音频编解码器
 
@@ -746,7 +745,7 @@ modinfo meson_uart | grep alias
 
 #### 调试命令
 
-> **注意**: Android U 需要先在 uboot 下设置 `setenv EnableSelinux permissive && saveenv`
+> **注意**：Android U 需要先在 uboot 下设置 `setenv EnableSelinux permissive && saveenv`
 
 ```bash
 # 查看所有引脚的 pinmux 状态
@@ -928,7 +927,7 @@ service watchdogd /system/bin/watchdogd
 
 ---
 
-## 9. 设备树覆盖 (DTO)
+## 9. 设备树覆盖（DTO）
 
 ### 9.1 什么是设备树覆盖
 
@@ -972,8 +971,8 @@ service watchdogd /system/bin/watchdogd
 ### 9.3 Android DTO
 
 Android 使用 DTO 来分离：
-- **主 DTB**: 包含 SoC 和通用配置
-- **Overlay DTBO**: 包含厂商特定配置
+- **主 DTB**：包含 SoC 和通用配置
+- **Overlay DTBO**：包含厂商特定配置
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -1018,8 +1017,8 @@ fastboot flash dtbo dtbo.img
 - [Device Tree Bindings](https://www.kernel.org/doc/html/latest/devicetree/bindings/index.html)
 
 ### 本项目相关
-- 上游设备树: `common/common14-5.15/common/arch/arm64/boot/dts/amlogic/`
-- 编译后设备树: `device/amlogic/ross-kernel/5.15/*.dtb`
-- 绑定文档: `common/common14-5.15/common/Documentation/devicetree/bindings/`
+- 上游设备树： `common/common14-5.15/common/arch/arm64/boot/dts/amlogic/`
+- 编译后设备树： `device/amlogic/ross-kernel/5.15/*.dtb`
+- 绑定文档： `common/common14-5.15/common/Documentation/devicetree/bindings/`
 
 ---

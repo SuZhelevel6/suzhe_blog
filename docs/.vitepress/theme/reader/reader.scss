@@ -1,3 +1,4 @@
+@use './reading-tools';
 // A route change should restore the reading position immediately, even in a long article.
 html:has(.suzhe-site .sz-reader) {
   scroll-behavior: auto;
@@ -7,6 +8,14 @@ html:has(.suzhe-site .sz-reader) {
   background: linear-gradient(var(--sky), var(--bg) 400px);
 }
 .suzhe-site .sz-reader {
+  --prose-font: var(--body-font);
+  html[data-reader-font='maple'] & {
+    --prose-font: var(--sz-font);
+    --prose-spacing: -0.025em;
+  }
+  html[data-reader-font='serif'] & {
+    --prose-font: 'Songti SC', STSong, 'Noto Serif CJK SC', SimSun, serif;
+  }
   --body-ink: color-mix(in srgb, var(--ink) 80%, var(--dim));
   --paper: color-mix(in srgb, var(--panel) 55%, var(--bg));
   --wash: color-mix(in srgb, var(--blue) 8%, transparent);
@@ -57,9 +66,10 @@ html:has(.suzhe-site .sz-reader) {
     margin-block: 22px 24px;
     color: var(--ink);
     text-wrap: balance;
-    span {
-      display: inline-block;
-      max-width: 100%;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    .phrase {
+      white-space: nowrap;
     }
   }
   @media (max-width: 640px) {
@@ -98,7 +108,6 @@ html:has(.suzhe-site .sz-reader) {
     }
     button {
       position: relative;
-      margin-left: auto;
       padding: 0 13px;
       min-height: 36px;
       border-radius: 22px;
@@ -111,6 +120,13 @@ html:has(.suzhe-site .sz-reader) {
         height: 18px;
       }
     }
+  }
+  .reader-byline .typography-toggle {
+    margin-left: auto;
+    font-size: 16px;
+    letter-spacing: -0.045em;
+    font-family: var(--body-font);
+    font-weight: 600;
   }
   .copy-result:not(:empty) {
     position: absolute;
@@ -147,19 +163,25 @@ html:has(.suzhe-site .sz-reader) {
     }
   }
 
-  // Retain the original Markdown anchor for inbound links when showing its title above the byline.
   article {
     position: relative;
   }
-  .has-source-title .vp-doc > div > :is(h1, h2):first-child {
-    visibility: hidden;
-    position: absolute;
-    margin: 0;
-    padding: 0;
-    height: 0;
-    overflow: hidden;
+  .reader-title {
+    scroll-margin-top: 112px;
   }
-  .has-source-title .vp-doc > div > :is(h1, h2):first-child + *,
+  .illustration {
+    display: block;
+    margin: 1.6em auto;
+    text-align: center;
+    .caption {
+      display: block;
+      font: 400 13px/1.65 var(--body-font);
+      color: var(--dim);
+      margin: 10px auto 0;
+      max-width: 48em;
+      text-wrap: balance;
+    }
+  }
   .vp-doc > div > :first-child {
     margin-top: 0;
   }
@@ -171,8 +193,11 @@ html:has(.suzhe-site .sz-reader) {
     --vp-code-color: var(--blue);
     --vp-code-copy-copied-text-content: '已复制';
     --vp-custom-block-tip-bg: var(--wash);
-    font-size: 17px;
-    letter-spacing: -0.035em;
+    font: 400 var(--reader-size, 17px) / var(--reader-leading, 1.88) var(--prose-font);
+    letter-spacing: var(--prose-spacing, 0.012em);
+    :is(h1, h2, h3, h4, h5, h6, code, pre, kbd, .reader-figure, .ai-lab) {
+      font-family: var(--sz-font);
+    }
     color: var(--body-ink);
     :is(code, pre, button, input, .reader-figure) {
       letter-spacing: normal;
@@ -180,7 +205,7 @@ html:has(.suzhe-site .sz-reader) {
     p {
       text-wrap: pretty;
     }
-    line-height: 1.88;
+    line-height: var(--reader-leading, 1.88);
     text-rendering: optimizeLegibility;
     .reader-figure {
       margin: 1.7em 0;
@@ -230,6 +255,7 @@ html:has(.suzhe-site .sz-reader) {
     }
     :is(h1, h2, h3, h4, h5, h6) {
       color: var(--ink);
+      text-wrap: balance;
       line-height: 1.45;
       font-weight: 660;
       padding: 0;
@@ -257,7 +283,7 @@ html:has(.suzhe-site .sz-reader) {
     }
     p,
     li {
-      line-height: 1.88;
+      line-height: var(--reader-leading, 1.88);
     }
     p {
       margin: 1.12em 0;
@@ -326,7 +352,11 @@ html:has(.suzhe-site .sz-reader) {
         background: var(--paper);
       }
     }
+    img[role='button'] {
+      cursor: zoom-in;
+    }
     img {
+      margin-inline: auto;
       border-radius: 12px;
       max-width: 100%;
       height: auto;
@@ -354,6 +384,7 @@ html:has(.suzhe-site .sz-reader) {
     :not(pre) > code {
       border-radius: 6px;
       font-size: 0.88em;
+      overflow-wrap: anywhere;
     }
     div[class*='language-'] {
       margin: 24px 0;
@@ -418,6 +449,13 @@ html:has(.suzhe-site .sz-reader) {
           border-radius: 10px;
         }
       }
+    }
+    .vp-code-group .tabs {
+      margin-inline: 0;
+      border-radius: 14px 14px 0 0;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-bottom: 0;
     }
     .vp-code-group .blocks div[class*='language-'] {
       margin: 0;
@@ -551,6 +589,51 @@ html:has(.suzhe-site .sz-reader) {
       }
     }
   }
+  .outline-title .all-branches {
+    font-size: 12px;
+    width: auto;
+    color: var(--blue);
+    white-space: nowrap;
+    padding: 4px;
+  }
+  .outline-row {
+    display: flex;
+    align-items: stretch;
+    a {
+      min-width: 0;
+      flex: 1;
+    }
+    button {
+      flex: 0 0 32px;
+      min-height: 34px;
+      color: var(--dim);
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      &:hover {
+        background: var(--wash);
+        color: var(--blue);
+      }
+      .icon {
+        width: 16px;
+        height: 16px;
+        transform: rotate(-90deg);
+        transition: transform 0.18s;
+      }
+      &[aria-expanded='true'] .icon {
+        transform: none;
+      }
+    }
+    :focus-visible {
+      outline-offset: -3px;
+    }
+    @media (max-width: 980px) {
+      button {
+        flex-basis: 44px;
+        min-height: 44px;
+      }
+    }
+  }
   .outline-list {
     position: relative;
     max-height: calc(100dvh - 196px);
@@ -624,7 +707,7 @@ html:has(.suzhe-site .sz-reader) {
       .outline-title {
         margin-bottom: 6px;
       }
-      .outline-title button {
+      .outline-title button:not(.all-branches) {
         width: 44px;
         height: 44px;
         background: var(--soft);
@@ -643,7 +726,7 @@ html:has(.suzhe-site .sz-reader) {
   @media (max-width: 650px) {
     padding-top: max(92px, env(safe-area-inset-top) + 80px);
     .reader-title {
-      font-size: clamp(22px, 6.35vw, 33px);
+      font-size: clamp(21px, 6.05vw, 33px);
       margin-block: 18px 20px;
     }
     .reader-byline {
@@ -669,12 +752,37 @@ html:has(.suzhe-site .sz-reader) {
         border: 0;
         background: transparent;
       }
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      button {
+        flex: 0 0 42px;
+        width: 42px;
+      }
+      @media (max-width: 405px) {
+        gap: 4px;
+        @media (max-width: 355px) {
+          a img {
+            display: none;
+          }
+        }
+        font-family: var(--body-font);
+        .book-prefix {
+          display: none;
+        }
+        button {
+          flex-basis: 37px;
+          width: 37px;
+        }
+        > span::before {
+          margin-right: 5px;
+        }
+      }
       .copy-caption {
         display: none;
       }
     }
     .vp-doc {
-      font-size: 16px;
+      font-size: max(15px, var(--reader-size, 17px) - 0.5px);
       :is(h1, h2) {
         font-size: 1.42em;
       }

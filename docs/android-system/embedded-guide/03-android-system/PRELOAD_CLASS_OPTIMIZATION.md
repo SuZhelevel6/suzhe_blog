@@ -1,20 +1,19 @@
-# Android 预加载类分段优化分析
+---
+title: Zygote 预加载类的分段优化
+description: 分析类预加载的时间开销，比较分段前后的启动阶段与取舍。
+date: 2025-12-14T17:00:50+08:00
+tags: [Zygote, 启动流程, 性能优化]
+---
+
+# Zygote 预加载类的分段优化 {#android-预加载类分段优化分析}
 
 本文分析 Amlogic 的预加载类分段优化方案，介绍它在 Android 启动流程中的位置、原始实现、性能问题和改进方法。
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-- [1. 优化概述](#1-优化概述)
-- [2. 在启动流程中的位置](#2-在启动流程中的位置)
-- [3. 原始实现分析](#3-原始实现分析)
-- [4. 问题分析](#4-问题分析)
-- [5. 优化方案详解](#5-优化方案详解)
-- [6. 代码变更对比](#6-代码变更对比)
-- [7. 预加载类分类](#7-预加载类分类)
-- [8. 性能影响分析](#8-性能影响分析)
-- [9. 如何应用此 Patch](#9-如何应用此-patch)
+[[toc]]
 
 ---
 
@@ -28,10 +27,10 @@
 
 ### 1.2 优化目标
 
-将 Zygote 启动时的预加载类 (preloaded-classes) 分成两部分：
+将 Zygote 启动时的预加载类（preloaded-classes）分成两部分：
 
-1. **早期预加载类 (preloaded-classes-early)**: 约 123 个耗时较长的关键类
-2. **延迟预加载类 (preloaded-classes)**: 其余约 6000+ 个资源消耗较少的类
+1. **早期预加载类（preloaded-classes-early）**：约 123 个耗时较长的关键类
+2. **延迟预加载类（preloaded-classes）**：其余约 6000+ 个资源消耗较少的类
 
 ---
 
@@ -226,7 +225,7 @@ public static void main(String[] argv) {
 
 ### 4.1 问题描述
 
-**问题**: 预加载类耗时过长，特别是在启用 lazy preload 时，会导致 `VisitClasses()` 在 ZygoteFork 时花费约 **3.5 秒**。
+**问题**：预加载类耗时过长，特别是在启用 lazy preload 时，会导致 `VisitClasses()` 在 ZygoteFork 时花费约 **3.5 秒**。
 
 ### 4.2 问题根因
 
@@ -264,7 +263,7 @@ public static void main(String[] argv) {
 
 ### 5.1 优化策略
 
-**核心思想**: 将预加载类分为两批，先加载耗时的关键类，再加载其余类。
+**核心思想**：将预加载类分为两批，先加载耗时的关键类，再加载其余类。
 
 ```
 原始流程:
@@ -438,7 +437,7 @@ PRODUCT_COPY_FILES += $(call add-to-product-copy-files-if-exists,\
 
 ## 7. 预加载类分类
 
-### 7.1 早期预加载类列表 (preloaded-classes-early)
+### 7.1 早期预加载类列表（preloaded-classes-early）
 
 共 **123 个类**，主要包括：
 
@@ -564,9 +563,9 @@ java.util.prefs.AbstractPreferences
 
 ### 8.3 适用场景
 
-- **嵌入式设备**: 内存和 CPU 资源有限的设备
-- **电视盒子**: 需要快速启动到桌面
-- **低端手机**: 减少启动黑屏时间
+- **嵌入式设备**：内存和 CPU 资源有限的设备
+- **电视盒子**：需要快速启动到桌面
+- **低端手机**：减少启动黑屏时间
 
 ---
 
@@ -583,21 +582,21 @@ java.util.prefs.AbstractPreferences
 
 ### 9.2 应用步骤
 
-#### 步骤 1: 应用 frameworks/base patch
+#### 步骤 1：应用 frameworks/base patch
 
 ```bash
 cd frameworks/base
 git apply /path/to/0023/frameworks#base#0001.patch
 ```
 
-#### 步骤 2: 应用 build/make patch
+#### 步骤 2：应用 build/make patch
 
 ```bash
 cd build/make
 git apply /path/to/0023/build#make#0001.patch
 ```
 
-#### 步骤 3: 验证文件
+#### 步骤 3：验证文件
 
 ```bash
 # 确认新文件已创建
@@ -608,7 +607,7 @@ wc -l frameworks/base/config/preloaded-classes
 # 应该比原来少约 83 行
 ```
 
-#### 步骤 4: 重新编译
+#### 步骤 4：重新编译
 
 ```bash
 source build/envsetup.sh && lunch ross-userdebug && make -j16
@@ -637,7 +636,7 @@ adb reboot
 |------|------|------|
 | ZygoteInit.java | `frameworks/base/core/java/com/android/internal/os/ZygoteInit.java` | Zygote 主类 |
 | preloaded-classes | `frameworks/base/config/preloaded-classes` | 预加载类列表 |
-| preloaded-classes-early | `frameworks/base/config/preloaded-classes-early` | 早期预加载类列表 (新增) |
+| preloaded-classes-early | `frameworks/base/config/preloaded-classes-early` | 早期预加载类列表（新增） |
 | base_system.mk | `build/make/target/product/base_system.mk` | 系统产品配置 |
 
 ---

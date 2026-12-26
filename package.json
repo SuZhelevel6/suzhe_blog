@@ -2,6 +2,7 @@
   "name": "vitepress-blog",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "author": "粥里有勺糖",
   "license": "MIT",
   "scripts": {
@@ -9,7 +10,13 @@
     "build": "vitepress build docs && pagefind --site docs/.vitepress/dist --exclude-selectors \"div.aside, a.header-anchor\"",
     "serve": "vitepress serve docs",
     "preview": "vitepress preview docs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "check:prose": "node scripts/prose.mjs",
+    "format:prose": "node scripts/prose.mjs --write",
+    "check:site": "node scripts/check-site.mjs",
+    "verify": "pnpm typecheck && pnpm test && pnpm check:prose && pnpm build && pnpm check:site",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
@@ -17,17 +24,30 @@
     "element-plus": "^2.7.2",
     "oh-my-live2d": "^0.19.3",
     "three": "0.180.0",
-    "vue": "^3.5.6"
+    "vue": "^3.5.25"
   },
   "directories": {
     "doc": "docs"
   },
   "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/fontkit": "2.0.8",
+    "@types/markdown-it": "14.1.2",
+    "@types/node": "^24.19.5",
+    "fontkit": "2.0.4",
+    "image-size": "2.4.0",
+    "mdast-util-from-markdown": "2.0.2",
+    "mdast-util-gfm-table": "2.0.0",
     "mermaid": "^10.9.1",
+    "micromark-extension-gfm-table": "2.1.1",
     "pagefind": "^1.1.0",
+    "parse5": "7.3.0",
     "sass": "^1.76.0",
+    "saxes": "6.0.0",
+    "sharp": "0.34.5",
     "typescript": "^5.4.5",
     "vitepress": "1.6.4",
-    "vitepress-plugin-mermaid": "^2.0.16"
+    "vitepress-plugin-mermaid": "^2.0.16",
+    "vue-tsc": "3.2.5"
   }
 }

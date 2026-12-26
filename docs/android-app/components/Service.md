@@ -1,4 +1,11 @@
-# Service
+---
+title: Service 与后台任务
+description: 对照启动与绑定服务的回调顺序，判断不同后台任务适合怎样运行。
+date: 2025-12-14T14:43:16+08:00
+tags: [Service, 生命周期]
+---
+
+# Service 与后台任务 {#service}
 
 Service 是 Android 四大组件之一，它是一个没有用户界面的后台组件，用于执行长时间运行的任务。Service 服务可以在后台处理网络事务、播放音乐、执行文件 I/O 或与 content provider 交互，而不会因为用户界面的切换或关闭而中断。
 
@@ -19,7 +26,7 @@ class MyService : Service() {
     }
 }
 ```
-创建服务一定要实现onBind方法
+创建服务一定要实现 onBind 方法
 
 ### 在 AndroidManifest.xml 中声明 Service
 
@@ -68,7 +75,7 @@ class MyService : Service() {
 
 具体的解释以及默认值可以参考[官网](https://developer.android.com/guide/topics/manifest/service-element?hl=zh-cn)
 
-### Service的启动、绑定与停止
+### Service 的启动、绑定与停止 {#service的启动、绑定与停止}
 
 #### 启动 Service
 
@@ -133,12 +140,12 @@ class MyService : Service() {
 1. 启动限制
 - **限制**：从 Android 8.0（API 级别 26）开始，后台服务的使用受到限制，应用在后台时无法启动后台服务。
 - **替代方案**：推荐使用 `WorkManager` 或 `JobScheduler` 来处理后台任务，以避免资源浪费和性能问题。
-- 原理可以参考：https://blog.csdn.net/happylishang/article/details/103117350
+- 原理可以参考：[后台服务的限制原理](https://blog.csdn.net/happylishang/article/details/103117350)
 
 2. 服务类型限制
-- **限制**：从Android 14开始，启动前台服务时必须指定服务类型。
+- **限制**：从 Android 14 开始，启动前台服务时必须指定服务类型。
 - **解决方式**：
-    - 检查SDK版本：在尝试启动前台服务之前，检查当前的Android版本。
+    - 检查 SDK 版本：在尝试启动前台服务之前，检查当前的 Android 版本。
     ```
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) { // Android 14
         startForeground(SERVICE_ID, notification);
@@ -146,7 +153,7 @@ class MyService : Service() {
         startForeground(SERVICE_ID, notification, FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
     }
     ```
-    - 更新Manifest文件：在AndroidManifest.xml中添加相应的权限和服务声明
+    - 更新 Manifest 文件：在 `AndroidManifest.xml` 中添加相应的权限和服务声明
     ```
     <uses-permission
     android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
@@ -159,31 +166,31 @@ class MyService : Service() {
             android:foregroundServiceType="mediaPlayback" />
     </application>
     ```
-    解决方式可以参考: https://blog.csdn.net/m0_62153576/article/details/146003588
+    解决方式可以参考： [后台服务相关实践](https://blog.csdn.net/m0_62153576/article/details/146003588)
 
 ## Service 的生命周期
 
-Service 的生命周期与其启动还是绑定有关：通过startService启动 以及 通过bindService绑定，他们的流程分别如下：
+Service 的生命周期与其启动还是绑定有关：通过 startService 启动 以及 通过 bindService 绑定，他们的流程分别如下：
 
-**通过startService启动**
+**通过 startService 启动**
 1. 生命周期顺序：`onCreate->onStartCommand->onDestroy`
-2. 直到有其他组件调用stopService()或者自己调用stopSelf()才会结束
-3. startService时，如果该服务未创建，则会触发 onCreate 和 onStartCommand，以后在服务运行过程中，每次startService都只会触发onStartCommand；
-4. 不论startService多少次，只要调用一次stopService，该服务就会停止；
+2. 直到有其他组件调用 `stopService()` 或者自己调用 `stopSelf()` 才会结束
+3. startService 时，如果该服务未创建，则会触发 onCreate 和 onStartCommand，以后在服务运行过程中，每次 startService 都只会触发 onStartCommand；
+4. 不论 startService 多少次，只要调用一次 stopService，该服务就会停止；
 
-**通过bindService绑定**
+**通过 bindService 绑定**
 1. 生命周期顺序：`onCreate->onBind->onUnBind->onDestroy`
-2. 不论bindService被调用几次，Service的onCreate和onBind方法只会执行一次
-3. 当Activity调用unBindService或者Activity挂掉，则服务会停止；
+2. 不论 bindService 被调用几次，Service 的 onCreate 和 onBind 方法只会执行一次
+3. 当 Activity 调用 unBindService 或者 Activity 挂掉，则服务会停止；
 
-方式二的生命周期和Activity一致，在Activity的finish方法里面会检查Activity是否存在未注销/解绑的 ServiceConnection，如果有，那么会通知AMS注销/解绑对应的Service，并打印异常信息。
+方式二的生命周期和 Activity 一致，在 Activity 的 finish 方法里面会检查 Activity 是否存在未注销/解绑的 ServiceConnection，如果有，那么会通知 AMS 注销/解绑对应的 Service，并打印异常信息。
 
 当然，也可以同时采用这两种方式。如果服务同时被启动和绑定，其生命周期的启动会根据启动方式来决定。
 
-![QQ_1744793770304](assets/QQ_1744793770304.png)
+![启动服务与绑定服务的生命周期对照](assets/QQ_1744793770304.png)
 
 
-##  Service 的分类
+## Service 的分类
 Service 的分类有三种：
 
 1. 前台服务（Foreground Service）
@@ -193,11 +200,11 @@ Service 的分类有三种：
 不过现在更推荐使用 [`WorkManager`](https://developer.android.com/topic/libraries/architecture/workmanager?hl=zh-cn) 来代替前台服务。注意：后台应用无法启动前台服务
 2. 后台服务（Background Service）
 **特点**：后台服务不显示通知，适用于不需要用户知晓的长时间任务。从 Android 8.0（API 级别 26）开始，后台服务受到限制。例如，在大多数情况下，不应在后台访问位置信息。而是使用 [`WorkManager`](https://developer.android.com/topic/libraries/architecture/workmanager?hl=zh-cn) 调度任务。
-**启动方式**：通过 startService() 方法启动。
+**启动方式**：通过 `startService()` 方法启动。
 **适用场景**：数据同步、文件压缩等不需要用户直接交互的任务。
 3. 绑定服务（Bound Service）
 **特点**：绑定服务允许其他组件（如 Activity）绑定到它，并与之交互。绑定服务的生命周期与绑定的组件相关。
-**启动方式**：通过调用 bindService() 方法启动。
+**启动方式**：通过调用 `bindService()` 方法启动。
 **适用场景**：提供长期服务，如后台计算、数据同步。
 
 
@@ -219,7 +226,7 @@ Service 的分类有三种：
 * Java 线程：适用于 Java 开发，通过线程池或 Executor 管理线程。
 **特点**：任务与应用生命周期绑定，应用离开前台时任务可能被中断。
 
-（2） 任务调度 API
+（2）任务调度 API
 
 **适用场景**：任务需要在应用关闭后继续运行，如定期同步数据、上传内容等。
 
@@ -234,7 +241,7 @@ Service 的分类有三种：
 **适用场景**：任务需要立即运行且不应中断，如音乐播放、导航等。
 
 **推荐 API**：
-* 自定义 Service：通过 startForeground() 方法创建前台服务。
+* 自定义 Service：通过 `startForeground()` 方法创建前台服务。
 * WorkManager 前台服务：使用 WorkManager 提供的便捷 API 创建前台服务。
 
 **特点**：

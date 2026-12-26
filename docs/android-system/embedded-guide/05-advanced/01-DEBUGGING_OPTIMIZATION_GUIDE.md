@@ -1,25 +1,17 @@
+---
+title: 调试与性能优化指南
+description: 从 Logcat、内核日志和性能跟踪入手，查找设备运行异常的证据。
+date: 2026-12-25T13:01:57+08:00
+tags: [性能优化, 调试]
+---
+
 # 调试与性能优化指南
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-- [1. 日志系统概述](#1-日志系统概述)
-- [2. Logcat 日志分析](#2-logcat-日志分析)
-- [3. 内核日志 (Kernel Log)](#3-内核日志-kernel-log)
-- [4. 串口调试](#4-串口调试)
-- [5. Systrace 性能分析](#5-systrace-性能分析)
-- [6. Perfetto 跟踪工具](#6-perfetto-跟踪工具)
-- [7. 内存分析](#7-内存分析)
-- [8. ANR 与 Crash 分析](#8-anr-与-crash-分析)
-- [9. 启动性能优化](#9-启动性能优化)
-- [10. 内存优化](#10-内存优化)
-- [11. 功耗分析](#11-功耗分析)
-- [12. Thermal 温控配置](#12-thermal-温控配置)
-- [13. VDDCPU/VDDEE DVFS 配置](#13-vddcpuvddee-dvfs-配置)
-- [14. CPU/GPU 频率调试](#14-cpugpu-频率调试)
-- [15. Watchdog 配置](#15-watchdog-配置)
-- [16. 常用调试命令速查](#16-常用调试命令速查)
+[[toc]]
 
 ---
 
@@ -217,7 +209,7 @@ adb logcat -v 'printable year usec uid'
 
 ---
 
-## 3. 内核日志 (Kernel Log)
+## 3. 内核日志（Kernel Log）
 
 ### 3.1 内核日志级别
 
@@ -265,7 +257,7 @@ adb shell dmesg > kernel_log.txt
 
 内核打印级别控制着哪些消息会输出到控制台。有多种方式可以打开/调整内核打印级别：
 
-#### 方式一：运行时动态修改 (临时)
+#### 方式一：运行时动态修改（临时）
 
 ```bash
 # 查看当前打印级别
@@ -292,7 +284,7 @@ adb shell "echo 4 > /proc/sys/kernel/printk"
 | 3 | minimum_console_loglevel | 1 | 控制台允许的最小级别 |
 | 4 | default_console_loglevel | 7 | 默认控制台级别 |
 
-#### 方式二：U-Boot 环境变量 (永久)
+#### 方式二：U-Boot 环境变量（永久）
 
 在 U-Boot 命令行中设置内核启动参数：
 
@@ -317,7 +309,7 @@ s4_ap222# setenv bootargs "${bootargs} loglevel=7"
 s4_ap222# saveenv
 ```
 
-#### 方式三：修改内核 defconfig (编译时)
+#### 方式三：修改内核 defconfig（编译时）
 
 修改内核配置文件：
 
@@ -336,7 +328,7 @@ CONFIG_CONSOLE_LOGLEVEL_QUIET=4
 CONFIG_DYNAMIC_DEBUG=y
 ```
 
-#### 方式四：内核启动参数 (cmdline)
+#### 方式四：内核启动参数（cmdline）
 
 在设备树或 BoardConfig 中添加内核参数：
 
@@ -354,15 +346,15 @@ chosen {
 
 | 参数 | 说明 |
 |-----|------|
-| `loglevel=7` | 设置控制台日志级别为 7 (显示所有) |
-| `loglevel=4` | 设置控制台日志级别为 4 (警告及以上) |
+| `loglevel=7` | 设置控制台日志级别为 7（显示所有） |
+| `loglevel=4` | 设置控制台日志级别为 4（警告及以上） |
 | `printk.devkmsg=on` | 允许用户空间写入 /dev/kmsg |
 | `ignore_loglevel` | 忽略日志级别，打印所有消息 |
 | `quiet` | 安静模式，只打印错误 |
 | `debug` | 调试模式，打印所有调试信息 |
-| `earlyprintk` | 启用早期打印 (内核启动早期) |
+| `earlyprintk` | 启用早期打印（内核启动早期） |
 
-#### 方式五：动态调试 (Dynamic Debug)
+#### 方式五：动态调试（Dynamic Debug）
 
 如果内核编译时启用了 `CONFIG_DYNAMIC_DEBUG`，可以更精细地控制：
 
@@ -417,7 +409,7 @@ adb shell dmesg | grep -i "usb\|dwc"
 adb shell dmesg | grep -i "wifi\|wlan\|bluetooth\|bt"
 ```
 
-### 3.5 内核崩溃日志 (ramoops/pstore)
+### 3.5 内核崩溃日志（ramoops/pstore）
 
 系统配置了 ramoops 用于保存内核崩溃日志：
 
@@ -465,9 +457,9 @@ sudo picocom -b 115200 /dev/ttyUSB0
 
 #### Windows
 
-- **PuTTY**: 选择 Serial，配置 COM 端口和波特率
-- **SecureCRT**: 创建 Serial 连接
-- **MobaXterm**: 选择 Serial session
+- **PuTTY**：选择 Serial，配置 COM 端口和波特率
+- **SecureCRT**：创建 Serial 连接
+- **MobaXterm**：选择 Serial session
 
 ### 4.3 串口日志级别
 
@@ -475,9 +467,9 @@ sudo picocom -b 115200 /dev/ttyUSB0
 
 串口日志包含三个阶段：
 
-1. **U-Boot 阶段**: 完整的 Bootloader 日志
-2. **Kernel 阶段**: Linux 内核启动日志
-3. **Android 阶段**: Init 和系统服务日志
+1. **U-Boot 阶段**：完整的 Bootloader 日志
+2. **Kernel 阶段**：Linux 内核启动日志
+3. **Android 阶段**：Init 和系统服务日志
 
 ### 4.4 串口命令行
 
@@ -598,10 +590,10 @@ google-chrome trace.html
 
 #### 分析要点
 
-1. **帧率分析**: 查看 SurfaceFlinger 的 Vsync 信号
-2. **卡顿分析**: 寻找超过 16.6ms 的帧
-3. **CPU 分析**: 查看 CPU 使用率和调度
-4. **阻塞分析**: 寻找 Binder 调用阻塞
+1. **帧率分析**：查看 SurfaceFlinger 的 Vsync 信号
+2. **卡顿分析**：寻找超过 16.6ms 的帧
+3. **CPU 分析**：查看 CPU 使用率和调度
+4. **阻塞分析**：寻找 Binder 调用阻塞
 
 ---
 
@@ -703,7 +695,7 @@ adb shell perfetto -o /data/local/tmp/trace \
 
 #### 方式三：使用 Web UI
 
-1. 打开 https://ui.perfetto.dev/
+1. 打开 [Perfetto 跟踪查看器](https://ui.perfetto.dev/)
 2. 点击 "Record new trace"
 3. 配置跟踪选项
 4. 连接设备并开始记录
@@ -712,7 +704,7 @@ adb shell perfetto -o /data/local/tmp/trace \
 
 #### 使用 Perfetto UI
 
-1. 打开 https://ui.perfetto.dev/
+1. 打开 [Perfetto 跟踪查看器](https://ui.perfetto.dev/)
 2. 拖拽 `.perfetto-trace` 文件到页面
 3. 使用时间线和 SQL 查询分析
 
@@ -808,7 +800,7 @@ SwapFree:         500000 kB      # 交换分区空闲
 
 ### 7.4 内存泄漏检测
 
-#### 使用 LeakCanary (应用开发)
+#### 使用 LeakCanary（应用开发）
 
 ```gradle
 // build.gradle
@@ -881,9 +873,9 @@ Cmd line: com.example.app
 
 关键信息：
 
-- **状态**: Blocked, Waiting, Native, Runnable 等
-- **堆栈**: 当前执行位置
-- **锁信息**: held mutexes, waiting on
+- **状态**：Blocked, Waiting, Native, Runnable 等
+- **堆栈**：当前执行位置
+- **锁信息**：held mutexes, waiting on
 
 ### 8.2 Crash 分析
 
@@ -1061,7 +1053,7 @@ adb shell dumpsys batterystats > batterystats.txt
 ### 11.2 Battery Historian
 
 1. 获取 bugreport
-2. 上传到 https://bathist.ef.lc/ 或本地部署
+2. 上传到 [Battery Historian](https://bathist.ef.lc/) 或本地部署
 3. 分析功耗数据
 
 ### 11.3 CPU 功耗分析
@@ -1482,7 +1474,7 @@ cat /sys/fs/pstore/console-ramoops-0 | grep -i watchdog
 
 ### 15.5 禁用 Watchdog
 
-**方法一: DTS 配置**:
+**方法一：DTS 配置**:
 
 ```dts
 &watchdog {
@@ -1490,7 +1482,7 @@ cat /sys/fs/pstore/console-ramoops-0 | grep -i watchdog
 };
 ```
 
-**方法二: U-Boot 环境变量**:
+**方法二：U-Boot 环境变量**:
 
 ```bash
 # U-Boot 命令行
@@ -1498,7 +1490,7 @@ setenv wdt_enable 0
 saveenv
 ```
 
-**方法三: Kernel 命令行**:
+**方法三：Kernel 命令行**:
 
 ```makefile
 # BoardConfig.mk
@@ -1606,7 +1598,7 @@ adb pull /sdcard/file local_file
 
 ---
 
-## 附录 A: 调试工具对比
+## 附录 A：调试工具对比
 
 | 工具 | 用途 | 优点 | 缺点 |
 |-----|------|-----|------|
@@ -1618,7 +1610,7 @@ adb pull /sdcard/file local_file
 
 ---
 
-## 附录 B: 常见问题排查清单
+## 附录 B：常见问题排查清单
 
 ### 启动问题
 

@@ -1,38 +1,20 @@
 ---
+title: 嵌入式 Android 系统开发入门
+description: 从环境准备、Linux 与 C 语言到驱动和系统服务，规划一条分阶段的学习路线。
+date: 2025-12-14T18:32:00+08:00
+tags: [嵌入式, 学习路线, 系统]
 top: 3
-title: 嵌入式 Android 系统开发 
-description: 零基础入门指南
-author: 苏柘
-tag:
-  - 系统
 ---
 
-
-# 嵌入式 Android 系统开发 - 零基础入门指南
+# 嵌入式 Android 系统开发入门 {#嵌入式-android-系统开发-零基础入门指南}
 
 本文档专为**零基础新手**设计，从最基础的概念开始，一步步带你进入嵌入式 Android 系统开发的世界。
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [写在前面：给新手的话](#1-写在前面给新手的话)
-2. [什么是嵌入式 Android](#2-什么是嵌入式-android)
-3. [学习路线总览](#3-学习路线总览)
-4. [第零阶段：基础知识准备](#4-第零阶段基础知识准备)
-5. [第一阶段：开发环境搭建](#5-第一阶段开发环境搭建)
-6. [第二阶段：Linux 基础](#6-第二阶段linux-基础)
-7. [第三阶段：C 语言与数据结构](#7-第三阶段c-语言与数据结构)
-8. [第四阶段：Android 系统架构认知](#8-第四阶段android-系统架构认知)
-9. [第五阶段：Bootloader 与 U-Boot](#9-第五阶段bootloader-与-u-boot)
-10. [第六阶段：Linux Kernel 驱动开发](#10-第六阶段linux-kernel-驱动开发)
-11. [第七阶段：设备树 (Device Tree)](#11-第七阶段设备树-device-tree)
-12. [第八阶段：Android Init 系统](#12-第八阶段android-init-系统)
-13. [第九阶段：HAL 硬件抽象层](#13-第九阶段hal-硬件抽象层)
-14. [第十阶段：Android Framework](#14-第十阶段android-framework)
-15. [实践项目](#15-实践项目)
-16. [常见问题与解答](#16-常见问题与解答)
-17. [学习资源推荐](#17-学习资源推荐)
+[[toc]]
 
 ---
 
@@ -127,14 +109,14 @@ tag:
 
 ### 2.4 嵌入式 Android vs 手机 Android
 
-| 对比项 | 手机 Android | 嵌入式 Android (如电视盒子) |
+| 对比项 | 手机 Android | 嵌入式 Android（如电视盒子） |
 |--------|-------------|---------------------------|
 | 触摸屏 | 必须有 | 通常没有，用遥控器 |
 | 电池 | 有电池，需要省电 | 插电使用，不太考虑省电 |
 | 摄像头 | 必须有 | 通常没有 |
 | 通话功能 | 有 | 没有 |
 | 视频输出 | 手机屏幕 | HDMI 输出到电视 |
-| 主要交互 | 触摸 | 遥控器、语音(有的项目有) |
+| 主要交互 | 触摸 | 遥控器、语音（有的项目有） |
 | 应用场景 | 移动便携 | 固定位置使用 |
 
 ---
@@ -581,7 +563,7 @@ echo 'export CCACHE_DIR=~/.ccache' >> ~/.bashrc
 source ~/.bashrc
 ```
 
-#### 5.3.6 安装 Java (Android 14 需要)
+#### 5.3.6 安装 Java（Android 14 需要）
 
 ```bash
 # 安装 OpenJDK 17
@@ -2791,7 +2773,7 @@ static irqreturn_t my_handler(int irq, void *data)
 
 ---
 
-## 11. 第七阶段：设备树 (Device Tree)
+## 11. 第七阶段：设备树（Device Tree）
 
 > 📚 **详细文档**: [设备树开发指南](02-kernel/02-DEVICE_TREE_GUIDE.md)
 
@@ -3094,7 +3076,7 @@ adb shell xxd /proc/device-tree/serial@fe001000/reg
 
 > 📚 **详细文档**: [Android Init 系统开发指南](03-android-system/02-ANDROID_INIT_SYSTEM_GUIDE.md) | [Android 启动流程分析](03-android-system/ANDROID_BOOT_PROCESS.md)
 
-> **目标**：理解 Android 启动流程，掌握 init.rc 配置
+> **目标**：理解 Android 启动流程，掌握 `init.rc` 配置
 
 ### 12.1 Init 进程简介
 
@@ -3144,7 +3126,7 @@ service <name> <pathname> [<argument>]*
 import /path/to/other.rc
 ```
 
-#### 12.2.2 常用触发器 (Trigger)
+#### 12.2.2 常用触发器（Trigger）
 
 ```rc
 # ========== 系统阶段触发器 ==========
@@ -3370,7 +3352,7 @@ init.rc
 ### 12.7 第八阶段检验
 
 - [ ] 理解 init 进程的作用
-- [ ] 能阅读 init.rc 配置文件
+- [ ] 能阅读 `init.rc` 配置文件
 - [ ] 能添加自定义服务
 - [ ] 理解属性系统的工作方式
 - [ ] 能使用 getprop/setprop 操作属性
@@ -3882,7 +3864,7 @@ adb logcat -s WindowManager
 
 ## 16. 常见问题与解答
 
-### Q1: 编译时内存不足怎么办？
+### Q1：编译时内存不足怎么办？
 
 ```bash
 # 减少并行任务数
@@ -3919,7 +3901,7 @@ adb start-server
 adb devices
 ```
 
-### Q3: 驱动加载后看不到设备节点？
+### Q3：驱动加载后看不到设备节点？
 
 ```bash
 # 1. 检查模块是否加载成功
@@ -3934,7 +3916,7 @@ getenforce  # 如果是 Enforcing
 setenforce 0  # 临时关闭测试
 ```
 
-### Q4: 设备树修改后不生效？
+### Q4：设备树修改后不生效？
 
 ```bash
 # 1. 确保重新编译了设备树
@@ -4028,7 +4010,7 @@ setprop persist.xxx value
 
 ---
 
-*文档版本: 2.0 (新手友好版)*
-*更新日期: 2025-12-12*
-*目标平台: Amlogic S905X5M (S7D) Android 14*
-*目标读者: 零基础新手*
+*文档版本：2.0（新手友好版）*
+*更新日期：2025-12-12*
+*目标平台：Amlogic S905X5M (S7D) Android 14*
+*目标读者：零基础新手*

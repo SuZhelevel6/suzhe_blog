@@ -1,27 +1,25 @@
-# RecyclerView实战
+---
+title: RecyclerView 实战
+description: 用一个列表示例串起布局、数据绑定、视图复用与条目交互。
+date: 2025-12-14T14:43:16+08:00
+tags: [列表, RecyclerView]
+---
+
+# RecyclerView 实战 {#recyclerview实战}
 
 ## 基础概念
 
-RecyclerView是用于高效展示大数据集列表网格的核心组件，相比传统的ListView和GridView,它通过视图回收机制和灵活的布局管理显著提升性能。
+一份列表有一万条数据，屏幕上却只显示十几行。滚动时，离开屏幕的条目视图有机会被复用。关键在于重新绑定数据时，能不能把上一条记录留下的状态清干净。
 
-ListView 在处理大量数据时会面临性能瓶颈，因为它每次滚动时都会重新加载所有的视图。而 RecyclerView 则通过 ViewHolder 进行视图复用，不仅能显著提高性能，还支持多种布局管理器（LayoutManager）和动画效果。
+`RecyclerView` 把数据绑定、视图持有和布局交给不同的对象。切换列表、网格和瀑布流时，可以分别检查这三处职责。
 
 ### 核心要素
-RecyclerView 的实现主要依赖于以下三个核心组件：
 
-* Adapter：Adapter 是数据源与 RecyclerView 之间的桥梁，负责将数据绑定到视图上。
-* ViewHolder：ViewHolder 是对 RecyclerView 中每个条目视图的缓存，它避免了每次滑动时都要重新查找视图的性能问题。
-* LayoutManager：LayoutManager 决定了 RecyclerView 中条目的排列方式，它支持多种布局类型，如 LinearLayoutManager（线性布局）、GridLayoutManager（网格布局）、StaggeredGridLayoutManager（瀑布流布局）等。
+- `Adapter` 负责创建条目并绑定当前位置的数据。
+- `ViewHolder` 持有条目视图及其内部控件，避免每次绑定时重新查找。
+- `LayoutManager` 决定条目的位置与滚动方式。常用实现有 `LinearLayoutManager`、`GridLayoutManager` 和 `StaggeredGridLayoutManager`。
 
-除此之外还有：
-* ItemDecoration - 负责绘制Item附近的分割线
-* ItemAnimator - 为Item的一般操作添加动画效果，如，增删条目等
-
-其使用方式分为四步走：
-1. 创建子母布局
-2. 创建Adapter
-3. 创建ViewHolder
-4. 关联到RecyclerView并设置LayoutManager
+还可以用 `ItemDecoration` 绘制分隔线，用 `ItemAnimator` 处理增删和移动动画。
 
 ## 实现示例
 
@@ -29,7 +27,7 @@ RecyclerView 的实现主要依赖于以下三个核心组件：
 
 **第一步：创建子母布局**
 
-母布局指的是RecyclerView本身所在的布局，子布局是指里面具体的Item的布局。
+母布局指的是 RecyclerView 本身所在的布局，子布局是指里面具体的 Item 的布局。
 
 本身的布局：
 ```xml
@@ -40,13 +38,13 @@ RecyclerView 的实现主要依赖于以下三个核心组件：
             android:fadingEdge="none"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 ```
-- 一般只需要指定id、layout_width、layout_height即可
-- fadingEdge的作用是在什么时候启用渐变效果，可选项有none、any、horizontal和vertical。
-- layoutManager 如果不在xml中指定则一定要在Activity 中设置，否则无法显示出视图
+- 一般只需要指定 id、layout_width、layout_height 即可
+- fadingEdge 的作用是在什么时候启用渐变效果，可选项有 none、any、horizontal 和 vertical。
+- layoutManager 如果不在 XML 中指定则一定要在 Activity 中设置，否则无法显示出视图
 
 Item 布局：略，如果想显示多类型条目则要创建多个 Item 布局。在实际开发中，我们经常需要在 RecyclerView 中显示不同类型的条目，比如文本项、图片项，或是带有图片的文本项。
 
-**第二步：创建Adapter**
+**第二步：创建 Adapter**
 
 这里以双类型条目作为演示，单条目类型要更加简单
 
@@ -103,7 +101,7 @@ class RecyclerViewDemoAdapter(private val items: List<Any>) : RecyclerView.Adapt
 
 至于 ViewHolder 对应的是那个视图则在 ViewHolder 的具体实现中设置。
 
-**第三步：创建ViewHolder**
+**第三步：创建 ViewHolder**
 
 ```xml
 class TextViewHolder(
@@ -134,9 +132,9 @@ class ImageTextViewHolder(
 ```
 注意：我们在 ViewHolder 的构造函数里面指定了默认的 binding，因此在 Adapter 里面调用 ViewHolder 只需要传入 parent 参数即可，不需要再明确指定 binding。
 
-**第四步：关联到RecyclerView并设置LayoutManager**
+**第四步：关联到 RecyclerView 并设置 LayoutManager**
 
-在 Activity 中:
+在 Activity 中：
 
 ```kotlin
 private lateinit var recyclerView: RecyclerView // RV
@@ -153,14 +151,14 @@ private val itemList = mutableListOf<Any>(...) // 数据
         recyclerView.layoutManager = LinearLayoutManager(this)//设置 RV 的 layoutManager
     }
 ```
-注意：layoutManager 一定要设置，除非你在 xml 中已经指定了。
+注意：layoutManager 一定要设置，除非你在 XML 中已经指定了。
 
-![](assets/17462548917116.jpg)
+![RecyclerView 混排文字条目和图文条目](assets/17462548917116.jpg)
 
 
 ### 使用 BRVAH 简化
 
-BRVAH(BaseRecyclerViewAdapterHelper)是一个用于简化开源框架
+BRVAH（BaseRecyclerViewAdapterHelper）是简化列表适配器开发的开源框架。
 
 
 ```kotlin
@@ -186,14 +184,14 @@ class AnimationAdapter() : BaseQuickAdapter<String, QuickViewHolder>() {
     }
 }
 ```
- 使用BaseQuickAdapter的注意点：
+ 使用 BaseQuickAdapter 的注意点：
  1. 如果 ViewHolder 很简单，可以直接使用 QuickViewHolder 并指定视图
  2. 不需要 getItemCount 方法
  3. 传入数据可以使用参数传递，也可以使用 submitList 方法
  4. BaseQuickAdapter 泛型参数的第一个参数是 具体的数据类型 而不是 List
 
 #### 添加动画效果
-BaseQuickAdapter内置了很多的动画效果，使用方式也很简单。例如我们有class AnimationAdapter() : BaseQuickAdapter，那么：
+BaseQuickAdapter 内置了很多的动画效果，使用方式也很简单。例如我们有 class `AnimationAdapter()` : BaseQuickAdapter，那么：
 ```kotlin
     private val mAdapter: AnimationAdapter = AnimationAdapter().apply {
         // 打开 Adapter 的动画
@@ -213,10 +211,10 @@ BaseQuickAdapter内置了很多的动画效果，使用方式也很简单。例�
 * SlideInRight
 
 例如：ScaleIn 的动画如下：
-![](assets/17462549673143.jpg)
+![列表项进入屏幕时的缩放过渡](assets/17462549673143.jpg)
 
  #### 添加 Header 和 Footer
- ![](assets/17462550190156.jpg)
+ ![列表的页头与页尾视图](assets/17462550190156.jpg)
 
  
 第一步：使用 QuickAdapterHelper 类来管理 Adapter
@@ -284,10 +282,10 @@ class FooterAdapter(
  
  #### 加载和空状态
  加载状态：
- ![](assets/17462551015642.jpg)
+ ![请求进行中的加载指示器](assets/17462551015642.jpg)
 
 空视图状态：
-![](assets/17462551267175.jpg)
+![列表无数据时的占位图](assets/17462551267175.jpg)
 
 
  第一步：打开空布局功能
@@ -307,7 +305,7 @@ class FooterAdapter(
                 false
             }
  ```
- 这一步可以是转圈的Dialog弹窗或是其他的什么，我这里使用WaitDialog，当然也可以和第三步一样使用一个自定义的View 视图。
+ 这一步可以是转圈的 Dialog 弹窗或是其他的什么，我这里使用 WaitDialog，当然也可以和第三步一样使用一个自定义的 View 视图。
  
  
  第三步：根据不同的状态来显示不同的内容
@@ -340,16 +338,16 @@ class FooterAdapter(
 #### 刷新和加载更多
 
 顶部下拉刷新
-![](assets/17462551578500.jpg)
+![下拉刷新时顶部的进度提示](assets/17462551578500.jpg)
 
 底部上滑加载
-![](assets/17462552065406.jpg)
+![滚动到底部时加载下一页](assets/17462552065406.jpg)
 
 
-这里指的是在rv最顶部下拉刷新，在底部上滑加载更多数据。
-这两个功能需要借助QuickAdapterHelper来实现，还需要借助SwipeRefreshLayout控件。
+这里指的是在 rv 最顶部下拉刷新，在底部上滑加载更多数据。
+这两个功能需要借助 QuickAdapterHelper 来实现，还需要借助 SwipeRefreshLayout 控件。
 
-第一步：在xml中使用SwipeRefreshLayout包裹rv
+第一步：在 XML 中使用 SwipeRefreshLayout 包裹 rv
 ```xml
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
     android:id="@+id/refresh_layout"
@@ -376,7 +374,7 @@ private fun initRefreshLayout() {
     binding.refreshLayout.setOnRefreshListener { refresh() }
 }
 ```
-在refresh()中请求数据并且重新设置数据，在我们下拉的时候会出现转圈的箭头表示正在加载数据，而箭头的消失需要手动设置：
+在 `refresh()` 中请求数据并且重新设置数据，在我们下拉的时候会出现转圈的箭头表示正在加载数据，而箭头的消失需要手动设置：
 ```kotlin
 // 假设这里刷新完了数据
 binding.refreshLayout.isRefreshing = false // 取消加载箭头
@@ -401,9 +399,9 @@ private var helper: QuickAdapterHelper = QuickAdapterHelper.Builder(mAdapter)
         }
     }).build()
 ```
-* 当我们滑动到最底部的时候，会触发onLoad()方法，这时候可以加载更多数据。
+* 当我们滑动到最底部的时候，会触发 `onLoad()` 方法，这时候可以加载更多数据。
 
-* 加载更多数据的时候一般都是分页加载。因此需要判断情况，如果是第一次加载可以使用mAdapter.submitList(data)来设置数据，后续加载可以使用mAdapter.addAll(data)来添加数据。如果网络错误可能需要弹窗提示，当数据加载完毕没有更多数据的时候也需要提示。
+* 加载更多数据的时候一般都是分页加载。因此需要判断情况，如果是第一次加载可以使用 `mAdapter.submitList(data)` 来设置数据，后续加载可以使用 `mAdapter.addAll(data)` 来添加数据。如果网络错误可能需要弹窗提示，当数据加载完毕没有更多数据的时候也需要提示。
 
 第四步：加载更多的状态设置
 ```kotlin
@@ -411,27 +409,27 @@ helper.trailingLoadState = LoadState.None
 ```
 trailingLoadState 有多种状态：
 * LoadState.None：当前没有任何状态（例如：初始化时，刷新数据时）
-* LoadState.NotLoading(true)：当前未加载，并且当前未发生错误，并且已达到分页尾。此时 rv 底端会显示`no more data`
-* LoadState.NotLoading(false)：当前未加载，并且当前未发生错误，并且未达到分页尾。此时 rv 底端会自动触发`onLoad()`方法
+* LoadState.NotLoading(true)：当前未加载，并且当前未发生错误，并且已达到分页尾。此时 rv 底端会显示 `no more data`
+* LoadState.NotLoading(false)：当前未加载，并且当前未发生错误，并且未达到分页尾。此时 rv 底端会自动触发 `onLoad()` 方法
 * LoadState.Error(e): 出现错误，此时 rv 底端会显示出现错误，点击重试的英文
 
 
-拉加载更多的功能是如何做的？首先给recyclerView添加滑动监听事件。那么我们知道，上拉加载时，需要具备两个条件。第一个是监听滑动到最后一个item，第二个是滑动到最后一个并且是向上滑动。然后开始调用更新上拉加载更多数据的方法。
+拉加载更多的功能是如何做的？首先给 recyclerView 添加滑动监听事件。那么我们知道，上拉加载时，需要具备两个条件。第一个是监听滑动到最后一个 item，第二个是滑动到最后一个并且是向上滑动。然后开始调用更新上拉加载更多数据的方法。
 
 #### 拖动和滑动
 
-更多拖拽原理可以参考：https://juejin.cn/post/7348707728921853971
+更多拖拽原理可以参考：[RecyclerView 拖拽原理](https://juejin.cn/post/7348707728921853971)
 
 拖动改变位置：
-![](assets/17462552341941.jpg)
+![拖动列表项调整排列顺序](assets/17462552341941.jpg)
 
 滑动删除条目：
-![](assets/17462552662944.jpg)
+![侧滑移除列表条目](assets/17462552662944.jpg)
 
 
-第一步：在BaseQuickAdapter中完善方法
+第一步：在 BaseQuickAdapter 中完善方法
 
-首先需要使Adapter继承自DragAndSwipeDataCallback，然后实现方法：
+首先需要使 Adapter 继承自 DragAndSwipeDataCallback，然后实现方法：
 ```kotlin
 override fun dataMove(fromPosition: Int, toPosition: Int) {
     move(fromPosition, toPosition)
@@ -552,7 +550,7 @@ val swipeListener: OnItemSwipeListener = object : OnItemSwipeListener {
 
 ### 网格布局和瀑布流布局的区别
 
-我们知道RecyclerView提供了GridLayoutManager(网格布局)和StaggeredGridLayoutManager(瀑布流布局)，可以使用如下代码设置网格布局：
+我们知道 RecyclerView 提供了 GridLayoutManager（网格布局）和 StaggeredGridLayoutManager（瀑布流布局），可以使用如下代码设置网格布局：
 
 ```kotlin
 val layoutManager = GridLayoutManager(this, 2)
@@ -561,10 +559,10 @@ recyclerView.layoutManager = layoutManager
 ```
 
 `GridLayoutManager (Context context, int spanCount)`
-* Context: 上下文
-* spanCount int: 网格的列数
+* Context：上下文
+* spanCount int：网格的列数
 
-![](assets/17465903476350.jpg)
+![两列网格中对齐的行与列](assets/17465903476350.jpg)
 
 
 瀑布流布局也是同理：
@@ -572,10 +570,10 @@ recyclerView.layoutManager = layoutManager
 val layoutManager = StaggeredGridLayoutManager(2,StaggeredGridLayoutManager.VERTICAL)
 recyclerView.layoutManager = layoutManager
 ```
-StaggeredGridLayoutManager传入2个参数,第一个是布局的列数,第二个是布局的排列方向
-![](assets/17465902692879.jpg)
+StaggeredGridLayoutManager 传入 2 个参数，第一个是布局的列数，第二个是布局的排列方向
+![瀑布流中高度不同的列表项](assets/17465902692879.jpg)
 
-瀑布流的宽度是 根据布局的列数来自动适配的,而不是固定值 。(GridLayoutManager也是 根据布局的列数来自动适配的）因此只需要设置有几列就可以了。
+瀑布流的宽度是 根据布局的列数来自动适配的，而不是固定值。（GridLayoutManager 也是 根据布局的列数来自动适配的）因此只需要设置有几列就可以了。
 
 **二者的区别**：
 从两张图能很显著的看出二者的区别：
@@ -646,9 +644,9 @@ StaggeredGridLayoutManager传入2个参数,第一个是布局的列数,第二个
   ```
   
 LinearSmoothScroller.SNAP_TO_ANY 是对齐方式，
-* SNAP_TO_START：对齐RecyclerView起始位置
-* SNAP_TO_END：对齐RecyclerView结束位置
-* SNAP_TO_ANY：对齐RecyclerView任意位置，确保itemView在RecyclerView内
+* SNAP_TO_START：对齐 RecyclerView 起始位置
+* SNAP_TO_END：对齐 RecyclerView 结束位置
+* SNAP_TO_ANY：对齐 RecyclerView 任意位置，确保 itemView 在 RecyclerView 内
 
 5. 使用 `RecyclerView.OnFlingListener`
 - **功能**：在用户快速滑动后，使 RecyclerView 滚动到指定位置并进行对齐。
@@ -672,13 +670,13 @@ LinearSmoothScroller.SNAP_TO_ANY 是对齐方式，
   recyclerView.setOnFlingListener(AlignFlingListener(recyclerView, position))
   ```
 
-当然还可以自定义滚动方式，可以参考：https://juejin.cn/post/7393533296241786918
+当然还可以自定义滚动方式，可以参考：[自定义滚动方式](https://juejin.cn/post/7393533296241786918)
 
 ### 子项点击事件的处理位置
 
-关于rv设置item条目点击事件有两种方式：1.在onCreateViewHolder中写；2.在onBindViewHolder中写；3.在ViewHolder中写。
+关于 rv 设置 item 条目点击事件有两种方式：1.在 onCreateViewHolder 中写；2.在 onBindViewHolder 中写；3.在 ViewHolder 中写。
 
-1. 在onBindViewHolder 中写
+1. 在 onBindViewHolder 中写
 ```kotlin {17-19}
 class AnimationAdapter() : BaseQuickAdapter<String, QuickViewHolder>() {
 
@@ -702,7 +700,7 @@ class AnimationAdapter() : BaseQuickAdapter<String, QuickViewHolder>() {
     }
 }
 ```
-2. 在onCreateViewHolder 中写
+2. 在 onCreateViewHolder 中写
 ```kotlin {8-11}
 class AnimationAdapter() : BaseQuickAdapter<String, QuickViewHolder>() {
 
@@ -728,18 +726,18 @@ class AnimationAdapter() : BaseQuickAdapter<String, QuickViewHolder>() {
 }
 ```
 
-onBindViewHolder() 中频繁创建新的 onClickListener 实例没有必要，建议实际开发中应该在 onCreateViewHolder() 中每次为新建的 View 设置一次就行。
+`onBindViewHolder()` 中频繁创建新的 onClickListener 实例没有必要，建议实际开发中应该在 `onCreateViewHolder()` 中每次为新建的 View 设置一次就行。
 
-### RecyclerView滑动卡顿原因
+### RecyclerView 滑动卡顿原因 {#recyclerview滑动卡顿原因}
 
 1. 嵌套布局滑动冲突
-导致嵌套滑动难处理的关键原因在于当子控件消费了事件, 那么父控件就不会再有机会处理这个事件了, 所以一旦内部的滑动控件消费了滑动操作, 外部的滑动控件就再也没机会响应这个滑动操作了
+导致嵌套滑动难处理的关键原因在于当子控件消费了事件，那么父控件就不会再有机会处理这个事件了，所以一旦内部的滑动控件消费了滑动操作，外部的滑动控件就再也没机会响应这个滑动操作了
 
 2. 嵌套布局层次太深，比如六七层等
 测量，绘制布局可能会导致滑动卡顿
 
-3. 比如用RecyclerView实现画廊，加载比较大的图片，如果快速滑动，则可能会出现卡顿，主要是加载图片需要时间
-4. 在onCreateViewHolder或者在onBindViewHolder中做了耗时的操作导致卡顿。
+3. 比如用 RecyclerView 实现画廊，加载比较大的图片，如果快速滑动，则可能会出现卡顿，主要是加载图片需要时间
+4. 在 onCreateViewHolder 或者在 onBindViewHolder 中做了耗时的操作导致卡顿。
 
 ### 如何解决嵌套布局滑动冲突
 
@@ -747,8 +745,8 @@ onBindViewHolder() 中频繁创建新的 onClickListener 实例没有必要，�
 
 ### 其他值得注意的
 
-Android RecyclerView 长列表焦点问题优化：https://juejin.cn/post/7322655035699200052
+Android RecyclerView 长列表焦点问题优化：[长列表焦点优化](https://juejin.cn/post/7322655035699200052)
 
-RecyclerView系列一：TV焦点控制：https://juejin.cn/post/7407627016675524643
+RecyclerView 系列一：TV 焦点控制：[电视端的焦点控制](https://juejin.cn/post/7407627016675524643)
 
-RecyclerView问题汇总：https://juejin.cn/post/6844903837724213256
+[RecyclerView 常见问题](https://juejin.cn/post/6844903837724213256)

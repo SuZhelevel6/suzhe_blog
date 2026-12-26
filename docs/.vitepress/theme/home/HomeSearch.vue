@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
-import { pageLink, type BlogEntry } from './articles'
+import { isArticle, pageLink, type BlogEntry } from './articles'
 
-interface Result {
-  href: string
-  title: string
-  excerpt?: string[]
+import { normalize, rankResults, type Result } from './search'
+
+interface IndexedPage {
+  url: string
+  meta: { title?: string }
+  excerpt: string
+  sub_results?: { url: string; title: string }[]
 }
 
 interface Pagefind {
   search: (query: string) => Promise<{
-    results: { data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> }[]
+    results: { data: () => Promise<IndexedPage> }[]
   }>
 }
 
@@ -25,21 +28,23 @@ const field = ref<HTMLInputElement>()
 const matches = ref<HTMLElement>()
 
 const results = computed(() => {
-  const text = query.value.trim().toLowerCase()
-  const hits = new Map<string, Result>()
-  for (const { route, meta } of props.pages) {
-    if (text && ![meta.title, route, ...(meta.tag || [])].some((x) => x.toLowerCase().includes(text)))
-      continue
-    const href = pageLink(route)
-    hits.set(decodeURI(href), { title: meta.title, href })
-    if (!text && hits.size === 6) break
-  }
-  for (const hit of bodyResults.value) {
-    const key = decodeURI(hit.href)
-    hits.set(key, { ...hit, title: hits.get(key)?.title || hit.title })
-  }
-  return [...hits.values()]
+  const text = normalize(query.value)
+  if (!text)
+    return props.pages
+      .filter(isArticle)
+      .slice(0, 6)
+      .map(
+        ({ route, meta }): Result => ({
+          title: meta.title,
+          href: pageLink(route),
+        }),
+      )
+  return rankResults(text, props.pages, bodyResults.value, pageLink)
 })
+
+function indexedLink(url: string) {
+  return url.startsWith(site.value.base) ? url : withBase(url)
+}
 
 // 复用站内 Pagefind 索引。开发预览、索引未到达或离线时仍可即时搜索页面标题与标签。
 function loadSearch(): Promise<Pagefind> {
@@ -59,11 +64,21 @@ async function fullText(text: string) {
   const data = await engine.search(terms)
   return Promise.all(
     data.results.slice(0, 20).map(async (hit) => {
-      const { url, meta, excerpt } = await hit.data()
-      const href = url.startsWith(site.value.base) ? url : withBase(url)
+      const { url, meta, excerpt, sub_results } = await hit.data()
+      const title = meta.title?.split(' | ')[0] || decodeURI(url)
+      const sections = (sub_results || [])
+        .filter((section) => section.title && section.title !== title && section.url.includes('#'))
+        .sort(
+          (a, b) =>
+            Number(normalize(b.title).includes(normalize(text))) -
+            Number(normalize(a.title).includes(normalize(text))),
+        )
+        .slice(0, 2)
+        .map((section) => ({ href: indexedLink(section.url), title: section.title }))
       return {
-        href,
-        title: meta.title?.split(' | ')[0] || decodeURI(url),
+        href: indexedLink(url),
+        title,
+        sections,
         excerpt: excerpt.split(/<\/?mark>/g),
       }
     }),
@@ -151,15 +166,26 @@ defineExpose({ open })
     </div>
     <div ref="matches" class="matches" aria-live="polite">
       <div class="match-heading">{{ query.trim() ? '搜索结果' : '推荐阅读' }}</div>
-      <a v-for="hit in results" :href="hit.href" :key="hit.href" @click="dialog?.close()">
-        <strong>{{ hit.title }}</strong>
-        <small v-if="hit.excerpt"
-          ><template v-for="(fragment, index) in hit.excerpt" :key="index"
-            ><mark v-if="index % 2">{{ fragment }}</mark
-            ><template v-else>{{ fragment }}</template></template
-          ></small
+      <div v-for="hit in results" :key="hit.href" class="search-entry">
+        <a :href="hit.href" @click="dialog?.close()">
+          <strong>{{ hit.title }}</strong>
+          <small v-if="hit.excerpt"
+            ><template v-for="(fragment, index) in hit.excerpt" :key="index"
+              ><mark v-if="index % 2">{{ fragment }}</mark
+              ><template v-else>{{ fragment }}</template></template
+            ></small
+          >
+        </a>
+        <a
+          v-for="section in hit.sections"
+          :key="section.href"
+          class="search-section"
+          :href="section.href"
+          @click="dialog?.close()"
         >
-      </a>
+          <span aria-hidden="true">↳</span>{{ section.title }}
+        </a>
+      </div>
       <p v-if="pending">正在搜索正文…</p>
       <p v-else-if="results.length === 0">没有匹配的文章</p>
     </div>

@@ -1,3 +1,10 @@
+---
+title: Git 命令清单
+description: 按操作查找工作区、暂存区、提交、分支和日志相关的 Git 命令。
+date: 2025-12-14T14:43:16+08:00
+tags: [Git]
+---
+
 # Git 命令清单
 
 ## 1. 新建 git 仓库
@@ -261,5 +268,5 @@ git reflog
 
 ::: info 相关资料
 [常用 Git 命令清单 | 阮一峰](https://www.ruanyifeng.com/blog/2015/12/git-cheat-sheet.html)
-Fork From: [茂茂物语Git笔记](https://notes.fe-mm.com/workflow/git/)
+Fork From: [茂茂物语 Git 笔记](https://notes.fe-mm.com/workflow/git/)
 :::

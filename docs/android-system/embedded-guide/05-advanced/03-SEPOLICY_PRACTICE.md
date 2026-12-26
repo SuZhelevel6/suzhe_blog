@@ -1,3 +1,10 @@
+---
+title: SEPolicy 实践指南
+description: 从拒绝日志中的主体、客体和操作理解策略文件与最小权限。
+date: 2025-12-14T17:00:50+08:00
+tags: [SELinux, 系统权限]
+---
+
 # SEPolicy 实践指南
 
 > SELinux 策略编写与调试
@@ -8,14 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [SELinux 基础](#2-selinux-基础)
-3. [策略文件结构](#3-策略文件结构)
-4. [常见策略编写](#4-常见策略编写)
-5. [调试与排错](#5-调试与排错)
-6. [最佳实践](#6-最佳实践)
+[[toc]]
 
 ---
 
@@ -23,7 +25,7 @@
 
 ### 1.1 什么是 SELinux
 
-SELinux (Security-Enhanced Linux) 是 Linux 内核的强制访问控制 (MAC) 安全模块。在 Android 中：
+SELinux (Security-Enhanced Linux) 是 Linux 内核的强制访问控制（MAC）安全模块。在 Android 中：
 
 - 限制进程可访问的资源
 - 即使是 root 进程也受策略约束
@@ -59,10 +61,10 @@ Amlogic 平台定制开发中，以下场景需要添加 SELinux 策略：
 user:role:type:level
 ```
 
-- **user**: 通常为 `u`
-- **role**: 通常为 `r` (进程) 或 `object_r` (文件)
-- **type**: 类型标签 (最重要)
-- **level**: MLS 级别，通常为 `s0`
+- **user**：通常为 `u`
+- **role**：通常为 `r`（进程）或 `object_r`（文件）
+- **type**：类型标签（最重要）
+- **level**：MLS 级别，通常为 `s0`
 
 **示例**:
 ```bash
@@ -141,20 +143,20 @@ type_transition init gpio_device:chr_file gpio_device;
 
 ### 4.1 允许访问设备节点
 
-**场景**: system_server 需要访问 `/dev/gpio`
+**场景**：system_server 需要访问 `/dev/gpio`
 
-**步骤 1**: 定义设备类型 (file_contexts)
+**步骤 1**：定义设备类型（file_contexts）
 ```
 /dev/gpio    u:object_r:gpio_device:s0
 ```
 
-**步骤 2**: 声明类型 (device.te)
+**步骤 2**：声明类型（device.te）
 ```te
 # 声明 gpio_device 类型
 type gpio_device, dev_type;
 ```
 
-**步骤 3**: 添加访问规则 (system_server.te)
+**步骤 3**：添加访问规则（system_server.te）
 ```te
 # 允许 system_server 访问 gpio 设备
 allow system_server gpio_device:chr_file { read write open ioctl };
@@ -162,7 +164,7 @@ allow system_server gpio_device:chr_file { read write open ioctl };
 
 ### 4.2 允许读写 vendor 文件
 
-**场景**: 应用需要读取 `/vendor/etc/myconfig.xml`
+**场景**：应用需要读取 `/vendor/etc/myconfig.xml`
 
 ```te
 # file_contexts
@@ -177,7 +179,7 @@ allow system_app vendor_myconfig_file:file r_file_perms;
 
 ### 4.3 允许设置系统属性
 
-**场景**: vendor 服务需要设置 `vendor.custom.` 属性
+**场景**：vendor 服务需要设置 `vendor.custom.` 属性
 
 ```te
 # property_contexts
@@ -192,7 +194,7 @@ set_prop(myservice, vendor_custom_prop)
 
 ### 4.4 HAL 服务策略
 
-**场景**: 新增 HAL 服务
+**场景**：新增 HAL 服务
 
 ```te
 # hwservice_contexts
@@ -215,7 +217,7 @@ allow hal_gpio gpio_device:chr_file rw_file_perms;
 
 ### 4.5 预装应用特殊权限
 
-**场景**: 预装应用需要访问特定资源
+**场景**：预装应用需要访问特定资源
 
 ```te
 # 为预装应用定义类型 (可选，复用 system_app 更简单)
@@ -316,10 +318,10 @@ adb shell setenforce 1
 
 ### 6.1 策略编写原则
 
-1. **最小权限原则**: 只授予必需的权限
-2. **避免 neverallow**: 检查是否违反 AOSP 的 neverallow 规则
-3. **使用宏**: 利用 `te_macros` 简化策略编写
-4. **分模块**: 每个组件一个 .te 文件
+1. **最小权限原则**：只授予必需的权限
+2. **避免 neverallow**：检查是否违反 AOSP 的 neverallow 规则
+3. **使用宏**：利用 `te_macros` 简化策略编写
+4. **分模块**：每个组件一个 .te 文件
 
 ### 6.2 常用宏
 
@@ -397,7 +399,7 @@ fastboot flash system system.img
 
 ### 7.2 CTS 失败
 
-**问题**: CTS 测试 SELinux 项失败
+**问题**：CTS 测试 SELinux 项失败
 
 **检查**:
 1. 确保未修改 AOSP 核心策略
@@ -433,6 +435,6 @@ device/amlogic/<product>/sepolicy/  # 产品定制策略
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: 实践经验整合*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：实践经验整合*

@@ -1,7 +1,7 @@
 ---
 title: 我给 AI 写了个交接工具，叫 Aether
 description: 同样一句「同版本没查到旧案」，重启后一个任务还得查，另一个已经可以写报告了。用一次 ANR 排查和一次文档评审，聊聊 Aether 怎么在不同会话之间传递进度、证据和需要人做的决定。
-date: 2026-12-26
+date: 2026-12-26T16:22:07+08:00
 tags: [AI, Aether, Agent, MCP, Android, SQLite]
 ---
 

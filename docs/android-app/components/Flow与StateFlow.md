@@ -1,7 +1,7 @@
 ---
 title: 用 StateFlow 排查页面返回时的重复加载
 description: 把页面收集、上游订阅和数据刷新分开计数，用虚拟时间验证 WhileSubscribed 的停止与重启。
-date: 2026-12-25
+date: 2026-12-25T13:01:57+08:00
 tags: [Android, Kotlin, Flow, StateFlow, 离线阅读清单]
 ---
 
@@ -87,7 +87,9 @@ class ReadingFragment : Fragment() {
 }
 ```
 
-`viewModels` 来自 `androidx.fragment.app`，`viewModelFactory` 和 `initializer` 来自 `androidx.lifecycle.viewmodel`。上例使用 Fragment 自己的 ViewModel。如果标题与角标分属两个 Fragment，需要让双方使用同一个 ViewModel 所有者，例如共同的父页面或宿主 Activity。
+`viewModels` 来自 `androidx.fragment.app`，`viewModelFactory` 和 `initializer` 来自 `androidx.lifecycle.viewmodel`。
+
+上例使用 Fragment 自己的 ViewModel。如果标题与角标分属两个 Fragment，需要让双方使用同一个 ViewModel 所有者，例如共同的父页面或宿主 Activity。
 
 [视图生命周期](./Lifecycle.md) 低于 `STARTED` 时，当前收集协程会被取消。再次进入 `STARTED` 时，代码块会重新执行。只要是同一个 ViewModel，新的收集者就能读到 `StateFlow` 当前的值，哪怕上游从未重启。和 [LiveData.observe](./LiveData.md) 一样，更新界面时要认准视图的生命周期。
 

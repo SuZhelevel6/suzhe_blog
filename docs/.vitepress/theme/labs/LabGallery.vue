@@ -1,38 +1,57 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref } from 'vue'
-import { aiNative } from '../collection/readingOrder'
-import { pageLink } from '../home/articles'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { withBase } from 'vitepress'
+import { experiments, nativeExperiments } from './experiments'
 import LabBadge from './LabBadge.vue'
 
-const entries = [
-  { title: '模型采样', load: () => import('./SamplingLab.vue') },
-  { title: 'RAG 检索', load: () => import('./RetrievalLab.vue') },
-  { title: 'Agent 选路', load: () => import('./AgentLab.vue') },
-  { title: '断线恢复', load: () => import('./RecoveryLab.vue') },
-  { title: '手机诊断', load: () => import('./PhoneLab.vue') },
-  { title: '上线评测', load: () => import('./EvaluationLab.vue') },
-].map(({ title, load }, index) => ({
-  title,
-  article: pageLink(aiNative.items[index][0]) + '#lab',
-  component: defineAsyncComponent(load),
-}))
+const props = defineProps<{ full?: boolean }>()
+const topics = ['全部', ...new Set(experiments.map((e) => e.topic))]
+const filter = ref('全部')
+const entries = computed(() =>
+  !props.full
+    ? nativeExperiments
+    : experiments.filter((item) => filter.value === '全部' || item.topic === filter.value),
+)
 
 const dialog = ref<HTMLDialogElement>()
 const selected = ref(0)
 const active = ref(false)
 const body = ref<HTMLElement>()
-const current = computed(() => entries[selected.value])
+const current = computed(() => entries.value[selected.value] || entries.value[0])
+function syncUrl() {
+  if (!props.full) return
+  const url = new URL(location.href)
+  if (active.value) url.searchParams.set('lab', current.value.id)
+  else url.searchParams.delete('lab')
+  history.replaceState(history.state, '', url)
+}
+function select(index: number) {
+  selected.value = index
+  active.value = true
+  dialog.value?.showModal()
+  nextTick(() => body.value?.scrollTo(0, 0))
+  syncUrl()
+}
+function close() {
+  if (!dialog.value?.isConnected) return
+  active.value = false
+  syncUrl()
+}
+onMounted(() => {
+  const key = new URLSearchParams(location.search).get('lab')
+  const match = entries.value.findIndex((item) => item.id === key)
+  if (props.full && match >= 0 && dialog.value?.showModal) select(match)
+})
 
 function open(event: MouseEvent, index: number) {
   if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
   if (!dialog.value?.showModal) return
   event.preventDefault()
-  selected.value = index
-  active.value = true
-  dialog.value.showModal()
+  select(index)
 }
 async function shift(step: number) {
-  selected.value = (selected.value + step + entries.length) % entries.length
+  selected.value = (selected.value + step + entries.value.length) % entries.value.length
+  syncUrl()
   await nextTick()
   body.value?.scrollTo(0, 0)
 }
@@ -40,10 +59,28 @@ onBeforeUnmount(() => dialog.value?.close())
 </script>
 
 <template>
-  <section class="lab-gallery" aria-labelledby="lab-gallery-heading" data-pagefind-ignore="all">
-    <div class="gallery-title">
+  <section
+    class="lab-gallery"
+    :class="{ 'all-labs': full }"
+    aria-label="互动实验室"
+    :data-pagefind-ignore="full ? undefined : 'all'"
+  >
+    <div v-if="full" class="gallery-filter" aria-label="实验分类" role="group">
+      <button
+        type="button"
+        v-for="topic of topics"
+        :key="topic"
+        :aria-pressed="filter === topic"
+        @click="filter = topic"
+      >
+        {{ topic }}
+      </button>
+      <span aria-live="polite">{{ entries.length }} 个实验</span>
+    </div>
+    <div v-else class="gallery-title">
       <h2 id="lab-gallery-heading">互动实验室</h2>
       <span>本地演示 · 无需密钥</span>
+      <a :href="withBase('/labs/')" class="see-labs">全部实验 →</a>
     </div>
     <div class="lab-grid-links">
       <a
@@ -54,10 +91,12 @@ onBeforeUnmount(() => dialog.value?.close())
         aria-haspopup="dialog"
         @click="open($event, i)"
       >
-        <LabBadge :index="i" />
+        <LabBadge :index="entry.badge" />
+        <small v-if="full">{{ entry.topic }}</small>
         <span
           >{{ entry.title }}<svg class="icon" aria-hidden="true"><use href="#sz-up-right" /></svg
         ></span>
+        <p v-if="full">{{ entry.question }}</p>
       </a>
     </div>
     <dialog
@@ -65,7 +104,8 @@ onBeforeUnmount(() => dialog.value?.close())
       class="lab-popup"
       aria-label="互动实验室"
       @click.self="dialog?.close()"
-      @close="active = false"
+      @close="close"
+      data-pagefind-ignore="all"
     >
       <div class="lab-shell">
         <div class="switcher" @keydown.left.prevent="shift(-1)" @keydown.right.prevent="shift(1)">
@@ -143,6 +183,12 @@ html:has(.lab-popup[open]) {
       letter-spacing: -0.035em;
       font-weight: 650;
     }
+    .see-labs {
+      margin-left: auto;
+      color: var(--blue);
+      font-size: 14px;
+      line-height: 2.5;
+    }
     .lab-grid-links {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -214,6 +260,97 @@ html:has(.lab-popup[open]) {
         .lab-badge {
           height: 46px;
         }
+      }
+    }
+  }
+  .lab-gallery.all-labs {
+    .gallery-filter {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+      span {
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--dim);
+      }
+      button {
+        font-size: 14px;
+        color: var(--dim);
+        padding: 9px 17px;
+        min-height: 44px;
+        border-radius: 28px;
+        &:hover {
+          color: var(--blue);
+          background: var(--frost);
+        }
+        &[aria-pressed='true'] {
+          color: var(--reverse);
+          background: var(--pill);
+        }
+      }
+    }
+    .lab-grid-links {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 2vw, 28px);
+      a {
+        position: relative;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto 1fr auto;
+        align-items: center;
+        justify-items: start;
+        padding: clamp(20px, 2vw, 30px);
+        gap: 12px 6px;
+        background: linear-gradient(144deg, var(--panel) 35%, var(--frost));
+        .lab-badge {
+          width: clamp(68px, 7vw, 104px);
+          grid-column: 2;
+          grid-row: 1/3;
+          justify-self: end;
+        }
+        small {
+          font-size: 12px;
+          color: var(--blue);
+          letter-spacing: 0.04em;
+        }
+        span {
+          font-size: clamp(17px, 1.47vw, 22px);
+          line-height: 1.4;
+          letter-spacing: -0.025em;
+          align-self: start;
+        }
+        .icon {
+          display: none;
+        }
+        p {
+          grid-column: 1/-1;
+          color: var(--dim);
+          font: 400 15px/1.6 var(--body-font);
+          margin: 0;
+        }
+      }
+    }
+    @media (max-width: 1050px) {
+      .lab-grid-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 680px) {
+      .lab-grid-links {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .gallery-filter {
+        gap: 4px;
+        button {
+          padding-inline: 12px;
+          font-size: 13px;
+        }
+      }
+      .lab-grid-links a {
+        gap: 6px 10px;
+        padding: 18px;
+        border-radius: 15px;
       }
     }
   }
@@ -290,6 +427,44 @@ html:has(.lab-popup[open]) {
       place-items: center;
       font-size: 14px;
     }
+    .reader-figure {
+      font: 400 15px/1.7 var(--sz-font);
+      padding: 18px;
+      margin: 0;
+      figcaption,
+      .demo-choice {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      figcaption b {
+        font-size: 16px;
+        color: var(--ink);
+      }
+      .demo-choice button {
+        padding: 10px;
+        border: 0;
+        background: var(--frost);
+        cursor: pointer;
+        border-radius: 8px;
+        color: var(--ink);
+      }
+      .demo-choice button[aria-pressed='true'] {
+        background: var(--blue);
+        color: var(--bg);
+      }
+      .demo-detail {
+        margin-top: 12px;
+        font-size: 14px;
+        color: var(--dim);
+      }
+    }
+    .subscription {
+      margin: 0;
+      border: 0;
+    }
     .ai-lab {
       margin: 0;
       border: 0;
@@ -310,11 +485,14 @@ html:has(.lab-popup[open]) {
           }
         }
         strong {
-          width: 9.5em;
+          width: auto;
+          flex: 1;
+          text-wrap: balance;
           min-width: 0;
         }
         button {
           min-width: 38px;
+          flex-shrink: 0;
         }
       }
     }

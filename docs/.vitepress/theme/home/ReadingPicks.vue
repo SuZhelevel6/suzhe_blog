@@ -3,7 +3,12 @@ import { computed } from 'vue'
 import { categories, categoryId, pageLink, type BlogEntry } from './articles'
 import type { PickEntry } from './picks'
 
-const props = defineProps<{ pages: BlogEntry[]; entries: PickEntry[]; title: string; label: string }>()
+const props = defineProps<{
+  pages: BlogEntry[]
+  entries: PickEntry[]
+  title: string
+  label: string
+}>()
 const rows = computed(() =>
   props.entries.flatMap(({ route, tag, title }) => {
     const post = props.pages.find((page) => page.route === route)
@@ -23,11 +28,7 @@ const rows = computed(() =>
     <div class="post-list" :key="label">
       <a v-for="row in rows" :key="row.route" class="post" :href="pageLink(row.route)">
         <span class="meta">{{ row.category }}</span>
-        <span class="post-title"
-          ><span v-for="(clause, i) in row.title.match(/[^，]+，?/g) || [row.title]" :key="i">{{
-            clause
-          }}</span></span
-        >
+        <span class="post-title">{{ row.title }}</span>
         <span class="post-note">{{ row.tag }}</span>
         <svg class="icon" aria-hidden="true"><use href="#sz-arrow" /></svg>
       </a>

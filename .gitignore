@@ -7,3 +7,5 @@ cache
 .temp
 *.local
 CLAUDE.md
+/test-results/
+/playwright-report/

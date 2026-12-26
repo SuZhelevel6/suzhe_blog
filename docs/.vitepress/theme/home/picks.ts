@@ -10,7 +10,6 @@ export const picks = {
   },
   binder: {
     route: '/android-system/framework/进程通信机制Binder',
-    title: '进程通信机制 —— Binder',
     tag: 'IPC',
   },
   kernel: {

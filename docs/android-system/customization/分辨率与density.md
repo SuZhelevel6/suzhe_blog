@@ -1,4 +1,11 @@
-# 预定义屏幕分辨率与屏幕像素密度 (Density)
+---
+title: 预设屏幕分辨率与像素密度
+description: 对照设备参数、系统属性和显示配置，厘清分辨率与逻辑密度的关系。
+date: 2025-12-14T14:43:16+08:00
+tags: [显示, 系统属性]
+---
+
+# 预设屏幕分辨率与像素密度 {#预定义屏幕分辨率与屏幕像素密度-density}
 
 本文以 Amlogic Android 14 的代码为例，详细探讨如何预定义屏幕分辨率与像素密度的设置方法，以及如何处理 HDMI EDID 信息对分辨率的影响。
 
@@ -8,7 +15,7 @@
 `adb shell wm density`
 这些命令会分别返回屏幕的分辨率（如 1920x1080）和像素密度（如 320）。
 
-## prop属性的定义
+## prop 属性的定义 {#prop属性的定义}
 
 在设备的 mk 文件中，通常会预定义以下三个属性以设置默认分辨率和密度。这些属性的配置示例如下：
 路径：`device/xxxxxxx/xxxx/xxxx.mk`
@@ -22,7 +29,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
 上述配置定义了系统支持的最大分辨率为 1920x1080，并设置了像素密度为 240。
 
 ## xhdpi 的设置
-分辨率配置还涉及 PRODUCT_AAPT_PREF_CONFIG 属性的设置。它通常定义在设备的 device.mk 文件中：
+分辨率配置还涉及 PRODUCT_AAPT_PREF_CONFIG 属性的设置。它通常定义在设备的 `device.mk` 文件中：
 路径：`device/xxxxxxx/xxxx/device.mk`
 ~~~
 ifeq ($(BOARD_COMPILE_ATV), true)
@@ -83,7 +90,7 @@ xhdpi 对应的密度值为 320。以下是 DPI 和其对应类别的映射表�
 ~~~
 一般完成了 Prop 属性和 xhdpi 的设定就可以固定好默认分辨率了。
 
-## bootloader 中的edid设置
+## bootloader 中的 edid 设置 {#bootloader-中的edid设置}
 
 在某些情况下，设备插入 HDMI 显示器和不插入 HDMI 显示器时的开机分辨率可能不同。这主要与 Bootloader 中的 EDID 配置有关。
 

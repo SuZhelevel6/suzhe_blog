@@ -1,7 +1,7 @@
 ---
 title: 从 Function Calling 到 Agent，谁来决定下一步？
 description: 用八个 ANR 取证任务对比固定顺序、一次路由、条件分支和 Agent。跟踪一条函数回执，看看 MCP、Skills 和宿主各管什么。
-date: 2026-12-26
+date: 2026-12-26T12:48:19+08:00
 tags: [AI, AI Native, Agent, Function Calling, MCP, Android]
 ---
 

@@ -1,24 +1,22 @@
+---
+title: Android Init 系统与属性服务
+description: 从 init.rc 的动作和服务出发，了解系统属性如何触发启动任务。
+date: 2025-12-14T17:00:50+08:00
+tags: [init, 启动流程]
+---
+
 # Android Init 系统与属性服务
 
 > **文档信息**
-> - **更新日期**: 2025-12-12
-> - **适用版本**: Android 14 (AOSP)
+> - **更新日期**：2025-12-12
+> - **适用版本**：Android 14 (AOSP)
 > - **源码路径**: `system/core/init/`
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [Init 进程启动流程](#2-init-进程启动流程)
-3. [init.rc 语法详解](#3-initrc-语法详解)
-4. [服务 (Service) 定义与管理](#4-服务-service-定义与管理)
-5. [触发器 (Trigger) 与动作 (Action)](#5-触发器-trigger-与动作-action)
-6. [属性系统 (Property) 详解](#6-属性系统-property-详解)
-7. [SELinux 与权限配置](#7-selinux-与权限配置)
-8. [本项目 init.rc 分析](#8-本项目-initrc-分析)
-9. [添加开机服务实践](#9-添加开机服务实践)
-10. [调试与问题排查](#10-调试与问题排查)
+[[toc]]
 
 ---
 
@@ -134,7 +132,7 @@ stop
 @enduml
 ```
 
-### 2.2 第一阶段 (FirstStageMain)
+### 2.2 第一阶段（FirstStageMain）
 
 第一阶段在 `first_stage_init.cpp:FirstStageMain()` 中实现：
 
@@ -189,7 +187,7 @@ int FirstStageMain(int argc, char** argv) {
 | `mknod /dev/kmsg` | 创建内核日志设备 |
 | `DoFirstStageMount` | 挂载 system、vendor 等关键分区 |
 
-### 2.3 SELinux 设置阶段 (SetupSelinux)
+### 2.3 SELinux 设置阶段（SetupSelinux）
 
 在 `selinux.cpp:SetupSelinux()` 中实现：
 
@@ -255,7 +253,7 @@ stop
 @enduml
 ```
 
-### 2.4 第二阶段 (SecondStageMain)
+### 2.4 第二阶段（SecondStageMain）
 
 第二阶段是 Init 的主要工作阶段，在 `init.cpp:SecondStageMain()` 中实现：
 
@@ -369,7 +367,7 @@ static void LoadBootScripts(ActionManager& action_manager, ServiceList& service_
 
 ### 3.1 基本语法结构
 
-init.rc 使用 Android Init Language (AIL)，主要包含以下元素：
+`init.rc` 使用 Android Init Language (AIL)，主要包含以下元素：
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -529,7 +527,7 @@ service surfaceflinger /system/bin/surfaceflinger
 | `file` | `file <path> <type>` | 打开文件描述符 |
 | `onrestart` | `onrestart <command>` | 服务重启时执行的命令 |
 | `writepid` | `writepid <file>` | 将 PID 写入文件 |
-| `priority` | `priority <priority>` | 调度优先级 (-20~19) |
+| `priority` | `priority <priority>` | 调度优先级（-20~19） |
 | `oom_score_adjust` | `oom_score_adjust <value>` | OOM 调整值 |
 | `namespace` | `namespace <pid\|mnt>` | 进入命名空间 |
 | `seclabel` | `seclabel <label>` | SELinux 安全标签 |
@@ -544,7 +542,7 @@ service surfaceflinger /system/bin/surfaceflinger
 | `shutdown` | `shutdown <critical\|shutdown>` | 关机行为 |
 | `gentle_kill` | `gentle_kill` | 使用 SIGTERM 而非 SIGKILL |
 
-### 3.6 服务类别 (Class)
+### 3.6 服务类别（Class）
 
 预定义的服务类别及其启动顺序：
 
@@ -584,7 +582,7 @@ service surfaceflinger /system/bin/surfaceflinger
 
 ---
 
-## 4. 服务 (Service) 定义与管理
+## 4. 服务（Service） 定义与管理
 
 ### 4.1 服务生命周期
 
@@ -755,11 +753,11 @@ service servicemanager /system/bin/servicemanager
 
 ---
 
-## 5. 触发器 (Trigger) 与动作 (Action)
+## 5. 触发器（Trigger） 与动作（Action）
 
 ### 5.1 触发器类型
 
-#### 事件触发器 (Event Trigger)
+#### 事件触发器（Event Trigger）
 
 由系统事件触发，按照预定义顺序执行：
 
@@ -783,7 +781,7 @@ on vendor-init   # 厂商自定义
 on zygote-start  # Zygote 启动
 ```
 
-#### 属性触发器 (Property Trigger)
+#### 属性触发器（Property Trigger）
 
 当属性值变化时触发：
 
@@ -958,7 +956,7 @@ on post-fs-data
 
 ---
 
-## 6. 属性系统 (Property) 详解
+## 6. 属性系统（Property） 详解
 
 ### 6.1 属性系统架构
 
@@ -1215,7 +1213,7 @@ watchprops
 
 ### 7.1 SELinux 基础
 
-SELinux (Security-Enhanced Linux) 是 Android 的强制访问控制 (MAC) 系统：
+SELinux (Security-Enhanced Linux) 是 Android 的强制访问控制（MAC）系统：
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -1384,7 +1382,7 @@ permissive myservice;
 
 ### 8.1 项目 init.rc 结构
 
-本项目 (Amlogic S905X5) 的 init.rc 文件分布：
+本项目（Amlogic S905X5）的 `init.rc` 文件分布：
 
 ```
 device/amlogic/ross/
@@ -1512,7 +1510,7 @@ rps_flow_cnt=32768
 
 ### 9.1 创建自定义服务
 
-#### 步骤 1: 创建可执行文件
+#### 步骤 1：创建可执行文件
 
 ```cpp
 // vendor/mycompany/myservice/main.cpp
@@ -1550,7 +1548,7 @@ int main(int argc, char** argv) {
 }
 ```
 
-#### 步骤 2: 创建 Android.bp
+#### 步骤 2：创建 Android.bp
 
 ```json
 // vendor/mycompany/myservice/Android.bp
@@ -1567,7 +1565,7 @@ cc_binary {
 }
 ```
 
-#### 步骤 3: 创建 init.rc 配置
+#### 步骤 3：创建 init.rc 配置
 
 ```bash
 # vendor/mycompany/myservice/myservice.rc
@@ -1580,7 +1578,7 @@ service myservice /vendor/bin/myservice
     oneshot
 ```
 
-#### 步骤 4: 创建 SELinux 策略
+#### 步骤 4：创建 SELinux 策略
 
 ```
 # device/mycompany/sepolicy/vendor/file_contexts
@@ -1939,5 +1937,5 @@ adb shell setprop sys.powerctl reboot  # 重启
 
 ---
 
-> **文档版本**: v1.0
-> **最后更新**: 2025-12-12
+> **文档版本**：v1.0
+> **最后更新**：2025-12-12

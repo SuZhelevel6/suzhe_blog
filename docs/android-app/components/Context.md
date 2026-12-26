@@ -1,29 +1,36 @@
-# Context
+---
+title: 如何选择 Android Context
+description: 沿继承关系理解不同 Context 的作用域，排查持有页面引用造成的内存泄漏。
+date: 2025-12-14T14:43:16+08:00
+tags: [Context, 生命周期]
+---
 
-Context直译过来是“语境”，“上下文”，“环境”的意思。Context 是 Android 系统中用于访问应用程序环境全局信息的抽象类。它提供了访问应用资源、系统服务以及执行应用级操作的接口。
+# 如何选择 Android Context {#context}
+
+Context 直译过来是“语境”，“上下文”，“环境”的意思。Context 是 Android 系统中用于访问应用程序环境全局信息的抽象类。它提供了访问应用资源、系统服务以及执行应用级操作的接口。
 
 ## Context 的继承结构
 
-![QQ_1744871088336](assets/QQ_1744871088336.png)
+![Context、ContextWrapper 与各类组件的继承关系](assets/QQ_1744871088336.png)
 这里借用网上的一张图来解释，对其内容关心的朋友也可以查看源码：[ContextWrapper.java](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/content/ContextWrapper.java)、[ContextImpl.java](https://android.googlesource.com/platform/frameworks/base/+/master/core/java/android/app/ContextImpl.java)
 
 源代码的详解可以看：
-https://blog.csdn.net/u010347226/article/details/125812572
-https://juejin.cn/post/7382892803313188875#heading-6
+- [Context 源码解读（CSDN）](https://blog.csdn.net/u010347226/article/details/125812572)
+- [Context 实现笔记（掘金）](https://juejin.cn/post/7382892803313188875#heading-6)
 
 重点要关注的是：
-1. Activity、Applicantion、Service 都继承了Context，因此他们需要Context的时候都可以直接使用this
-2. 因为只有Activity需要指定主题，而Service和Application是不需要使用主题的。因此才有Actvity继承ContextThemeWrapper，而Service和Application直接继承ContextWrapper。
-3. Application、Activity、Service通过attach()调用父类ContextWrapper的attachBaseContext(), 从而设置父类成员变量 mBase 为 ContextImpl 对象。
+1. Activity、Applicantion、Service 都继承了 Context，因此他们需要 Context 的时候都可以直接使用 this
+2. 因为只有 Activity 需要指定主题，而 Service 和 Application 是不需要使用主题的。因此才有 Actvity 继承 ContextThemeWrapper，而 Service 和 Application 直接继承 ContextWrapper。
+3. Application、Activity、Service 通过 `attach()` 调用父类 ContextWrapper 的 attachBaseContext(), 从而设置父类成员变量 mBase 为 ContextImpl 对象。
 
 现在便可以搞清楚一个应用程序到底有多少个 Context：
 
-一个Application的基础还是有安卓四大组件构成的：
+一个 Application 的基础还是有安卓四大组件构成的：
 `Application = Activity + Service + Broadcast Receiver + Content Provider`
-因此一个应用的context个数就由其包含了多少个Activity和Service决定，并且最后再加上自己本身持有的context，即
+因此一个应用的 context 个数就由其包含了多少个 Activity 和 Service 决定，并且最后再加上自己本身持有的 context，即
 `应用Context数量 = Activity数 + Service数 + 1`
 
-## Context的获取和使用
+## Context 的获取和使用 {#context的获取和使用}
 
 ### 获取方式
 
@@ -38,12 +45,12 @@ https://juejin.cn/post/7382892803313188875#heading-6
 | **View Context**        | `val context = view.context`                 | 适用于 View 内部需要访问应用资源或执行操作的场景。                       |
 
 注意：
-* getApplication()只能在 Activity 和 Service 场景中调用
-* getApplicationContext()任意场景中通过 Context 对象皆可以调用
+* `getApplication()` 只能在 Activity 和 Service 场景中调用
+* `getApplicationContext()` 任意场景中通过 Context 对象皆可以调用
 
 ## 作用域
 
-| Context作用域 | Application | Activity | Service |
+| Context 作用域 | Application | Activity | Service |
 |---------------|-------------|----------|---------|
 | **Show a Dialog** | No          | YES      | NO      |
 | **Start an Activity** | 不推荐      | YES      | 不推荐  |

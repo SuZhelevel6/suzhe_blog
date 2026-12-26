@@ -1,10 +1,17 @@
-# ADB命令
+---
+title: ADB 命令手册
+description: 连接设备、管理应用、抓取日志，按任务查找常用的 ADB 命令和参数。
+date: 2025-12-14T14:43:16+08:00
+tags: [ADB, 调试]
+---
+
+# ADB 命令手册 {#adb命令}
 
 ADB，即 [Android Debug Bridge](https://developer.android.com/studio/command-line/adb.html)，它是 Android 开发/测试人员不可替代的强大工具，也是 Android 设备玩家的好玩具
 
-## **基本用法**
+## 基本用法
 
-### **命令语法**
+### 命令语法
 
 adb 命令的基本语法如下：
 
@@ -14,7 +21,7 @@ adb [-d|-e|-s <serialNumber>] <command>
 
 如果只有一个设备/模拟器连接时，可以省略掉 `[-d|-e|-s <serialNumber>]` 这一部分，直接使用 `adb <command>`。
 
-### **为命令指定目标设备**
+### 为命令指定目标设备
 
 如果有多个设备/模拟器连接，则需要为命令指定目标设备。
 
@@ -42,7 +49,7 @@ emulator-5554        device
 adb -s DEMO0001 shell wm size
 ```
 
-又如想给 `192.0.2.10:5555` 这个设备安装应用（*这种形式的 serialNumber 格式为* *`<IP>:<Port>`**，一般为无线连接的设备或 Genymotion 等第三方 Android 模拟器*）：
+例如，给 `192.0.2.10:5555` 对应的设备安装应用。无线设备或模拟器可能使用 `<IP>:<Port>` 形式的序列号。
 
 ```Plain
 adb -s 192.0.2.10:5555 install test.apk
@@ -50,7 +57,7 @@ adb -s 192.0.2.10:5555 install test.apk
 
 **遇到多设备/模拟器的情况均使用这几个参数为命令指定目标设备，下文中为简化描述，不再重复。**
 
-### **启动/停止**
+### 启动/停止
 
 启动 adb server 命令：
 
@@ -66,7 +73,7 @@ adb start-server
 adb kill-server
 ```
 
-### **查看** **adb** **版本**
+### 查看 adb 版本
 
 命令：
 
@@ -81,7 +88,7 @@ Android Debug Bridge version 1.0.36
 Revision 8f855a3d9b35-android
 ```
 
-### **以 root 权限运行 adbd**
+### 以 root 权限运行 adbd
 
 adb 的运行原理是 PC 端的 adb server 与手机端的守护进程 adbd 建立连接，然后 PC 端的 adb client 通过 adb server 转发命令，adbd 接收命令后解析运行。
 
@@ -105,7 +112,7 @@ restarting adbd as root
 
 相应地，如果要恢复 adbd 为非 root 权限的话，可以使用 `adb unroot` 命令。
 
-### **指定** **adb** **server 的网络****端口**
+### 指定 adb server 的网络端口 {#指定-adb-server-的网络-端口}
 
 命令：
 
@@ -115,9 +122,9 @@ adb -P <port> start-server
 
 默认端口为 5037。
 
-## **设备连接管理**
+## 设备连接管理
 
-### **查询已连接设备/模拟器**
+### 查询已连接设备/模拟器
 
 命令：
 
@@ -140,32 +147,34 @@ emulator-5554        device
 - `device` —— 设备已连接。注意这个状态并不能标识 Android 系统已经完全启动和可操作，在设备启动过程中设备实例就可连接到 adb，但启动完毕后系统才处于可操作状态。
 - `no device` —— 没有设备/模拟器连接。
 
-以上输出显示当前已经连接了三台设备/模拟器，`DEMO0001`、`emulator-5554` 和 `192.0.2.10:5555` 分别是它们的 SN。从 `emulator-5554` 这个名字可以看出它是一个 Android 模拟器，而 `192.0.2.10:5555` 这种形为 `<IP>:<Port>` 的 serialNumber 一般是无线连接的设备或 Genymotion 等第三方 Android 模拟器。
+以上输出显示当前已经连接了三台设备/模拟器，`DEMO0001`、`emulator-5554` 和 `192.0.2.10:5555` 分别是它们的 SN。
+
+从 `emulator-5554` 这个名字可以看出它是一个 Android 模拟器，而 `192.0.2.10:5555` 这种形为 `<IP>:<Port>` 的 serialNumber 一般是无线连接的设备或 Genymotion 等第三方 Android 模拟器。
 
 常见异常输出：
 
 1. 没有设备/模拟器连接成功。`List of devices attached`
 2. 设备/模拟器未连接到 adb 或无响应。`List of devices attached DEMO0001 offline`
 
-### **USB** **连接**
+### USB 连接
 
 通过 USB 连接来正常使用 adb 需要保证几点：
 
 1. 硬件状态正常。包括 Android 设备处于正常开机状态，USB 连接线和各种接口完好。
 2. Android 设备的开发者选项和 USB 调试模式已开启。可以到「设置」-「开发者选项」-「Android 调试」查看。如果在设置里找不到开发者选项，那需要通过一个彩蛋来让它显示出来：在「设置」-「关于手机」连续点击「版本号」7 次。
 3. 设备驱动状态正常。这一点貌似在 Linux 和 Mac OS X 下不用操心，在 Windows 下有可能遇到需要安装驱动的情况，确认这一点可以右键「计算机」-「属性」，到「设备管理器」里查看相关设备上是否有黄色感叹号或问号，如果没有就说明驱动状态已经好了。否则可以下载一个手机助手类程序来安装驱动先。
-4. 通过 USB 线连接好电脑和设备后确认状态。`adb devices `如果能看到`xxxxxx device `说明连接成功。
+4. 通过 USB 线连接好电脑和设备后确认状态。`adb devices ` 如果能看到 `xxxxxx device ` 说明连接成功。
 
-### **无线连接（Android11 及以上）**
+### 无线连接（Android 11 及以上） {#无线连接-android11-及以上}
 
-Android 11 及更高版本支持使用 Android 调试桥 (adb) 从工作站以无线方式部署和调试应用。例如，您可以将可调试应用部署到多台远程设备，而无需通过 USB 实际连接设备。这样就可以避免常见的 USB 连接问题，例如驱动程序安装方面的问题。
+Android 11 及更高版本支持使用 Android 调试桥（adb）从工作站以无线方式部署和调试应用。例如，您可以将可调试应用部署到多台远程设备，而无需通过 USB 实际连接设备。这样就可以避免常见的 USB 连接问题，例如驱动程序安装方面的问题。
 
 [官方文档](https://developer.android.com/studio/command-line/adb?hl=zh_cn#connect-to-a-device-over-wi-fi-android-11+)
 
 操作步骤：
 
-1. 更新到最新版本的 [SDK 平台工具](https://developer.android.com/studio/releases/platform-tools?hl=zh_cn)(至少30.0.0)。
-2. 将 Android 设备与要运行 adb 的电脑连接到同一个局域网，比如连到同一个 WiFi。
+1. 更新到最新版本的 [SDK 平台工具](https://developer.android.com/studio/releases/platform-tools?hl=zh_cn)（至少 30.0.0）。
+2. 将 Android 设备与要运行 adb 的电脑连接到同一个局域网，比如连到同一个 Wi-Fi。
 3. 在开发者选项中启用**无线调试**。
 4. 在询问要允许在此网络上进行无线调试吗？的对话框中，点击允许。
 5. 选择使用配对码配对设备，使用弹窗中的 IP 地址和端口号。
@@ -174,32 +183,32 @@ Android 11 及更高版本支持使用 Android 调试桥 (adb) 从工作站以�
   adb pair ipaddr:port
 ```
 
-1. 提示`Enter pairing code: `时输入弹窗中的配对码，成功后会显示`Successfully paired to ...`。
-2. 使用无线调试下的 **IP** **地址和****端口**。
+1. 提示 `Enter pairing code: ` 时输入弹窗中的配对码，成功后会显示 `Successfully paired to ...`。
+2. 使用无线调试下的 **IP** **地址和端口**。
 
 ```Perl
   adb connect ipaddr:port
 ```
 
-1. 确认连接状态。`adb devices `如果能看到`ipaddr:port device`
+1. 确认连接状态。`adb devices ` 如果能看到 `ipaddr:port device`
 
 说明连接成功。
 
-### **无线连接（需要借助** **USB** **线）**
+### 无线连接（需要借助 USB 线）
 
 除了可以通过 USB 连接设备与电脑来使用 adb，也可以通过无线连接——虽然连接过程中也有需要使用 USB 的步骤，但是连接成功之后你的设备就可以在一定范围内摆脱 USB 连接线的限制啦！
 
 操作步骤：
 
-1. 将 Android 设备与要运行 adb 的电脑连接到同一个局域网，比如连到同一个 WiFi。
+1. 将 Android 设备与要运行 adb 的电脑连接到同一个局域网，比如连到同一个 Wi-Fi。
 2. 将设备与电脑通过 USB 线连接。应确保连接成功（可运行 `adb devices` 看是否能列出该设备）。
 3. 让设备在 5555 端口监听 TCP/IP 连接：`adb tcpip 5555`
 4. 断开 USB 连接。
-5. 找到设备的 IP 地址。一般能在「设置」-「关于手机」-「状态信息」-「IP地址」找到，也可以使用下文里 [查看设备信息 – IP 地址](https://mazhuang.org/awesome-adb/#ip-地址) 一节里的方法用 adb 命令来查看。
-6. 通过 IP 地址连接设备。`adb connect <device-ip-address> `这里的 `<device-ip-address>` 就是上一步中找到的设备 IP 地址。
-7. 确认连接状态。`adb devices `如果能看到`<device-ip-address>:5555 device `说明连接成功。
+5. 找到设备的 IP 地址。一般能在「设置」-「关于手机」-「状态信息」-「IP 地址」找到，也可以使用下文里 [查看设备信息 – IP 地址](https://mazhuang.org/awesome-adb/#ip-地址) 一节里的方法用 adb 命令来查看。
+6. 通过 IP 地址连接设备。`adb connect <device-ip-address> ` 这里的 `<device-ip-address>` 就是上一步中找到的设备 IP 地址。
+7. 确认连接状态。`adb devices ` 如果能看到 `<device-ip-address>:5555 device ` 说明连接成功。
 
-如果连接不了，请确认 Android 设备与电脑是连接到了同一个 WiFi，然后再次执行 `adb connect <device-ip-address>` 那一步；
+如果连接不了，请确认 Android 设备与电脑是连接到了同一个 Wi-Fi，然后再次执行 `adb connect <device-ip-address>` 那一步；
 
 如果还是不行的话，通过 `adb kill-server` 重新启动 adb 然后从头再来一次试试。
 
@@ -211,7 +220,7 @@ Android 11 及更高版本支持使用 Android 调试桥 (adb) 从工作站以�
 adb disconnect <device-ip-address>
 ```
 
-### **无线连接（无需借助** **USB** **线）**
+### 无线连接（无需借助 USB 线）
 
 **注：需要 root 权限。**
 
@@ -220,10 +229,10 @@ adb disconnect <device-ip-address>
 既然我们想要实现无线连接，那能不能所有步骤下来都是无线的呢？答案是能的。
 
 1. 在 Android 设备上安装一个终端模拟器。已经安装过的设备可以跳过此步。我使用的终端模拟器下载地址是：[Terminal Emulator for Android Downloads](https://jackpal.github.io/Android-Terminal-Emulator/)
-2. 将 Android 设备与要运行 adb 的电脑连接到同一个局域网，比如连到同一个 WiFi。
+2. 将 Android 设备与要运行 adb 的电脑连接到同一个局域网，比如连到同一个 Wi-Fi。
 3. 打开 Android 设备上的终端模拟器，在里面依次运行命令：`su setprop service.adb.tcp.port 5555`
-4. 找到 Android 设备的 IP 地址。一般能在「设置」-「关于手机」-「状态信息」-「IP地址」找到，也可以使用下文里 [查看设备信息 – IP 地址](https://mazhuang.org/awesome-adb/#ip-地址) 一节里的方法用 adb 命令来查看。
-5. 在电脑上通过 adb 和 IP 地址连接 Android 设备。`adb connect <device-ip-address> `这里的 `<device-ip-address>` 就是上一步中找到的设备 IP 地址。如果能看到 `connected to <device-ip-address>:5555` 这样的输出则表示连接成功。
+4. 找到 Android 设备的 IP 地址。一般能在「设置」-「关于手机」-「状态信息」-「IP 地址」找到，也可以使用下文里 [查看设备信息 – IP 地址](https://mazhuang.org/awesome-adb/#ip-地址) 一节里的方法用 adb 命令来查看。
+5. 在电脑上通过 adb 和 IP 地址连接 Android 设备。`adb connect <device-ip-address> ` 这里的 `<device-ip-address>` 就是上一步中找到的设备 IP 地址。如果能看到 `connected to <device-ip-address>:5555` 这样的输出则表示连接成功。
 
 *节注一：*
 
@@ -240,9 +249,9 @@ stop adbd
 start adbd
 ```
 
-## **应用管理**
+## 应用管理
 
-### **查看应用列表**
+### 查看应用列表
 
 查看应用列表的基本命令格式是
 
@@ -255,7 +264,7 @@ adb shell pm list packages [-f] [-d] [-e] [-s] [-3] [-i] [-u] [--user USER_ID] [
 | 参数     | 显示列表                 |
 | -------- | ------------------------ |
 | 无       | 所有应用                 |
-| -f       | 显示应用关联的 apk 文件  |
+| -f       | 显示应用关联的 APK 文件  |
 | -d       | 只显示 disabled 的应用   |
 | -e       | 只显示 enabled 的应用    |
 | -s       | 只显示系统应用           |
@@ -264,7 +273,7 @@ adb shell pm list packages [-f] [-d] [-e] [-s] [-3] [-i] [-u] [--user USER_ID] [
 | -u       | 包含已卸载应用           |
 | `<FILTER>` | 包名包含 `<`FILTER>` 字符串 |
 
-#### **所有应用**
+#### 所有应用
 
 命令：
 
@@ -290,7 +299,7 @@ package:com.android.externalstorage
 ...
 ```
 
-#### **系统应用**
+#### 系统应用
 
 命令：
 
@@ -298,7 +307,7 @@ package:com.android.externalstorage
 adb shell pm list packages -s
 ```
 
-#### **第三方应用**
+#### 第三方应用
 
 命令：
 
@@ -306,7 +315,7 @@ adb shell pm list packages -s
 adb shell pm list packages -3
 ```
 
-#### **包名包含某字符串的应用**
+#### 包名包含某字符串的应用
 
 例如，查看包名包含字符串 `example` 的应用列表：
 
@@ -320,7 +329,7 @@ adb shell pm list packages example
 adb shell pm list packages | grep example
 ```
 
-### **安装 APK**
+### 安装 APK
 
 命令格式：
 
@@ -340,7 +349,7 @@ adb install [-lrtsdg] <path_to_apk>
 | -s                  | 将应用安装到 sdcard                                          |
 | -d                  | 允许降级覆盖安装                                             |
 | -g                  | 授予所有运行时权限                                           |
-| –abi abi-identifier | 为特定 ABI 强制安装 apk，abi-identifier 可以是 armeabi-v7a、arm64-v8a、v86、x86_64 等 |
+| –abi abi-identifier | 为特定 ABI 强制安装 APK，abi-identifier 可以是 armeabi-v7a、arm64-v8a、v86、x86_64 等 |
 
 运行命令后如果见到类似如下输出（状态为 `Success`）代表安装成功：
 
@@ -350,7 +359,7 @@ adb install [-lrtsdg] <path_to_apk>
 Success
 ```
 
-上面是当前最新版 v1.0.36 的 adb 的输出，会显示 push apk 文件到手机的进度百分比。
+上面是当前最新版 v1.0.36 的 adb 的输出，会显示 push APK 文件到手机的进度百分比。
 
 使用旧版本 adb 的输出则是这样的：
 
@@ -389,8 +398,8 @@ Failure [INSTALL_FAILED_ALREADY_EXISTS]
 | INSTALL_FAILED_TEST_ONLY                                     | 应用是 test-only 的，但安装时没有指定 -t 参数                |                                                              |
 | INSTALL_FAILED_CPU_ABI_INCOMPATIBLE                          | 包含不兼容设备 CPU 应用程序二进制接口的 native code          |                                                              |
 | INSTALL_FAILED_MISSING_FEATURE                               | 应用使用了设备不可用的功能                                   |                                                              |
-| INSTALL_FAILED_CONTAINER_ERROR                               | 1. sdcard 访问失败; 2. 应用签名与 ROM 签名一致，被当作内置应用。 | 1. 确认 sdcard 可用，或者安装到内置存储; 2. 打包时不与 ROM 使用相同签名。 |
-| INSTALL_FAILED_INVALID_INSTALL_LOCATION                      | 1. 不能安装到指定位置; 2. 应用签名与 ROM 签名一致，被当作内置应用。 | 1. 切换安装位置，添加或删除 -s 参数; 2. 打包时不与 ROM 使用相同签名。 |
+| INSTALL_FAILED_CONTAINER_ERROR                               | 1. sdcard 访问失败；2. 应用签名与 ROM 签名一致，被当作内置应用。 | 1. 确认 sdcard 可用，或者安装到内置存储；2. 打包时不与 ROM 使用相同签名。 |
+| INSTALL_FAILED_INVALID_INSTALL_LOCATION                      | 1. 不能安装到指定位置；2. 应用签名与 ROM 签名一致，被当作内置应用。 | 1. 切换安装位置，添加或删除 -s 参数；2. 打包时不与 ROM 使用相同签名。 |
 | INSTALL_FAILED_MEDIA_UNAVAILABLE                             | 安装位置不可用                                               | 一般为 sdcard，确认 sdcard 可用或安装到内置存储              |
 | INSTALL_FAILED_VERIFICATION_TIMEOUT                          | 验证安装包超时                                               |                                                              |
 | INSTALL_FAILED_VERIFICATION_FAILURE                          | 验证安装包失败                                               |                                                              |
@@ -409,7 +418,7 @@ Failure [INSTALL_FAILED_ALREADY_EXISTS]
 | INSTALL_PARSE_FAILED_MANIFEST_MALFORMED                      | 解析 manifest 文件时遇到结构性错误                           |                                                              |
 | INSTALL_PARSE_FAILED_MANIFEST_EMPTY                          | 在 manifest 文件里找不到找可操作标签（instrumentation 或 application） |                                                              |
 | INSTALL_FAILED_INTERNAL_ERROR                                | 因系统问题安装失败                                           |                                                              |
-| INSTALL_FAILED_USER_RESTRICTED                               | 用户被限制安装应用                                           | 在开发者选项里将「USB安装」打开，如果已经打开了，那先关闭再打开。 |
+| INSTALL_FAILED_USER_RESTRICTED                               | 用户被限制安装应用                                           | 在开发者选项里将「USB 安装」打开，如果已经打开了，那先关闭再打开。 |
 | INSTALL_FAILED_DUPLICATE_PERMISSION                          | 应用尝试定义一个已经存在的权限名称                           |                                                              |
 | INSTALL_FAILED_NO_MATCHING_ABIS                              | 应用包含设备的应用程序二进制接口不支持的 native code         |                                                              |
 | INSTALL_CANCELED_BY_USER                                     | 应用安装需要在设备上确认，但未操作设备或点了取消             | 在设备上同意安装                                             |
@@ -432,13 +441,13 @@ Failure [INSTALL_FAILED_ALREADY_EXISTS]
 
 `adb install` 实际是分三步完成：
 
-1. push apk 文件到 /data/local/tmp。
+1. push APK 文件到 `/data/local/tmp`。
 2. 调用 pm install 安装。
-3. 删除 /data/local/tmp 下的对应 apk 文件。
+3. 删除 `/data/local/tmp` 下的对应 APK 文件。
 
 所以，必要的时候也可以根据这个步骤，手动分步执行安装过程。
 
-### **卸载应用**
+### 卸载应用
 
 命令：
 
@@ -458,7 +467,7 @@ adb uninstall com.example.demo
 
 这会卸载示例应用。
 
-### **清除应用数据与缓存**
+### 清除应用数据与缓存
 
 命令：
 
@@ -476,7 +485,7 @@ adb shell pm clear com.example.demo
 
 这会清除示例应用的数据和缓存。
 
-### **查看前台 Activity**
+### 查看前台 Activity
 
 命令：
 
@@ -492,9 +501,9 @@ mResumedActivity: ActivityRecord{8079d7e u0 com.cyanogenmod.trebuchet/com.androi
 
 其中的 `com.cyanogenmod.trebuchet/com.android.launcher3.Launcher` 就是当前处于前台的 Activity。
 
-*在 Windows 下以上命令可能不可用，可以尝试* *`adb shell dumpsys activity activities | findstr mResumedActivity`* *或* *`adb shell "dumpsys activity activities | grep mResumedActivity"`**。*
+在 Windows 上，可以尝试 `adb shell dumpsys activity activities | findstr mResumedActivity`，或者让设备执行过滤命令 `adb shell "dumpsys activity activities | grep mResumedActivity"`。
 
-### **查看正在运行的 Services**
+### 查看正在运行的 Services
 
 命令：
 
@@ -506,7 +515,7 @@ adb shell dumpsys activity services [<packagename>]
 
 例如，运行 `adb shell dumpsys activity services com.example.reader` 可以查看示例应用正在运行的服务。
 
-### **查看应用详细信息**
+### 查看应用详细信息
 
 命令：
 
@@ -553,9 +562,9 @@ Dexopt state:
       path: /data/app/com.example.reader-1/base.apk
 ```
 
-### **查看应用安装路径**
+### 查看应用安装路径
 
-命令:
+命令：
 
 ```Lua
 adb shell pm path <PACKAGE>
@@ -568,7 +577,7 @@ adb shell pm path com.example.reader
 package:/data/app/com.example.reader-1/base.apk
 ```
 
-## **与应用交互**
+## 与应用交互
 
 主要是使用 `am <command>` 命令，常用的 `<command>` 如下：
 
@@ -604,9 +613,9 @@ package:/data/app/com.example.reader-1/base.apk
 | --eia `<EXTRA_KEY> <EXTRA_INT_VALUE>[,<EXTRA_INT_VALUE...]`   | integer 数组           |
 | --ela `<EXTRA_KEY> <EXTRA_LONG_VALUE>[,<EXTRA_LONG_VALUE...]` | long 数组              |
 
-### **启动应用/ 调起 Activity**
+### 启动应用/ 调起 Activity
 
-指定Activity名称启动
+指定 Activity 名称启动
 
 命令格式：
 
@@ -628,7 +637,7 @@ adb shell am start -n com.example.timer/.MainActivity --es "toast" "hello, world
 
 表示调起 `com.example.timer/.MainActivity` 并传给它 string 数据键值对 `toast - hello, world`。
 
-不指定Activity名称启动（启动主Activity）
+不指定 Activity 名称启动（启动主 Activity）
 
 命令格式：
 
@@ -644,7 +653,7 @@ adb shell monkey -p com.tencent.mm -c android.intent.category.LAUNCHER 1
 
 表示调起微信主界面。
 
-### **调起 Service**
+### 调起 Service
 
 命令格式：
 
@@ -666,7 +675,7 @@ adb shell am startservice -n com.tencent.mm/.plugin.accountsync.model.AccountAut
 adb shell am startservice -n com.android.systemui/.SystemUIService
 ```
 
-### **停止 Service**
+### 停止 Service
 
 命令格式：
 
@@ -674,7 +683,7 @@ adb shell am startservice -n com.android.systemui/.SystemUIService
 adb shell am stopservice [options] <INTENT>
 ```
 
-### **发送广播**
+### 发送广播
 
 命令格式：
 
@@ -711,8 +720,8 @@ adb shell am broadcast -a android.intent.action.BOOT_COMPLETED -n com.example.ti
 | android.intent.action.DEVICE_STORAGE_LOW                   | 存储空间过低                                  |
 | android.intent.action.DEVICE_STORAGE_OK                    | 存储空间恢复                                  |
 | android.intent.action.PACKAGE_ADDED                        | 安装了新的应用                                |
-| [android.net](http://android.net).wifi.STATE_CHANGE        | WiFi 连接状态发生变化                         |
-| [android.net](http://android.net).wifi.WIFI_STATE_CHANGED  | WiFi 状态变为启用/关闭/正在启动/正在关闭/未知 |
+| [android.net](http://android.net).wifi.STATE_CHANGE        | Wi-Fi 连接状态发生变化                         |
+| [android.net](http://android.net).wifi.WIFI_STATE_CHANGED  | Wi-Fi 状态变为启用/关闭/正在启动/正在关闭/未知 |
 | android.intent.action.BATTERY_CHANGED                      | 电池电量发生变化                              |
 | android.intent.action.INPUT_METHOD_CHANGED                 | 系统输入法发生变化                            |
 | android.intent.action.ACTION_POWER_CONNECTED               | 外部电源连接                                  |
@@ -727,7 +736,7 @@ adb shell am broadcast -a android.intent.action.BOOT_COMPLETED -n com.example.ti
 
 *（以上广播均可使用* *adb* *触发）*
 
-### **强制停止应用**
+### 强制停止应用
 
 命令：
 
@@ -743,7 +752,7 @@ adb shell am force-stop com.example.demo
 
 这会强制停止示例应用的进程和服务。
 
-### **收紧****内存**
+### 收紧内存 {#收紧-内存}
 
 命令：
 
@@ -751,7 +760,7 @@ adb shell am force-stop com.example.demo
 adb shell am send-trim-memory  <pid> <level>
 ```
 
-pid: 进程 ID level: HIDDEN、RUNNING_MODERATE、BACKGROUND、 RUNNING_LOW、MODERATE、RUNNING_CRITICAL、COMPLETE
+pid：进程 ID level: HIDDEN、RUNNING_MODERATE、BACKGROUND、RUNNING_LOW、MODERATE、RUNNING_CRITICAL、COMPLETE
 
 命令示例：
 
@@ -761,9 +770,9 @@ adb shell am send-trim-memory 12345 RUNNING_LOW
 
 表示向 pid=12345 的进程，发出 level=RUNNING_LOW 的收紧内存命令。
 
-## **文件管理**
+## 文件管理
 
-### **复制设备里的文件到电脑**
+### 复制设备里的文件到电脑
 
 命令：
 
@@ -781,7 +790,7 @@ adb pull /sdcard/sr.mp4 ~/tmp/
 
 *小技巧：*设备上的文件路径可能需要 root 权限才能访问，如果你的设备已经 root 过，可以先使用 `adb shell` 和 `su` 命令在 adb shell 里获取 root 权限后，先 `cp /path/on/device /sdcard/filename` 将文件复制到 sdcard，然后 `adb pull /sdcard/filename /path/on/pc`。
 
-### **复制电脑里的文件到设备**
+### 复制电脑里的文件到设备
 
 命令：
 
@@ -797,7 +806,7 @@ adb push ~/sr.mp4 /sdcard/
 
 *小技巧：*设备上的文件路径普通权限可能无法直接写入，如果你的设备已经 root 过，可以先 `adb push /path/on/pc /sdcard/filename`，然后 `adb shell` 和 `su` 在 adb shell 里获取 root 权限后，`cp /sdcard/filename /path/on/device`。
 
-## **模拟按键/输入**
+## 模拟按键/输入
 
 在 `adb shell` 里有个很实用的命令叫 `input`，通过它可以做一些有趣的事情。
 
@@ -864,7 +873,7 @@ The commands and default sources are:
 
 下面是 `input` 命令的一些用法举例。
 
-### **电源键**
+### 电源键
 
 命令：
 
@@ -874,7 +883,7 @@ adb shell input keyevent 26
 
 执行效果相当于按电源键。
 
-### **菜单键**
+### 菜单键
 
 命令：
 
@@ -882,7 +891,7 @@ adb shell input keyevent 26
 adb shell input keyevent 82
 ```
 
-### **HOME 键**
+### HOME 键
 
 命令：
 
@@ -890,7 +899,7 @@ adb shell input keyevent 82
 adb shell input keyevent 3
 ```
 
-### **返回键**
+### 返回键
 
 命令：
 
@@ -898,7 +907,7 @@ adb shell input keyevent 3
 adb shell input keyevent 4
 ```
 
-### **音量控制**
+### 音量控制
 
 增加音量：
 
@@ -918,7 +927,7 @@ adb shell input keyevent 25
 adb shell input keyevent 164
 ```
 
-### **媒体控制**
+### 媒体控制
 
 播放/暂停：
 
@@ -956,7 +965,7 @@ adb shell input keyevent 126
 adb shell input keyevent 127
 ```
 
-### **点亮/熄灭屏幕**
+### 点亮/熄灭屏幕
 
 可以通过上文讲述过的模拟电源键来切换点亮和熄灭屏幕，但如果明确地想要点亮或者熄灭屏幕，那可以使用如下方法。
 
@@ -972,7 +981,7 @@ adb shell input keyevent 224
 adb shell input keyevent 223
 ```
 
-### **滑动解锁**
+### 滑动解锁
 
 如果锁屏没有密码，是通过滑动手势解锁，那么可以通过 `input swipe` 来解锁。
 
@@ -982,9 +991,9 @@ adb shell input keyevent 223
 adb shell input swipe 300 1000 300 500
 ```
 
-参数 `300 1000 300 500` 分别表示`起始点x坐标 起始点y坐标 结束点x坐标 结束点y坐标`。
+参数 `300 1000 300 500` 分别表示 `起始点x坐标 起始点y坐标 结束点x坐标 结束点y坐标`。
 
-### **输入文本**
+### 输入文本
 
 在焦点处于某文本框时，可以通过 `input` 命令来输入文本。
 
@@ -996,11 +1005,11 @@ adb shell input text hello
 
 现在 `hello` 出现在文本框了。
 
-## **查看日志**
+## 查看日志
 
 Android 系统的日志分为两部分，底层的 Linux 内核日志输出到 /proc/kmsg，Android 的日志输出到 /dev/log。
 
-### **Android 日志**
+### Android 日志
 
 命令格式：
 
@@ -1010,7 +1019,7 @@ Android 系统的日志分为两部分，底层的 Linux 内核日志输出到 /
 
 常用用法列举如下：
 
-#### **按级别过滤日志**
+#### 按级别过滤日志
 
 Android 的日志分为如下几个优先级（priority）：
 
@@ -1034,7 +1043,7 @@ adb logcat *:W
 
 （**注：** 在 macOS 下需要给 `*:W` 这样以 `*` 作为 tag 的参数加双引号，如 `adb logcat "*:W"`，不然会报错 `no matches found: *:W`。）
 
-#### **按 tag 和级别过滤日志**
+#### 按 tag 和级别过滤日志
 
 `<filter-spec>` 可以由多个 `<tag>[:priority]` 组成。
 
@@ -1046,19 +1055,19 @@ adb logcat ActivityManager:I MyApp:D *:S
 
 表示输出 tag `ActivityManager` 的 Info 以上级别日志，输出 tag `MyApp` 的 Debug 以上级别日志，及其它 tag 的 Silent 级别日志（即屏蔽其它 tag 日志）。
 
-#### **日志格式**
+#### 日志格式
 
 可以用 `adb logcat -v <format>` 选项指定日志输出格式。
 
 日志支持按以下几种 `<format>`：
 
-- brief默认格式。格式为：`<priority>/<tag>`**`(`**`<pid>`**`)`**`: <message> `示例：`D/HeadsetStateMachine`**`(`**` 1785`**`)`**`: Disconnected process message: 10, size: 0`
-- process格式为：`<priority>`**`(`**`<pid>`**`)`**` <message> `示例：`D`**`(`**` 1785`**`)`**` Disconnected process message: 10, size: 0 `**`(`**`HeadsetStateMachine`**`)`**
-- tag格式为：`<priority>/<tag>: <message> `示例：`D/HeadsetStateMachine: Disconnected process message: 10, size: 0`
-- raw格式为：`<message> `示例：`Disconnected process message: 10, size: 0`
-- time格式为：`<datetime> <priority>/<tag>`**`(`**`<pid>`**`)`**`: <message> `示例：`08-28 22:39:39.974 D/HeadsetStateMachine`**`(`**` 1785`**`)`**`: Disconnected process message: 10, size: 0`
-- threadtime格式为：`<datetime> <pid> <tid> <priority> <tag>: <message> `示例：`08-28 22:39:39.974 1785 1832 D HeadsetStateMachine: Disconnected process message: 10, size: 0`
-- long格式为：**`[`**` <datetime> <pid>:<tid> <priority>/<tag> `**`]`**` <message> `示例：**`[`**` 08-28 22:39:39.974 1785: 1832 D/HeadsetStateMachine `**`]`**` Disconnected process message: 10, size: 0`
+- brief 默认格式。格式为：`<priority>/<tag>`**`(`**`<pid>`**`)`**`: <message> ` 示例：`D/HeadsetStateMachine`**`(`**` 1785`**`)`**`: Disconnected process message: 10, size: 0`
+- process 格式为：`<priority>`**`(`**`<pid>`**`)`**` <message> ` 示例：`D`**`(`**` 1785`**`)`**` Disconnected process message: 10, size: 0 `**`(`**`HeadsetStateMachine`**`)`**
+- tag 格式为：`<priority>/<tag>: <message> ` 示例：`D/HeadsetStateMachine: Disconnected process message: 10, size: 0`
+- raw 格式为：`<message> ` 示例：`Disconnected process message: 10, size: 0`
+- time 格式为：`<datetime> <priority>/<tag>`**`(`**`<pid>`**`)`**`: <message> ` 示例：`08-28 22:39:39.974 D/HeadsetStateMachine`**`(`**` 1785`**`)`**`: Disconnected process message: 10, size: 0`
+- threadtime 格式为：`<datetime> <pid> <tid> <priority> <tag>: <message> ` 示例：`08-28 22:39:39.974 1785 1832 D HeadsetStateMachine: Disconnected process message: 10, size: 0`
+- long 格式为：**`[`**` <datetime> <pid>:<tid> <priority>/<tag> `**`]`**` <message> ` 示例：**`[`**` 08-28 22:39:39.974 1785: 1832 D/HeadsetStateMachine `**`]`**` Disconnected process message: 10, size: 0`
 
 指定格式可与上面的过滤同时使用。比如：
 
@@ -1066,13 +1075,13 @@ adb logcat ActivityManager:I MyApp:D *:S
 adb logcat -v long ActivityManager:I *:S
 ```
 
-#### **清空日志**
+#### 清空日志
 
 ```R
 adb logcat -c
 ```
 
-### **内核日志**
+### 内核日志
 
 命令：
 
@@ -1090,9 +1099,9 @@ adb shell dmesg
 
 通过内核日志我们可以做一些事情，比如衡量内核启动时间，在系统启动完毕后的内核日志里找到 `Freeing init memory` 那一行前面的时间就是。
 
-## **查看设备信息**
+## 查看设备信息
 
-### **型号**
+### 型号
 
 命令：
 
@@ -1106,7 +1115,7 @@ adb shell getprop ro.product.model
 Nexus 5
 ```
 
-### **电池状况**
+### 电池状况
 
 命令：
 
@@ -1122,7 +1131,7 @@ Current Battery Service state:AC powered: falseUSB powered: trueWireless powered
 
 其中 `scale` 代表最大电量，`level` 代表当前电量。上面的输出表示还剩下 44% 的电量。
 
-### **屏幕分辨率**
+### 屏幕分辨率
 
 命令：
 
@@ -1146,7 +1155,7 @@ Physical size: 1080x1920Override size: 480x1024
 
 表明设备的屏幕分辨率原本是 1080px * 1920px，当前被修改为 480px * 1024px。
 
-### **屏幕密度**
+### 屏幕密度
 
 命令：
 
@@ -1170,7 +1179,7 @@ Physical density: 480Override density: 160
 
 表明设备的屏幕密度原来是 480dpi，当前被修改为 160dpi。
 
-### **显示屏参数**
+### 显示屏参数
 
 命令：
 
@@ -1189,7 +1198,7 @@ WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)
 
 其中 `mDisplayId` 为 显示屏编号，`init` 是初始分辨率和屏幕密度，`app` 的高度比 `init` 里的要小，表示屏幕底部有虚拟按键，高度为 1920 – 1794 = 126px 合 42dp。
 
-### **android_id**
+### android_id
 
 命令：
 
@@ -1203,7 +1212,7 @@ adb shell settings get secure android_id
 abcd********1234
 ```
 
-### **IMEI**
+### IMEI
 
 在 Android 4.4 及以下版本可通过如下命令获取 IMEI：
 
@@ -1233,7 +1242,7 @@ service call iphonesubinfo 1
 
 参考：[adb shell dumpsys iphonesubinfo not working since Android 5.0 Lollipop](http://stackoverflow.com/questions/27002663/adb-shell-dumpsys-iphonesubinfo-not-working-since-android-5-0-lollipop)
 
-### **Android 系统版本**
+### Android 系统版本
 
 命令：
 
@@ -1247,9 +1256,9 @@ adb shell getprop ro.build.version.release
 5.0.2
 ```
 
-### **IP** **地址**
+### IP 地址
 
-每次想知道设备的 IP 地址的时候都得「设置」-「关于手机」-「状态信息」-「IP地址」很烦对不对？通过 adb 可以方便地查看。
+每次想知道设备的 IP 地址的时候都得「设置」-「关于手机」-「状态信息」-「IP 地址」很烦对不对？通过 adb 可以方便地查看。
 
 命令：
 
@@ -1266,7 +1275,7 @@ inet addr:192.0.2.10  Mask:255.255.255.0
 
 这里的 `127.0.0.1` 是回环地址，`192.0.2.10` 是示例设备的网络地址。
 
-在有的设备上这个命令没有输出，如果设备连着 WiFi，可以使用如下命令来查看局域网 IP：
+在有的设备上这个命令没有输出，如果设备连着 Wi-Fi，可以使用如下命令来查看局域网 IP：
 
 ```Plain
 adb shell ifconfig wlan0
@@ -1303,7 +1312,7 @@ rmnet0   DOWN   0.0.0.0/0        0x00001002   00:00:00:00:00:00
 
 可以看到网络连接名称、启用状态、IP 地址和 Mac 地址等信息。
 
-### **Mac** **地址**
+### Mac 地址
 
 命令：
 
@@ -1319,7 +1328,7 @@ adb shell cat /sys/class/net/wlan0/address
 
 这查看的是局域网 Mac 地址，移动网络或其它连接的信息可以通过前面的小节「IP 地址」里提到的 `adb shell netcfg` 命令来查看。
 
-### **CPU** **信息**
+### CPU 信息
 
 命令：
 
@@ -1341,7 +1350,7 @@ Hardware        : Qualcomm MSM 8974 HAMMERHEAD (Flattened Device Tree)
 
 示例中硬件型号为 `Qualcomm MSM 8974`，处理器编号为 0 到 3，共四个逻辑处理器，架构为 ARMv7。
 
-### **内存****信息**
+### 内存信息 {#内存-信息}
 
 命令：
 
@@ -1357,7 +1366,7 @@ MemTotal:        1027424 kBMemFree:          486564 kBBuffers:           15224 k
 
 其中，`MemTotal` 就是设备的总内存，`MemFree` 是当前空闲内存。
 
-### **更多硬件与系统属性**
+### 更多硬件与系统属性
 
 设备的更多硬件与系统属性可以通过如下命令查看：
 
@@ -1398,13 +1407,13 @@ ro.product.cpu.abi=armeabi-v7a
 ro.product.cpu.abi2=armeabi
 ```
 
-## **修改设置**
+## 修改设置
 
 **注：** 修改设置之后，运行恢复命令有可能显示仍然不太正常，可以运行 `adb reboot` 重启设备，或手动重启。
 
 修改设置的原理主要是通过 settings 命令修改 /data/data/com.android.providers.settings/databases/settings.db 里存放的设置值。
 
-### **分辨率**
+### 分辨率
 
 命令：
 
@@ -1420,7 +1429,7 @@ adb shell wm size 480x1024
 adb shell wm size reset
 ```
 
-### **屏幕密度**
+### 屏幕密度
 
 命令：
 
@@ -1436,7 +1445,7 @@ adb shell wm density 160
 adb shell wm density reset
 ```
 
-### **显示区域**
+### 显示区域
 
 命令：
 
@@ -1452,7 +1461,7 @@ adb shell wm overscan 0,0,0,200
 adb shell wm overscan reset
 ```
 
-### **关闭** **USB** **调试模式**
+### 关闭 USB 调试模式
 
 命令：
 
@@ -1466,7 +1475,7 @@ adb shell settings put global adb_enabled 0
 
 去设备上手动恢复吧：「设置」-「开发者选项」-「Android 调试」。
 
-### **允许/禁止访问非** **SDK** **API**
+### 允许/禁止访问非 SDK API
 
 允许访问非 SDK API：
 
@@ -1493,7 +1502,7 @@ adb shell settings delete global hidden_api_policy_p_apps
 | 2    | 禁止调用深灰名单和黑名单中的接口。                           |
 | 3    | 禁止调用黑名单中的接口，但允许调用深灰名单中的接口。         |
 
-### **状态栏和导航栏的显示隐藏**
+### 状态栏和导航栏的显示隐藏
 
 本节所说的相关设置对应 Cyanogenmod 里的「扩展桌面」。
 
@@ -1535,9 +1544,9 @@ adb shell settings put global policy_control immersive.status=com.package1,com.p
 
 表示设置在包名为 `com.package1` 和 `com.package2` 的应用里隐藏状态栏，在除了包名为 `com.package3` 的所有应用里隐藏导航栏。
 
-## **实用功能**
+## 实用功能
 
-### **屏幕截图**
+### 屏幕截图
 
 截图保存到电脑：
 
@@ -1596,7 +1605,7 @@ sed: RE error: illegal byte sequence
 brew install gnu-sed
 ```
 
-### **录制屏幕**
+### 录制屏幕
 
 录制屏幕以 mp4 格式保存到 /sdcard：
 
@@ -1621,7 +1630,7 @@ adb pull /sdcard/filename.mp4
 | –time-limit TIME   | 录制时长，单位秒。                            |
 | –verbose           | 输出更多信息。                                |
 
-### **重新挂载 system 分区为可写**
+### 重新挂载 system 分区为可写
 
 **注：需要 root 权限。**
 
@@ -1630,7 +1639,7 @@ adb pull /sdcard/filename.mp4
 步骤：
 
 1. 进入 shell 并切换到 root 用户权限。命令：`adb shell su`
-2. 查看当前分区挂载情况。命令：`mount `输出示例：
+2. 查看当前分区挂载情况。命令：`mount ` 输出示例：
 
 ```Java
 rootfs / rootfs ro,relatime 0 0 tmpfs /dev tmpfs rw,seclabel,nosuid,relatime,mode=755 0 0 devpts /dev/pts devpts rw,seclabel,relatime,mode=600 0 0 proc /proc proc rw,relatime 0 0 sysfs /sys sysfs rw,seclabel,relatime 0 0 selinuxfs /sys/fs/selinux selinuxfs rw,relatime 0 0 debugfs /sys/kernel/debug debugfs rw,relatime 0 0 none /var tmpfs rw,seclabel,relatime,mode=770,gid=1000 0 0 none /acct cgroup rw,relatime,cpuacct 0 0 none /sys/fs/cgroup tmpfs rw,seclabel,relatime,mode=750,gid=1000 0 0 none /sys/fs/cgroup/memory cgroup rw,relatime,memory 0 0 tmpfs /mnt/asec tmpfs rw,seclabel,relatime,mode=755,gid=1000 0 0 tmpfs /mnt/obb tmpfs rw,seclabel,relatime,mode=755,gid=1000 0 0 none /dev/memcg cgroup rw,relatime,memory 0 0 none /dev/cpuctl cgroup rw,relatime,cpu 0 0 none /sys/fs/cgroup tmpfs rw,seclabel,relatime,mode=750,gid=1000 0 0 none /sys/fs/cgroup/memory cgroup rw,relatime,memory 0 0 none /sys/fs/cgroup/freezer cgroup rw,relatime,freezer 0 0 /dev/block/platform/msm_sdcc.1/by-name/system /system ext4 ro,seclabel,relatime,data=ordered 0 0 /dev/block/platform/msm_sdcc.1/by-name/userdata /data ext4 rw,seclabel,nosuid,nodev,relatime,noauto_da_alloc,data=ordered 0 0 /dev/block/platform/msm_sdcc.1/by-name/cache /cache ext4 rw,seclabel,nosuid,nodev,relatime,data=ordered 0 0 /dev/block/platform/msm_sdcc.1/by-name/persist /persist ext4 rw,seclabel,nosuid,nodev,relatime,data=ordered 0 0 /dev/block/platform/msm_sdcc.1/by-name/modem /firmware vfat ro,context=u:object_r:firmware_file:s0,relatime,uid=1000,gid=1000,fmask=0337,dmask=0227,codepage=cp437,iocharset=iso8859-1,shortname=lower,errors=remount-ro 0 0 /dev/fuse /mnt/shell/emulated fuse rw,nosuid,nodev,relatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0 /dev/fuse /mnt/shell/emulated/0 fuse rw,nosuid,nodev,relatime,user_id=1023,group_id=1023,default_permissions,allow_other 0 0 
@@ -1638,11 +1647,11 @@ rootfs / rootfs ro,relatime 0 0 tmpfs /dev tmpfs rw,seclabel,nosuid,relatime,mod
 
 找到其中我们关注的带 /system 的那一行：`/dev/block/platform/msm_sdcc.1/by-name/system /system ext4 ro,seclabel,relatime,data`**`=`**`ordered 0 0`
 
-1. 重新挂载。命令：`mount -o remount,rw -t yaffs2 /dev/block/platform/msm_sdcc.1/by-name/system /system `这里的 `/dev/block/platform/msm_sdcc.1/by-name/system` 就是我们从上一步的输出里得到的文件路径。
+1. 重新挂载。命令：`mount -o remount,rw -t yaffs2 /dev/block/platform/msm_sdcc.1/by-name/system /system ` 这里的 `/dev/block/platform/msm_sdcc.1/by-name/system` 就是我们从上一步的输出里得到的文件路径。
 
 如果输出没有提示错误的话，操作就成功了，可以对 /system 下的文件为所欲为了。
 
-### **查看连接过的 WiFi 密码**
+### 查看连接过的 Wi-Fi 密码 {#查看连接过的-wifi-密码}
 
 **注：需要 root 权限。**
 
@@ -1681,7 +1690,7 @@ cat /data/misc/wifi/WifiConfigStore.xml
 <string name="PreSharedKey">&quot;[REDACTED]&quot;</string>
 ```
 
-### **设置系统日期和时间**
+### 设置系统日期和时间
 
 **注：需要 root 权限。**
 
@@ -1695,7 +1704,7 @@ date -s 20160823.131500
 
 表示将系统日期和时间更改为 2016 年 08 月 23 日 13 点 15 分 00 秒。
 
-### **重启手机**
+### 重启手机
 
 命令：
 
@@ -1703,7 +1712,7 @@ date -s 20160823.131500
 adb reboot
 ```
 
-### **检测设备是否已 root**
+### 检测设备是否已 root
 
 命令：
 
@@ -1714,7 +1723,7 @@ su
 
 此时命令行提示符是 `$` 则表示没有 root 权限，是 `#` 则表示已 root。
 
-### **使用 Monkey 进行压力测试**
+### 使用 Monkey 进行压力测试
 
 Monkey 可以生成伪随机用户事件来模拟单击、触摸、手势等操作，可以对正在开发中的程序进行随机压力测试。
 
@@ -1728,20 +1737,20 @@ adb shell monkey -p <packagename> -v 500
 
 Monkey 的详细用法参考 [官方文档](https://developer.android.com/studio/test/monkey.html)。
 
-### **开启/关闭 WiFi**
+### 开启/关闭 Wi-Fi {#开启-关闭-wifi}
 
 **注：需要 root 权限。**
 
-有时需要控制设备的 WiFi 状态，可以用以下指令完成。
+有时需要控制设备的 Wi-Fi 状态，可以用以下指令完成。
 
-开启 WiFi：
+开启 Wi-Fi：
 
 ```Bash
 adb root
 adb shell svc wifi enable
 ```
 
-关闭 WiFi：
+关闭 Wi-Fi：
 
 ```Bash
 adb root
@@ -1750,9 +1759,9 @@ adb shell svc wifi disable
 
 若执行成功，输出为空；若未取得 root 权限执行此命令，将执行失败，输出 `Killed`。
 
-## **刷机相关命令**
+## 刷机相关命令
 
-### **重启到 Recovery 模式**
+### 重启到 Recovery 模式
 
 命令：
 
@@ -1760,7 +1769,7 @@ adb shell svc wifi disable
 adb reboot recovery
 ```
 
-### **从 Recovery 重启到 Android**
+### 从 Recovery 重启到 Android
 
 命令：
 
@@ -1768,7 +1777,7 @@ adb reboot recovery
 adb reboot
 ```
 
-### **重启到 Fastboot 模式**
+### 重启到 Fastboot 模式
 
 命令：
 
@@ -1776,7 +1785,7 @@ adb reboot
 adb reboot bootloader
 ```
 
-### **通过 sideload 更新系统**
+### 通过 sideload 更新系统
 
 如果我们下载了 Android 设备对应的系统更新包到电脑上，那么也可以通过 adb 来完成更新。
 
@@ -1786,9 +1795,9 @@ adb reboot bootloader
 2. 在设备的 Recovery 界面上操作进入 `Apply update`–`Apply from ADB`。注：不同的 Recovery 菜单可能与此有差异，有的是一级菜单就有 `Apply update from ADB`。
 3. 通过 adb 上传和更新系统。命令：`adb sideload <path-to-update.zip>`
 
-## **安全相关命令**
+## 安全相关命令
 
-### **启用/禁用 SELinux**
+### 启用/禁用 SELinux
 
 启用 SELinux
 
@@ -1804,7 +1813,7 @@ adb root
 adb shell setenforce 0
 ```
 
-### **启用/禁用 dm_verity**
+### 启用/禁用 dm_verity
 
 启用 dm_verity
 
@@ -1820,11 +1829,11 @@ adb root
 adb disable-verity
 ```
 
-## **更多 adb shell 命令**
+## 更多 adb shell 命令
 
 Android 系统是基于 Linux 内核的，所以 Linux 里的很多命令在 Android 里也有相同或类似的实现，在 `adb shell` 里可以调用。本文档前面的部分内容已经用到了 `adb shell` 命令。
 
-### **查看进程**
+### 查看进程
 
 命令：
 
@@ -1851,7 +1860,7 @@ shell    8750  217   10640    740    ps
 | PPID | 父进程 ID |
 | NAME | 进程名    |
 
-### **查看实时资源占用情况**
+### 查看实时资源占用情况
 
 命令：
 
@@ -1904,14 +1913,14 @@ Usage: top [ -m max_procs ] [ -n iterations ] [ -d delay ] [ -s sort_column ] [ 
     -h      显示帮助文档
 ```
 
-### **查看进程 UID**
+### 查看进程 UID
 
 有两种方案：
 
 1. 已知包名时，直接运行 `adb shell dumpsys package com.example.reader | grep userId=`。示例输出为 `userId=10042`。
 2. 也可以用 `adb shell ps | grep com.example.reader` 查看 PID。假设进程号为 `1234`，再运行 `adb shell cat /proc/1234/status | grep Uid`，输出中的第一列数字就是实际 UID。
 
-### **其它**
+### 其它
 
 如下是其它常用命令的简单描述，前文已经专门讲过的命令不再额外说明：
 
@@ -1930,9 +1939,9 @@ Usage: top [ -m max_procs ] [ -n iterations ] [ -d delay ] [ -s sort_column ] [ 
 | rm    | 删除文件                    |
 | top   | 查看进程的资源占用情况      |
 
-## **常见问题**
+## 常见问题
 
-### **启动 adb server 失败**
+### 启动 adb server 失败
 
 **出错提示**
 
@@ -1964,7 +1973,7 @@ taskkill /PID 1548
 
 然后再启动 adb 就没问题了。
 
-### **com.android.ddmlib.AdbCommandRejectedException**
+### com.android.ddmlib.AdbCommandRejectedException
 
 在 Android Studio 里新建一个模拟器，但是用 adb 一直连接不上，提示：
 

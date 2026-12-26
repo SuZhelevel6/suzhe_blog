@@ -1,3 +1,10 @@
+---
+title: 解决 Android 应用日志中 JDWP 报错问题
+description: 从应用启动日志识别 JDWP 相关提示，梳理其出现的原因。
+date: 2025-12-14T14:43:16+08:00
+tags: [调试, 日志]
+---
+
 # 解决 Android 应用日志中 JDWP 报错问题
 
 ## 现象
@@ -53,7 +60,7 @@ bool AdbConnectionState::SetupAdbConnection() {
 ~~~
 
 **无限循环触发条件**
-1. 关闭 USB 调试：此时 adbd 服务未运行，adbconnection_client_new() 方法无法建立连接。
+1. 关闭 USB 调试：此时 adbd 服务未运行，`adbconnection_client_new()` 方法无法建立连接。
 2. 应用标记为可调试（debuggable=true）：系统会持续尝试连接 JDWP 控制 Socket，即使失败也不会终止循环。
 
 **连接失败的根本原因**
@@ -77,14 +84,14 @@ if (rc != 0) {
 
 ### 方法一：禁用应用的可调试标记
 
-将应用的 AndroidManifest.xml 中的 debuggable 属性设置为 false：
+将应用的 `AndroidManifest.xml` 中的 debuggable 属性设置为 false：
 ~~~
 <application
     android:debuggable="false"
     ...>
 </application>
 ~~~
-但是系统中有太多其他的APP，没办法保证每个APP都将 debuggable 属性设置为 false
+但是系统中有太多其他的 APP，没办法保证每个 APP 都将 debuggable 属性设置为 false
 
 ### 方法二：修改无限循环逻辑
 

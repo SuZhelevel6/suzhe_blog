@@ -1,3 +1,10 @@
+---
+title: 常用路径速查手册
+description: 按模块查找 Android 14 设备源码、产品配置与构建产物的路径。
+date: 2025-12-14T17:00:50+08:00
+tags: [AOSP, 嵌入式]
+---
+
 # 常用路径速查手册
 
 > Amlogic Android 源码常用路径与目录结构
@@ -8,13 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-- [1. 核心目录说明](#1-核心目录说明)
-- [2. Android 源码目录结构](#2-android-源码目录结构)
-- [3. 常用代码路径](#3-常用代码路径)
-- [4. 配置文件路径](#4-配置文件路径)
-- [5. 设备运行时路径](#5-设备运行时路径)
+[[toc]]
 
 ---
 
@@ -36,18 +39,18 @@
 | 目录 | 描述 |
 |------|------|
 | `art/` | ART 运行环境 |
-| `bionic/` | 系统 C 库 (libc, libm, libdl) |
-| `bootable/` | 启动引导 (recovery, bootloader) |
+| `bionic/` | 系统 C 库（libc, libm, libdl） |
+| `bootable/` | 启动引导（recovery, bootloader） |
 | `build/` | 编译系统规则和配置 |
-| `cts/` | 兼容性测试套件 (CTS) |
-| `dalvik/` | Dalvik 虚拟机 (已被 ART 取代) |
+| `cts/` | 兼容性测试套件（CTS） |
+| `dalvik/` | Dalvik 虚拟机（已被 ART 取代） |
 | `developers/` | 开发者示例 |
-| `development/` | 开发工具 (签名、调试工具) |
+| `development/` | 开发工具（签名、调试工具） |
 | `device/` | 设备/产品相关配置 |
 | `docs/` | 参考文档 |
 | `external/` | 开源第三方库 |
-| `frameworks/` | Android 框架核心 (Java/C++) |
-| `hardware/` | 硬件抽象层 (HAL) |
+| `frameworks/` | Android 框架核心（Java/C++） |
+| `hardware/` | 硬件抽象层（HAL） |
 | `kernel/` | Linux 内核 |
 | `libcore/` | 核心 Java 库 |
 | `libnativehelper/` | JNI 辅助库 |
@@ -180,10 +183,10 @@
 
 | 路径 | 说明 |
 |------|------|
-| `/system/` | 系统分区 (只读) |
-| `/vendor/` | 厂商分区 (只读) |
-| `/product/` | 产品分区 (只读) |
-| `/data/` | 用户数据分区 (可读写) |
+| `/system/` | 系统分区（只读） |
+| `/vendor/` | 厂商分区（只读） |
+| `/product/` | 产品分区（只读） |
+| `/data/` | 用户数据分区（可读写） |
 | `/cache/` | 缓存分区 |
 | `/odm/` | ODM 定制分区 |
 
@@ -256,6 +259,6 @@
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md*

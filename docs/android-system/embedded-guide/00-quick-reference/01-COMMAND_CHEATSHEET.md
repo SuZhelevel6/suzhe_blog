@@ -1,3 +1,10 @@
+---
+title: Android 调试命令速查表
+description: 按场景查找 ADB、Shell、内核与外设调试命令。
+date: 2025-12-14T17:00:50+08:00
+tags: [ADB, 调试]
+---
+
 # Android 调试命令速查表
 
 > Amlogic Android 系统调试常用命令汇总
@@ -8,24 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-- [1. ADB Shell 命令](#1-adb-shell-命令)
-  - [1.1 MAC/SN 读写](#11-macsn-读写)
-  - [1.2 包管理 (pm)](#12-包管理-pm)
-  - [1.3 活动管理 (am)](#13-活动管理-am)
-  - [1.4 截屏录屏](#14-截屏录屏)
-  - [1.5 日志抓取](#15-日志抓取)
-  - [1.6 GPIO 控制](#16-gpio-控制)
-  - [1.7 系统属性](#17-系统属性)
-  - [1.8 内存查看](#18-内存查看)
-  - [1.9 SVC 服务控制](#19-svc-服务控制)
-- [2. U-Boot 命令](#2-u-boot-命令)
-- [3. 源码编译命令](#3-源码编译命令)
-- [4. 常用启动命令](#4-常用启动命令)
-- [5. 烧录工具命令](#5-烧录工具命令)
-- [6. USB 模式配置](#6-usb-模式配置)
-- [7. 快速参考卡片](#7-快速参考卡片)
+[[toc]]
 
 ---
 
@@ -57,7 +49,7 @@ adb shell getprop ro.serialno      # 读取 SN
 
 ---
 
-### 1.2 包管理 (pm)
+### 1.2 包管理（pm）
 
 pm (Package Manager) 用于管理应用包：
 
@@ -85,7 +77,7 @@ pm clear com.example.app
 
 ---
 
-### 1.3 活动管理 (am)
+### 1.3 活动管理（am）
 
 am (Activity Manager) 用于启动组件和管理活动：
 
@@ -290,7 +282,7 @@ gpio clear GPIOX_8                 # 拉低 GPIOX_8
 gpio input GPIOX_8                 # 读取 GPIOX_8 电平
 ```
 
-> **注意**: U-Boot 下的 GPIO 设置在 reboot 后会失效
+> **注意**：U-Boot 下的 GPIO 设置在 reboot 后会失效
 
 ### 2.3 启动控制
 
@@ -378,7 +370,7 @@ development/tools/make_key platform \
 | Launcher | `am start -n com.android.launcher3/.Launcher` |
 | 文件管理器 | `am start -n com.android.documentsui/.LauncherActivity` |
 | 蓝牙设置 | `am start -n com.android.settings/.bluetooth.BluetoothSettings` |
-| WiFi 设置 | `am start -n com.android.settings/.wifi.WifiSettings` |
+| Wi-Fi 设置 | `am start -n com.android.settings/.wifi.WifiSettings` |
 
 ---
 
@@ -519,7 +511,7 @@ DTS 配置 (`common/arch/arm64/boot/dts/amlogic/s7d_xxx.dts`):
 
 | 模式值 | 功能 | 典型场景 |
 |--------|------|----------|
-| 0 | Normal (自动) | 默认配置 |
+| 0 | Normal（自动） | 默认配置 |
 | 1 | Host Only | 仅连接 U 盘/键盘 |
 | 2 | Device Only | 仅作为 ADB 设备 |
 | 3 | OTG | 动态切换主机/设备 |
@@ -603,6 +595,6 @@ adb shell wm density
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md*

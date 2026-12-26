@@ -27,7 +27,8 @@ const wordCount =
   stats.totalWords >= 10000 ? (stats.totalWords / 10000).toFixed(1) + ' 万' : stats.totalWords
 const month = ref('')
 const monthly = computed(
-  () => pages.value.filter((post) => isArticle(post) && post.meta.date?.startsWith(month.value)).length,
+  () =>
+    pages.value.filter((post) => isArticle(post) && post.meta.date?.startsWith(month.value)).length,
 )
 
 function toggleTheme() {
@@ -120,14 +121,25 @@ onUnmounted(() => {
               ref="trigger"
               :aria-expanded="expanded"
               aria-controls="sections-panel"
-              :aria-current="categories.some((item) => item.id === section) ? 'location' : undefined"
+              :aria-current="
+                categories.some((item) => item.id === section) ? 'location' : undefined
+              "
               @click="expanded = !expanded"
             >
               <span>专栏</span>
-              <svg viewBox="0 0 16 16" aria-hidden="true" class="icon"><path d="m4 6 4 4 4-4" /></svg>
+              <svg viewBox="0 0 16 16" aria-hidden="true" class="icon">
+                <path d="m4 6 4 4 4-4" />
+              </svg>
             </button>
             <Transition name="sections">
               <div id="sections-panel" v-show="expanded" @click="expanded = false">
+                <a
+                  class="menu-labs"
+                  :href="withBase('/labs/')"
+                  :aria-current="section === 'labs' ? 'page' : undefined"
+                  >互动实验室
+                  <svg class="icon" aria-hidden="true"><use href="#sz-up-right" /></svg>
+                </a>
                 <a
                   v-for="item in categories"
                   :key="item.id"
@@ -144,11 +156,22 @@ onUnmounted(() => {
             </Transition>
           </div>
           <a :class="{ 'vp-raw': home }" :href="home ? '#writing' : withBase('/#writing')">文章</a>
+          <a
+            class="nav-labs"
+            :href="withBase('/labs/')"
+            :aria-current="section === 'labs' ? 'page' : undefined"
+            >实验室</a
+          >
           <a :href="withBase('/AboutMe.html')" :aria-current="about ? 'page' : undefined">关于</a>
         </nav>
         <div class="tools">
           <div v-if="reader" id="reader-tools"></div>
-          <button @click="search?.open()" aria-label="搜索文章" aria-haspopup="dialog" title="搜索文章">
+          <button
+            @click="search?.open()"
+            aria-label="搜索文章"
+            aria-haspopup="dialog"
+            title="搜索文章"
+          >
             <svg class="icon"><use href="#sz-find" /></svg>
           </button>
           <button
@@ -180,6 +203,7 @@ onUnmounted(() => {
         >
       </div>
       <div class="links">
+        <a class="vp-raw" :href="withBase('/feed.xml')" title="订阅博客的 RSS 更新">RSS 订阅</a>
         <a href="https://github.com/SuZhelevel6" rel="noopener" target="_blank">GitHub</a>
         <a
           v-for="friend in theme.blog.friend"
@@ -195,7 +219,9 @@ onUnmounted(() => {
       </div>
       <small v-if="about || page.relativePath === 'ai/index.md'" class="scene-credit">
         动效改编自
-        <a v-if="about" href="https://community.spline.design/file/e41b79f5-7a6d-4123-814b-7d2e60ce7c44"
+        <a
+          v-if="about"
+          href="https://community.spline.design/file/e41b79f5-7a6d-4123-814b-7d2e60ce7c44"
           >AiData Model Interaction · @BigLoong</a
         >
         <a v-else href="https://community.spline.design/file/02cb429e-740b-43c8-a4e6-97ee6de7f9f8"

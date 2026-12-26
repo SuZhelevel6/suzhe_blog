@@ -1,24 +1,19 @@
+---
+title: Bootloader 与 U-Boot 开发指南
+description: 沿上电时序阅读 U-Boot 代码，了解启动参数、环境变量和板级配置。
+date: 2025-12-14T17:00:50+08:00
+tags: [Bootloader, 启动流程]
+---
+
 # Bootloader 与 U-Boot 开发指南
 
 本文档面向开发者，详细介绍 Amlogic S905X5M (S7D) 平台的 Bootloader 架构、代码结构、关键文件和修改点。
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [Bootloader 架构概述](#1-bootloader-架构概述)
-2. [代码仓库结构](#2-代码仓库结构)
-3. [BL2/BL2E/BL2X 阶段](#3-bl2bl2ebl2x-阶段)
-4. [BL30 (AOCPU) 固件](#4-bl30-aocpu-固件)
-5. [BL31 (ATF) 固件](#5-bl31-atf-固件)
-6. [BL32 (OP-TEE) 固件](#6-bl32-op-tee-固件)
-7. [BL33 (U-Boot) 详解](#7-bl33-u-boot-详解)
-8. [FIP 打包流程](#8-fip-打包流程)
-9. [EMMC 及分区配置](#9-emmc-及分区配置)
-10. [关键修改点](#10-关键修改点)
-11. [构建命令参考](#11-构建命令参考)
-12. [启动模式判断与烧录模式](#12-启动模式判断与烧录模式)
-13. [U-Boot 命令行命令参考](#13-u-boot-命令行命令参考)
+[[toc]]
 
 ---
 
@@ -89,7 +84,7 @@ bootloader/uboot-repo/
 
 ### 3.1 代码位置
 
-BL2/BL2E/BL2X 通常使用预编译二进制文件，位于：
+`BL2/BL2E/BL2X` 通常使用预编译二进制文件，位于：
 
 ```
 bootloader/uboot-repo/bl2/bin/s7d/
@@ -103,7 +98,7 @@ bootloader/uboot-repo/bl2/bin/s7d/
 | `bl2.bin.usb` | USB 启动模式 BL2 |
 | `bl2e.bin.sto` | Storage 启动模式 BL2E |
 | `bl2e.bin.usb` | USB 启动模式 BL2E |
-| `bl2x.bin` | BL2X (通用) |
+| `bl2x.bin` | BL2X（通用） |
 
 ### 3.3 ACS 参数
 
@@ -115,7 +110,7 @@ bootloader/uboot-repo/bl33/v2023/board/amlogic/s7d_bm201/firmware/timing.c
 
 此文件包含：
 - DDR 频率配置
-- 时序参数 (tRCD, tRP, tRAS 等)
+- 时序参数（tRCD, tRP, tRAS 等）
 - PHY 训练参数
 
 ### 3.4 DDR 详细配置
@@ -291,8 +286,8 @@ bootloader/uboot-repo/bl32/bl32_3.18/src/
 
 ### 6.2 主要功能
 
-- 可信执行环境 (TEE)
-- 安全存储 (RPMB)
+- 可信执行环境（TEE）
+- 安全存储（RPMB）
 - 密钥管理
 - DRM 解密
 
@@ -364,7 +359,7 @@ bl33/v2023/
 | `board_init()` | 160-210 | 板级初始化入口 |
 | `board_late_init()` | 212-236 | 后期初始化 |
 | `mach_cpu_init()` | 250-254 | CPU 初始化 |
-| `checkhw()` | 397-425 | **DTB 选择函数 (关键)** |
+| `checkhw()` | 397-425 | **DTB 选择函数（关键）** |
 | `get_effective_memsize()` | 238-248 | 获取有效内存大小 |
 
 **`board_init()` 函数流程**:
@@ -423,11 +418,11 @@ int board_late_init(void)
 }
 ```
 
-#### 7.3.2 DTB 选择函数 `checkhw()` (关键修改点)
+#### 7.3.2 DTB 选择函数 `checkhw()`（关键修改点）
 
 **路径**: `bl33/v2023/board/amlogic/s7d_bm201/s7d_bm201.c:397-425`
 
-此函数根据实际 DDR 大小选择对应的设备树:
+此函数根据实际 DDR 大小选择对应的设备树：
 
 ```c
 #ifdef CONFIG_MULTI_DTB
@@ -629,7 +624,7 @@ source fip/mk_script.sh
 
 **路径**: `fip/s7d/build.sh`
 
-主要函数:
+主要函数：
 
 | 函数 | 说明 |
 |------|------|
@@ -645,15 +640,15 @@ source fip/mk_script.sh
 | 文件 | 说明 |
 |------|------|
 | `u-boot.bin` | 未签名镜像 |
-| `u-boot.bin.signed` | 签名镜像 (eMMC 启动) |
+| `u-boot.bin.signed` | 签名镜像（eMMC 启动） |
 | `u-boot.bin.sd.bin.signed` | SD 卡启动镜像 |
 | `u-boot.bin.usb.signed` | USB 烧录镜像 |
 
 ---
 
-## 9. EMMC 及分区配置
+## 9. eMMC 及分区配置
 
-### 9.1 EMMC 接口配置
+### 9.1 eMMC 接口配置
 
 **DTS 配置** (`arch/arm64/boot/dts/amlogic/xxx.dts`)：
 
@@ -690,13 +685,13 @@ rm out/target/product/<product>/gpt.bin
 make gptbin -j12
 ```
 
-> **注意**: out 目录下的 `bootloader.img` 包含 `gpt.bin`，而 device 目录下的不包含。
+> **注意**：out 目录下的 `bootloader.img` 包含 `gpt.bin`，而 device 目录下的不包含。
 
 ### 9.3 添加自定义分区
 
 以添加 `cas` 分区为例（Android U AB 系统）：
 
-#### Step 1: 修改分区表
+#### Step 1：修改分区表
 
 ```diff
 # device/amlogic/<product>/part_table_5_15.txt
@@ -706,7 +701,7 @@ make gptbin -j12
  rsv,-,64M,1M,0x0001
 ```
 
-#### Step 2: 配置挂载参数
+#### Step 2：配置挂载参数
 
 ```bash
 # device/amlogic/<product>/fstab.ab_oem.amlogic
@@ -716,7 +711,7 @@ make gptbin -j12
 /dev/block/by-name/cas  /cas  ext4  noatime,nosuid,nodev  wait,slotselect,first_stage_mount
 ```
 
-#### Step 3: 配置分区镜像
+#### Step 3：配置分区镜像
 
 创建 `device/amlogic/<product>/cas/cas.mk`：
 
@@ -735,7 +730,7 @@ skip_fsck=true
 partition_name=cas
 ```
 
-#### Step 4: 配置 BoardConfig.mk
+#### Step 4：配置 BoardConfig.mk
 
 ```makefile
 BOARD_ROOT_EXTRA_FOLDERS := cas
@@ -743,7 +738,7 @@ PRODUCT_CUSTOM_IMAGE_MAKEFILES := \
     device/amlogic/<product>/cas/cas.mk
 ```
 
-#### Step 5: 配置 SELinux 权限
+#### Step 5：配置 SELinux 权限
 
 ```te
 # sepolicy/device.te
@@ -758,7 +753,7 @@ type cas_block_device, dev_type;
 allow update_engine cas_block_device:blk_file rw_file_perms;
 ```
 
-#### Step 6: 配置 OTA 更新
+#### Step 6：配置 OTA 更新
 
 ```makefile
 # device/amlogic/common/core_amlogic.mk
@@ -769,7 +764,7 @@ BUILT_IMAGES += cas.img
 INSTALLED_RADIOIMAGE_TARGET += $(PRODUCT_OUT)/cas.img
 ```
 
-#### Step 7: 编译
+#### Step 7：编译
 
 ```bash
 make custom_images                              # 编译分区镜像
@@ -791,7 +786,7 @@ mount                          # 查看挂载状态
 | 分区 | 建议 |
 |------|------|
 | userdata | >= 4GB |
-| boot/vendor_boot/super | 当前占用 × 1.5 (预留升级空间) |
+| boot/vendor_boot/super | 当前占用 × 1.5（预留升级空间） |
 | rsv | 128MB |
 
 ---
@@ -800,7 +795,7 @@ mount                          # 查看挂载状态
 
 ### 10.1 添加新的 DDR 配置支持
 
-**场景**: 支持新的 DDR 容量 (如 3GB)
+**场景**：支持新的 DDR 容量（如 3GB）
 
 **修改文件**: `bl33/v2023/board/amlogic/s7d_bm201/s7d_bm201.c`
 
@@ -821,7 +816,7 @@ int checkhw(char *name)
 }
 ```
 
-同时需要添加对应的 DTS 文件:
+同时需要添加对应的 DTS 文件：
 ```
 arch/arm/dts/amlogic/meson-s7d-bm201-3g.dts
 ```
@@ -841,7 +836,7 @@ arch/arm/dts/amlogic/meson-s7d-bm201-3g.dts
 
 **修改文件**: `bl33/v2023/board/amlogic/s7d_bm201/s7d_bm201.c`
 
-在 `board_init()` 中添加:
+在 `board_init()` 中添加：
 
 ```c
 int board_init(void)
@@ -886,7 +881,7 @@ int board_init(void)
 CONFIG_AML_PRODUCT_MODE=y   # 禁用fastboot unlock/串口调试
 ```
 
-或通过环境变量:
+或通过环境变量：
 
 ```bash
 export UBOOT_PRODUCTION_MODE=true
@@ -914,7 +909,7 @@ cd bootloader/uboot-repo
 
 ### 11.2 输出文件使用
 
-构建完成后，将文件复制到设备目录:
+构建完成后，将文件复制到设备目录：
 
 ```bash
 cp build/u-boot.bin.signed device/amlogic/ross/bootloader.img
@@ -966,7 +961,7 @@ U-Boot 启动时通过以下流程决定进入哪种模式：
 
 | 模式值 | 常量名 | 环境变量值 | 说明 |
 |--------|--------|-----------|------|
-| 0 | `AMLOGIC_COLD_BOOT` | `cold_boot` | 冷启动 (首次上电) |
+| 0 | `AMLOGIC_COLD_BOOT` | `cold_boot` | 冷启动（首次上电） |
 | 1 | `AMLOGIC_NORMAL_BOOT` | `normal` | 正常重启 |
 | 2 | `AMLOGIC_FACTORY_RESET_REBOOT` | `factory_reset` | 恢复出厂/Recovery |
 | 3 | `AMLOGIC_UPDATE_REBOOT` | `update` | 进入烧录模式 |
@@ -976,7 +971,7 @@ U-Boot 启动时通过以下流程决定进入哪种模式：
 | 11 | `AMLOGIC_KERNEL_PANIC` | `kernel_panic` | 内核崩溃 |
 | 12 | `AMLOGIC_WATCHDOG_REBOOT` | `watchdog_reboot` | 看门狗重启 |
 
-### 12.3 烧录模式 (update) 详解
+### 12.3 烧录模式（update） 详解
 
 当 `reboot_mode=update` 或 `upgrade_step=3` 时，执行 `run update` 命令：
 
@@ -1177,7 +1172,7 @@ CONFIG_AML_GPIO_UPGRADE_KEY="GPIOD_2"
 
 | 文件 | 说明 |
 |------|------|
-| `board/amlogic/env/android_ott.env` | **环境变量定义 (主要修改点)** |
+| `board/amlogic/env/android_ott.env` | **环境变量定义（主要修改点）** |
 | `board/amlogic/configs/s7d_bm201.h` | CONFIG_PREBOOT 定义 |
 | `cmd/amlogic/cmd_reboot.c` | get_rebootmode 命令实现 |
 | `cmd/amlogic/cmd_bcb.c` | BCB 命令实现 |
@@ -1218,8 +1213,8 @@ reboot update
 
 ### 13.1 进入命令行方式
 
-1. **按键进入**: 启动过程中按 `Enter` 或 `空格` 键
-2. **超时等待**: 如果设置了 `bootdelay` 环境变量，在倒计时期间按任意键
+1. **按键进入**：启动过程中按 `Enter` 或 `空格` 键
+2. **超时等待**：如果设置了 `bootdelay` 环境变量，在倒计时期间按任意键
 
 ### 13.2 系统控制命令
 
@@ -1236,7 +1231,7 @@ reboot [模式]
 | 参数 | 说明 |
 |------|------|
 | `cold_boot` | 冷启动 |
-| `normal` | 正常重启 (默认) |
+| `normal` | 正常重启（默认） |
 | `factory_reset` 或 `recovery` | 进入 Recovery 模式 |
 | `update` | 进入烧录/升级模式 |
 | `fastboot` | 进入 Fastboot 模式 |
@@ -1292,8 +1287,8 @@ reset [-w]
 
 | 参数 | 说明 |
 |------|------|
-| (无参数) | 冷启动复位 |
-| `-w` | 热复位 (warm reset) |
+| （无参数） | 冷启动复位 |
+| `-w` | 热复位（warm reset） |
 
 #### go - 跳转执行
 
@@ -1319,8 +1314,8 @@ adnl [timeout_enum] [timeout_identify]
 
 | 参数 | 说明 |
 |------|------|
-| `timeout_enum` | 枚举超时时间 (毫秒)，0 表示无限等待 |
-| `timeout_identify` | 识别超时时间 (毫秒) |
+| `timeout_enum` | 枚举超时时间（毫秒），0 表示无限等待 |
+| `timeout_identify` | 识别超时时间（毫秒） |
 
 **示例**:
 ```bash
@@ -1329,7 +1324,7 @@ s7d_bm201# adnl 5000         # 等待5秒，超时退出
 s7d_bm201# adnl 5000 3000    # 枚举等待5秒，识别等待3秒
 ```
 
-**注意**: 按 `Ctrl+C` 可退出 adnl 模式。
+**注意**：按 `Ctrl+C` 可退出 adnl 模式。
 
 #### fastboot - Android Fastboot 模式
 
@@ -1346,7 +1341,7 @@ fastboot [-l addr] [-s size] usb <controller>
 | `-l addr` | 缓冲区地址 |
 | `-s size` | 缓冲区大小 |
 | `usb` | 使用 USB 接口 |
-| `<controller>` | USB 控制器编号 (通常为 0) |
+| `<controller>` | USB 控制器编号（通常为 0） |
 
 **示例**:
 ```bash
@@ -1382,7 +1377,7 @@ setenv [-f] name [value ...]
 
 | 参数 | 说明 |
 |------|------|
-| `-f` | 强制设置 (覆盖只读变量) |
+| `-f` | 强制设置（覆盖只读变量） |
 | `name` | 变量名 |
 | `value` | 变量值，不提供则删除变量 |
 
@@ -1401,9 +1396,9 @@ s7d_bm201# setenv bootargs console=...  # 设置启动参数
 saveenv
 ```
 
-将当前环境变量保存到持久存储 (eMMC/Flash)。
+将当前环境变量保存到持久存储（eMMC/Flash）。
 
-**警告**: 修改关键变量后 `saveenv` 可能导致系统无法启动！
+**警告**：修改关键变量后 `saveenv` 可能导致系统无法启动！
 
 #### defenv_reserve - 恢复默认环境变量
 
@@ -1464,7 +1459,7 @@ s7d_bm201# mmc dev 1                     # 切换到 eMMC (设备1)
 s7d_bm201# mmc part                      # 显示分区
 ```
 
-#### usb - USB 子系统
+#### USB - USB 子系统
 
 **源码位置**: `cmd/usb.c:728-757`
 
@@ -1533,7 +1528,7 @@ md[.b, .w, .l] address [count]
 |------|------|
 | `.b` | 按字节显示 |
 | `.w` | 按 16 位字显示 |
-| `.l` | 按 32 位长字显示 (默认) |
+| `.l` | 按 32 位长字显示（默认） |
 
 **示例**:
 ```bash
@@ -1640,7 +1635,7 @@ booti [addr [initrd[:size]] [fdt]]
 | 参数 | 说明 |
 |------|------|
 | `addr` | 内核镜像地址 |
-| `initrd` | initrd 地址 (- 表示无) |
+| `initrd` | initrd 地址（- 表示无） |
 | `fdt` | 设备树地址 |
 
 ### 13.11 帮助命令
@@ -1746,7 +1741,7 @@ s7d_bm201# get_rebootmode                # 重启模式
 
 ---
 
-## 附录: 重要文件速查表
+## 附录：重要文件速查表
 
 | 文件 | 用途 | 修改频率 |
 |------|------|----------|
@@ -1763,6 +1758,6 @@ s7d_bm201# get_rebootmode                # 重启模式
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-11*
-*目标平台: S905X5M (S7D)*
+*文档版本：1.0*
+*更新日期：2025-12-11*
+*目标平台：S905X5M (S7D)*

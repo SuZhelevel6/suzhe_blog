@@ -1,7 +1,14 @@
+---
+title: AOSP Settings 展示所有应用
+description: 从应用信息页的入口追踪数据来源、列表过滤与页面加载。
+date: 2025-12-14T14:43:16+08:00
+tags: [Settings, AOSP]
+---
+
 # AOSP Settings 展示所有应用
 ## 背景
 
-Android 11 的AOSP settings的默认情况中，点击应用和通知，展示全部应用之后里面是筛选过的应用。（APP 哦info界面）
+Android 11 的 AOSP settings 的默认情况中，点击应用和通知，展示全部应用之后里面是筛选过的应用。（APP 哦 info 界面）
 
 有很多内置的应用以及插件是被过滤掉的不显示的。
 
@@ -9,7 +16,7 @@ Android 11 的AOSP settings的默认情况中，点击应用和通知，展示�
 
 经过研究之后发现加菜单比较麻烦。所以选择在顶部加一个按钮来实现。
 
-## 一、APP info界面入口
+## 一、APP info 界面入口 {#一、app-info界面入口}
 
 packages/apps/Settings/src/com/android/settings/applications/RecentAppsPreferenceController.java
 
@@ -35,13 +42,13 @@ packages/apps/Settings/src/com/android/settings/applications/RecentAppsPreferenc
     }
 ```
 
-这里通过.setHeaderDetailsClickListener((View v)注册了"显示剩下的XX个应用"的按钮的监听事件。
+这里通过 `setHeaderDetailsClickListener()` 为「显示剩下的应用」按钮注册点击监听。
 
-这个按钮在代码里就是HeaderDetails点击之后就可以跳转到APP info界面
+这个按钮在代码里就是 HeaderDetails 点击之后就可以跳转到 APP info 界面
 
 原本我想在这里多加一个同样的按钮，发现不是很好加。
 
-在这段代码的下面还有一个`onCountComplete`函数，里面会计算app的数量然后返回给复数资源`R.plurals.see_all_apps_title`
+在这段代码的下面还有一个 `onCountComplete` 函数，里面会计算 app 的数量然后返回给复数资源 `R.plurals.see_all_apps_title`
 
 ```C
 protected void onCountComplete(int num) {                mAppEntitiesController.setHeaderDetails(                                            mContext.getResources().getQuantityString(R.plurals.see_all_apps_title ,                                num, num));                  
@@ -49,15 +56,15 @@ protected void onCountComplete(int num) {                mAppEntitiesController.
 }
 ```
 
-## 二、APP info界面的标题部分
+## 二、APP info 界面的标题部分 {#二、app-info界面的标题部分}
 
-xml文件：packages/apps/Settings/res/layout/manage_applications_apps.xml
+XML 文件：`packages/apps/Settings/res/layout/manage_applications_apps.xml`
 
-代码文件：packages/apps/Settings/src/com/android/settings/applications/manageapplications/ManageApplications.java
+代码文件：`packages/apps/Settings/src/com/android/settings/applications/manageapplications/ManageApplications.java`
 
-稍微梳理一下，前面的入口代码中的.launch()方法会进入到ManageApplications.java
+稍微梳理一下，前面的入口代码中的.launch() 方法会进入到 `ManageApplications.java`
 
-然后会根据.setArguments(null /* arguments */)传的参数的内容，进行很多不同的处理
+之后再根据 `setArguments()` 接收的参数决定页面如何初始化。
 
 ```C
   String className = args != null ? args.getString(EXTRA_CLASSNAME) : null;
@@ -91,11 +98,11 @@ else {
         }
 ```
 
-仅仅是把标题设置成了R.string.application_info_label而已
+仅仅是把标题设置成了 R.string.application_info_label 而已
 
-## 三、APP info界面的数据来源
+## 三、APP info 界面的数据来源 {#三、app-info界面的数据来源}
 
-最值得注意的是onCreateView中的代码
+最值得注意的是 onCreateView 中的代码
 
 ```C
             mRecyclerView = mListContainer.findViewById(R.id.apps_list);
@@ -105,9 +112,9 @@ else {
             mRecyclerView.setAdapter(mApplications);
 ```
 
-这里的 mRecyclerView 就是应用列表，setAdapter设置了一个适配器，应用列表的所有数据都来自于适配器。
+这里的 mRecyclerView 就是应用列表，setAdapter 设置了一个适配器，应用列表的所有数据都来自于适配器。
 
-因此筛选显示的应用列表的逻辑也和这个Adapter有关系。
+因此筛选显示的应用列表的逻辑也和这个 Adapter 有关系。
 
 ```C
 创造过滤器：
@@ -119,11 +126,11 @@ else {
   mRecyclerView.setAdapter(mApplications);
 ```
 
-ApplicationsAdapter的具体内容在这个java文件的下面的部分，
+ApplicationsAdapter 的具体内容在这个 Java 文件的下面的部分，
 
-## 四、APP info界面的加载函数
+## 四、APP info 界面的加载函数 {#四、app-info界面的加载函数}
 
-rebuild()函数：是用来重新加载刷新这个界面的
+`rebuild()` 函数：是用来重新加载刷新这个界面的
 
 ```C
             if (!mManageApplications.mShowSystem) {
@@ -137,11 +144,11 @@ rebuild()函数：是用来重新加载刷新这个界面的
             }
 ```
 
-rebuild()函数中有这么一段代码，通过判断mManageApplications.mShowSystem的值，来选择是否要加上某些过滤器。**这就是过滤掉一些不必要的app的代码所在。**
+`rebuild()` 函数中有这么一段代码，通过判断 mManageApplications.mShowSystem 的值，来选择是否要加上某些过滤器。**这就是过滤掉一些不必要的 app 的代码所在。**
 
 ## 五、处理方法
 
-1. 首先在顶部加一个Button
+1. 首先在顶部加一个 Button
 
 ```C
 --- a/packages/apps/Settings/res/layout/manage_applications_apps.xml
@@ -171,7 +178,7 @@ rebuild()函数中有这么一段代码，通过判断mManageApplications.mShowS
                  settings:fastScrollHorizontalThumbDrawable="@drawable/thumb_drawable"
 ```
 
-这里加了一个Button同时给app列表一个上边距，防止和按钮重叠。
+这里加了一个 Button 同时给 app 列表一个上边距，防止和按钮重叠。
 
 1. 实现按钮逻辑
 
@@ -230,6 +237,6 @@ rebuild()函数中有这么一段代码，通过判断mManageApplications.mShowS
 +
 ```
 
-首先在ApplicationsAdapter类里面加入了两个公共方法用来设置mShowSystem 的值
+首先在 ApplicationsAdapter 类里面加入了两个公共方法用来设置 mShowSystem 的值
 
-然后在ManageApplications类的onCreateView方法里面设置监听动态改变相应的值就好
+然后在 ManageApplications 类的 onCreateView 方法里面设置监听动态改变相应的值就好

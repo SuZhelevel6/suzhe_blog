@@ -1,3 +1,10 @@
+---
+title: ADB 定制指南
+description: 梳理嵌入式 Android 平台上 ADB 的配置来源和 USB 调试模式。
+date: 2025-12-14T17:00:50+08:00
+tags: [ADB, USB]
+---
+
 # ADB 定制指南
 
 > Android Debug Bridge 配置与调试
@@ -8,14 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [ADB 开关配置](#2-adb-开关配置)
-3. [USB ADB 模式](#3-usb-adb-模式)
-4. [ADB 预安装密钥](#4-adb-预安装密钥)
-5. [串口 Root 权限](#5-串口-root-权限)
-6. [常见问题](#6-常见问题)
+[[toc]]
 
 ---
 
@@ -23,9 +25,9 @@
 
 ADB (Android Debug Bridge) 是 Android 系统的调试桥接工具。在嵌入式 Android 设备上，通常需要：
 
-- **开发阶段**: 启用 ADB 方便调试
-- **生产阶段**: 默认关闭 ADB 或仅保留授权访问
-- **特殊场景**: 预安装 ADB 密钥实现免授权调试
+- **开发阶段**：启用 ADB 方便调试
+- **生产阶段**：默认关闭 ADB 或仅保留授权访问
+- **特殊场景**：预安装 ADB 密钥实现免授权调试
 
 ---
 
@@ -35,7 +37,7 @@ ADB (Android Debug Bridge) 是 Android 系统的调试桥接工具。在嵌入�
 
 <!-- commit: d4fc7d03bf0 -->
 
-**方法一: 使用 DEFAULT_ADBD_ON 宏** (推荐)
+**方法一：使用 DEFAULT_ADBD_ON 宏**（推荐）
 
 ```makefile
 # device/amlogic/<product>/device.mk
@@ -49,7 +51,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
     DEFAULT_ADBD_ON=false
 ```
 
-**方法二: 修改 property_service.cpp**
+**方法二：修改 `property_service.cpp`**
 
 控制 `persist.sys.usb.config` 是否自动添加 `adb`：
 
@@ -60,7 +62,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
 // 将 is_debuggable 设为 false 可阻止自动启用 adb
 ```
 
-**方法三: 直接设置 USB 配置**
+**方法三：直接设置 USB 配置**
 
 ```makefile
 # device/amlogic/<product>/device.mk
@@ -145,13 +147,13 @@ ping <device_ip>
 <!-- commit: 88e59cb30ea -->
 
 预安装 ADB 密钥可实现：
-- 免授权 ADB 连接 (无需在设备上点击"允许 USB 调试")
+- 免授权 ADB 连接（无需在设备上点击"允许 USB 调试"）
 - 生产线自动化测试
 - 远程运维场景
 
 ### 4.1 配置预安装密钥
 
-**步骤 1: 获取 ADB 公钥**
+**步骤 1：获取 ADB 公钥**
 
 ```bash
 # PC 上的 ADB 公钥位置
@@ -161,7 +163,7 @@ ping <device_ip>
 cat ~/.android/adbkey.pub
 ```
 
-**步骤 2: 将公钥添加到系统镜像**
+**步骤 2：将公钥添加到系统镜像**
 
 创建密钥文件目录和文件：
 
@@ -171,7 +173,7 @@ mkdir -p device/amlogic/<product>/adb_keys/
 cp ~/.android/adbkey.pub device/amlogic/<product>/adb_keys/preinstalled_keys
 ```
 
-**步骤 3: 配置复制规则**
+**步骤 3：配置复制规则**
 
 ```makefile
 # device/amlogic/<product>/device.mk
@@ -211,7 +213,7 @@ adb devices
 
 ### 5.1 修改 init 配置
 
-**修改 init.rc** (`system/core/rootdir/init.rc`):
+**修改 `init.rc`** (`system/core/rootdir/init.rc`):
 
 ```diff
  service console /system/bin/sh
@@ -231,7 +233,7 @@ adb devices
 
 ### 5.2 修改构建配置
 
-**修改 Android.mk** (`system/core/init/Android.mk`):
+**修改 `Android.mk`** (`system/core/init/Android.mk`):
 
 ```diff
 -ifneq (,$(filter userdebug eng,$(TARGET_BUILD_VARIANT)))
@@ -243,7 +245,7 @@ adb devices
 
 ### 5.3 配合 SELinux Permissive
 
-如果需要完全的调试权限，参考 [SELinux 配置](#61-selinux-临时禁用)。
+如果需要完全的调试权限，参考 [SELinux 配置](#_6-1-selinux-临时禁用)。
 
 ---
 
@@ -283,7 +285,7 @@ cat /sys/kernel/debug/gpio
 cat /sys/kernel/debug/clk/clk_summary
 ```
 
-**永久设置** (不推荐用于生产环境):
+**永久设置**（不推荐用于生产环境）:
 
 方法一 - 修改 selinux.cpp:
 ```cpp
@@ -296,7 +298,7 @@ bool IsEnforcing() {
 }
 ```
 
-方法二 - 内核命令行:
+方法二 - 内核命令行：
 ```makefile
 # device/amlogic/<product>/BoardConfig.mk
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
@@ -327,10 +329,10 @@ setprop sys.usb.config mtp,adb
 
 ### 6.4 ADB 需要反复授权
 
-**原因**: 设备的 USB Vendor/Product ID 变化导致 PC 认为是新设备
+**原因**：设备的 USB Vendor/Product ID 变化导致 PC 认为是新设备
 
 **解决方案**:
-1. 使用预安装密钥 (见第 4 节)
+1. 使用预安装密钥（见第 4 节）
 2. 固定 USB ID:
 ```makefile
 # device/amlogic/<product>/device.mk
@@ -354,7 +356,7 @@ adb shell mount | grep system
 # 应显示 rw (可读写)
 ```
 
-**注意**: remount 后会影响 OTA 升级校验，测试 OTA 前需执行:
+**注意**：remount 后会影响 OTA 升级校验，测试 OTA 前需执行：
 ```bash
 adb root
 adb enable-verity
@@ -389,6 +391,6 @@ setenforce 0
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md + git log*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md + git log*

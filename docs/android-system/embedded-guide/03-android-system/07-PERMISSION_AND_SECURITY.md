@@ -1,3 +1,10 @@
+---
+title: 权限与安全指南
+description: 区分应用权限、文件访问和 SELinux 策略各自负责的边界。
+date: 2025-12-14T17:00:50+08:00
+tags: [SELinux, 系统权限]
+---
+
 # 权限与安全指南
 
 > Android 权限管理、ROOT 配置与安全设置
@@ -8,16 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [SELinux 配置](#2-selinux-配置)
-3. [权限授予](#3-权限授予)
-4. [ROOT 权限](#4-root-权限)
-5. [分区挂载](#5-分区挂载)
-6. [安全最佳实践](#6-安全最佳实践)
-7. [Unifykey 配置](#7-unifykey-配置)
-8. [Provision Key 烧录](#8-provision-key-烧录)
+[[toc]]
 
 ---
 
@@ -44,7 +44,7 @@ Android 系统的安全机制包括：
 |------|------|------|
 | **Enforcing** | 强制执行策略，拒绝违规访问 | 生产环境 |
 | **Permissive** | 记录违规但不阻止 | 调试开发 |
-| **Disabled** | 完全禁用 (不推荐) | - |
+| **Disabled** | 完全禁用（不推荐） | - |
 
 ### 2.2 运行时切换模式
 
@@ -62,7 +62,7 @@ setenforce 1
 
 ### 2.3 永久设置 Permissive
 
-**方法一: 修改 selinux.cpp** (编译时)
+**方法一：修改 `selinux.cpp`**（编译时）
 
 ```cpp
 // system/core/init/selinux.cpp
@@ -75,7 +75,7 @@ bool IsEnforcing() {
 }
 ```
 
-**方法二: 内核命令行** (推荐调试用)
+**方法二：内核命令行**（推荐调试用）
 
 ```makefile
 # device/amlogic/<product>/BoardConfig.mk
@@ -85,7 +85,7 @@ BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 endif
 ```
 
-**方法三: U-Boot 环境变量**
+**方法三：U-Boot 环境变量**
 
 ```bash
 # 在 U-Boot 命令行
@@ -116,7 +116,7 @@ adb logcat -d | grep "avc: denied" | audit2allow -p policy
 
 <!-- source: Amlogics905x 方案合集.md#L1346-L1389 -->
 
-**修改 PermissionManagerService.java**:
+**修改 `PermissionManagerService.java`**:
 
 ```java
 // frameworks/base/services/core/java/com/android/server/pm/permission/PermissionManagerService.java
@@ -134,7 +134,7 @@ if (grant != GRANT_DENIED) {
 }
 ```
 
-> ⚠️ **警告**: 此修改会降低系统安全性，仅用于开发调试或特殊场景。
+> ⚠️ **警告**：此修改会降低系统安全性，仅用于开发调试或特殊场景。
 
 ### 3.2 授予特定应用权限
 
@@ -166,7 +166,7 @@ adb shell dumpsys package <package> | grep permission
 
 ### 3.4 特权应用配置
 
-特权应用 (priv-app) 可获取更多系统权限：
+特权应用（priv-app）可获取更多系统权限：
 
 ```xml
 <!-- device/amlogic/<product>/privapp-permissions.xml -->
@@ -192,7 +192,7 @@ PRODUCT_COPY_FILES += \
 
 ### 4.1 启用 su 命令
 
-**修改 fs_config.cpp**:
+**修改 `fs_config.cpp`**:
 
 ```cpp
 // system/core/libcutils/fs_config.cpp
@@ -205,7 +205,7 @@ static const struct fs_path_config android_files[] = {
 };
 ```
 
-**修改 su.cpp**:
+**修改 `su.cpp`**:
 
 ```cpp
 // system/extras/su/su.cpp
@@ -239,13 +239,13 @@ static void DropCapabilitiesBoundingSet(fail_fn_t fail_fn) {
 }
 ```
 
-> ⚠️ **安全警告**: 启用 ROOT 权限会严重降低系统安全性，仅用于开发调试。
+> ⚠️ **安全警告**：启用 ROOT 权限会严重降低系统安全性，仅用于开发调试。
 
 ### 4.3 使用第三方 Root 方案
 
 对于需要可控 ROOT 的场景，建议使用：
-- **Magisk**: 系统级 root 管理
-- **SuperSU**: 传统 root 方案
+- **Magisk**：系统级 root 管理
+- **SuperSU**：传统 root 方案
 
 ---
 
@@ -382,7 +382,7 @@ unifykey {
 };
 ```
 
-**说明**: Normal 与 secure unifykey 存储于 emmc/nand 的 rsv 分区中，不在逻辑分区内，一般不会被用户擦除。
+**说明**：Normal 与 secure unifykey 存储于 emmc/nand 的 rsv 分区中，不在逻辑分区内，一般不会被用户擦除。
 
 ### 7.2 Unifykey 调试命令
 
@@ -499,6 +499,6 @@ getprop ro.boot.verifiedbootstate
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md*

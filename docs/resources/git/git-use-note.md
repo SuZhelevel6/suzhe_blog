@@ -1,3 +1,10 @@
+---
+title: Git 使用导览
+description: 从日常协作到 GitHub Pages 发布，整理常见的 Git 与 GitHub 工作流程。
+date: 2025-12-14T14:43:16+08:00
+tags: [Git, GitHub]
+---
+
 # Git 使用导览
 
 ::: info 相关资料
@@ -189,7 +196,7 @@ git branch -m master
 git push -f origin master
 ```
 
-## 同步 github fork 项目上游更新
+## 同步 GitHub fork 项目上游更新
 
 ```sh
 # 1. 添加上游仓库
@@ -207,7 +214,7 @@ git merge upstream/master
 git push origin master
 ```
 
-## 将代码提交到 github 的 gh-pages 分支
+## 将代码提交到 GitHub 的 gh-pages 分支
 
 1. 安装 `gh-pages`
 
@@ -357,8 +364,8 @@ alias glogp="git log --pretty='%C(yellow)%h%C(reset) %ad %C(green)%s%C(reset) %C
 - `%C(颜色值)`: 修改输出颜色
 - `%H`: 完整的 `commit hash`
 - `%h`: 缩写的 `commit hash`
-- `%ad`: 作者提交时间(绝对时间 可以使用 `-date=` 定制格式)
-- `%ar`: 作者提交时间(相对时间 按多久之前显示)
+- `%ad` 表示作者日期，可用 `--date` 指定日期格式。
+- `%ar`: 作者提交时间（相对时间 按多久之前显示）
 - `%s`: `commit message`
 - `%d`: `branch tag` 信息
 - `%an`: 作者名称
@@ -381,10 +388,10 @@ git log -1 --diff-filter=A --follow --pretty="%ci" "./docs/index.md"
 
 ::: tip `"%ad"` 和 `"%ci"` 的区别
 
-- **`%ad`**: 表示作者日期（Author Date）
+- **`%ad`**：表示作者日期（Author Date）
   - 指作者实际执行提交操作的日期和时间
   - 可能会因为提交者的时区设置而有所不同
-- **`%ci`**: 表示提交日期和时间（Commit Date）
+- **`%ci`**：表示提交日期和时间（Commit Date）
   - 指提交被记录在版本库的日期和时间
   - 不受提交者时区设置的影响，更具一致性
 
@@ -491,5 +498,5 @@ git push -u origin master --force
 ```
 
 ::: info 相关资料
-Fork From: [茂茂物语Git笔记](https://notes.fe-mm.com/workflow/git/)
+Fork From: [茂茂物语 Git 笔记](https://notes.fe-mm.com/workflow/git/)
 :::

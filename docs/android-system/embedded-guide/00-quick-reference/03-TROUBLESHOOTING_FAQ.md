@@ -1,3 +1,10 @@
+---
+title: 常见问题 FAQ
+description: 从编译错误和设备异常出发，查找对应的日志、配置与排查方向。
+date: 2025-12-14T17:00:50+08:00
+tags: [调试, 嵌入式]
+---
+
 # 常见问题 FAQ
 
 > Amlogic Android 系统开发常见问题与解决方案
@@ -8,16 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-- [1. 开发者选项问题](#1-开发者选项问题)
-- [2. OTA 升级问题](#2-ota-升级问题)
-- [3. ADB 调试问题](#3-adb-调试问题)
-- [4. 编译问题](#4-编译问题)
-- [5. 启动问题](#5-启动问题)
-- [6. 权限问题](#6-权限问题)
-- [7. 显示问题](#7-显示问题)
-- [8. 音频问题](#8-音频问题)
+[[toc]]
 
 ---
 
@@ -25,9 +25,9 @@
 
 ### Q1.1: "Developer options are not available for this user"
 
-**现象**: Android 11+ 进入开发者模式时显示此错误信息
+**现象**：Android 11+ 进入开发者模式时显示此错误信息
 
-**原因**: 开机没有执行 `com.android.provision/.DefaultActivity` 开机向导活动
+**原因**：开机没有执行 `com.android.provision/.DefaultActivity` 开机向导活动
 
 **解决方案**:
 
@@ -59,7 +59,7 @@ adb shell settings get secure user_setup_complete   # 应返回 1
 
 ### Q2.1: OTA A/B 升级校验失败
 
-**现象**: 升级时报错 `Cannot create update snapshots with overlayfs setup`
+**现象**：升级时报错 `Cannot create update snapshots with overlayfs setup`
 
 **错误日志**:
 ```
@@ -73,7 +73,7 @@ E update_engine: [ERROR:download_action.cc(227)]
                  Error ErrorCode::kInstallDeviceOpenError (7)
 ```
 
-**原因**: 之前进行过调试操作 (adb root / adb remount)，导致 dm-verity 被禁用
+**原因**：之前进行过调试操作（adb root / adb remount），导致 dm-verity 被禁用
 
 **解决方案**:
 ```bash
@@ -94,8 +94,8 @@ adb reboot
 
 **排查步骤**:
 1. 检查 bootloader 日志
-2. 查看 update_engine 日志: `adb logcat -s update_engine`
-3. 检查分区状态: `adb shell cat /proc/cmdline | grep slot`
+2. 查看 update_engine 日志： `adb logcat -s update_engine`
+3. 检查分区状态： `adb shell cat /proc/cmdline | grep slot`
 
 ---
 
@@ -125,7 +125,7 @@ setprop sys.usb.config adb
 
 ### Q3.2: ADB 需要每次确认授权
 
-**解决方案**: 使用预安装密钥功能
+**解决方案**：使用预安装密钥功能
 
 <!-- commit: 88e59cb30ea -->
 
@@ -137,9 +137,9 @@ setprop sys.usb.config adb
 
 ## 4. 编译问题
 
-### Q4.1: 修改 dts/dtsi 后不生效
+### Q4.1：修改 dts/dtsi 后不生效
 
-**原因**: 旧的 dtb 文件未清理
+**原因**：旧的 dtb 文件未清理
 
 **解决方案**:
 ```bash
@@ -150,7 +150,7 @@ find out/ -name "*.dtb" | xargs rm -rf
 make dtbimage -j$(nproc)
 ```
 
-### Q4.2: 编译时签名报错
+### Q4.2：编译时签名报错
 
 **检查点**:
 1. 证书文件是否存在且完整
@@ -165,12 +165,12 @@ ls -la vendor/xxx/android-certs/
 openssl x509 -in platform.x509.pem -text -noout
 ```
 
-### Q4.3: 模块编译后未包含在镜像中
+### Q4.3：模块编译后未包含在镜像中
 
 **检查点**:
 1. 是否添加到 PRODUCT_PACKAGES
 2. 模块名是否正确
-3. Android.mk / Android.bp 是否正确
+3. `Android.mk` / `Android.bp` 是否正确
 
 ```makefile
 # device.mk 中添加
@@ -182,7 +182,7 @@ PRODUCT_PACKAGES += \
 
 ## 5. 启动问题
 
-### Q5.1: 卡在开机动画
+### Q5.1：卡在开机动画
 
 **排查步骤**:
 1. 检查 logcat: `adb logcat | grep -E "boot|zygote|system_server"`
@@ -194,11 +194,11 @@ PRODUCT_PACKAGES += \
 - 关键服务启动失败
 - 系统属性配置错误
 
-### Q5.2: 反复重启
+### Q5.2：反复重启
 
 **排查步骤**:
 1. 查看 tombstone: `adb pull /data/tombstones/`
-2. 查看内核日志: 串口或 `dmesg`
+2. 查看内核日志：串口或 `dmesg`
 3. 检查 `last_kmsg`（如果有）
 
 ---
@@ -207,15 +207,15 @@ PRODUCT_PACKAGES += \
 
 ### Q6.1: SELinux avc denied
 
-**现象**: logcat 中出现 `avc: denied` 日志
+**现象**：logcat 中出现 `avc: denied` 日志
 
-**临时解决** (调试用):
+**临时解决**（调试用）:
 ```bash
 # 设置为 permissive 模式
 adb shell setenforce 0
 ```
 
-**正式解决**: 添加 SELinux 策略
+**正式解决**：添加 SELinux 策略
 
 ```bash
 # 查看拒绝日志
@@ -227,12 +227,12 @@ adb logcat | grep "avc: denied" | audit2allow
 
 详见 [SEPolicy 实践指南](../05-advanced/03-SEPOLICY_PRACTICE.md)
 
-### Q6.2: 应用权限被拒绝
+### Q6.2：应用权限被拒绝
 
 **检查点**:
-1. AndroidManifest.xml 是否声明权限
+1. `AndroidManifest.xml` 是否声明权限
 2. 运行时权限是否授予
-3. 是否需要特权应用 (priv-app)
+3. 是否需要特权应用（priv-app）
 
 ```bash
 # 查看应用权限
@@ -265,18 +265,18 @@ cat /sys/class/display/mode
 echo 1080p60hz > /sys/class/display/mode
 ```
 
-### Q7.2: 开机 Logo 不显示
+### Q7.2：开机 Logo 不显示
 
 **检查点**:
 1. logo.img 是否正确生成
 2. bootloader 是否正确加载 logo 分区
-3. logo 图片格式是否正确 (BMP 或 PNG)
+3. logo 图片格式是否正确（BMP 或 PNG）
 
 ---
 
 ## 8. 音频问题
 
-### Q8.1: 无声音输出
+### Q8.1：无声音输出
 
 **排查步骤**:
 1. 检查音频路由
@@ -394,6 +394,6 @@ adb shell cat /sys/kernel/debug/binder/stats
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md + 实践经验*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md + 实践经验*

@@ -1,12 +1,15 @@
+---
+title: Android Framework 定制指南
+description: 跟随 Binder 通信路径，了解 Android 系统服务的注册与调用。
+date: 2025-12-14T17:00:50+08:00
+tags: [Framework, Binder]
+---
+
 # Android Framework 定制指南
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [Binder 通信简述](#2-binder-通信简述)
-3. [系统服务实战指南](#3-系统服务实战指南)
-4. [编译 JAR 供应用开发](#4-编译-jar-供应用开发)
-5. [调试技巧与参考资料](#5-调试技巧与参考资料)
+[[toc]]
 
 ---
 
@@ -126,7 +129,7 @@ frameworks/
 
 ### 2.1 Binder 是什么
 
-Binder 是 Android 系统的核心 **进程间通信 (IPC)** 机制。Framework 层的系统服务（如 AMS、WMS）运行在 `system_server` 进程中，而应用运行在各自独立的进程中，它们之间的通信就依赖 Binder。
+Binder 是 Android 系统的核心 **进程间通信（IPC）** 机制。Framework 层的系统服务（如 AMS、WMS）运行在 `system_server` 进程中，而应用运行在各自独立的进程中，它们之间的通信就依赖 Binder。
 
 **核心特点**：
 - **高效**：只需一次数据拷贝（相比 socket 需要两次）
@@ -372,7 +375,7 @@ public class ResolutionUpdateService extends SystemService {
 
 ### 3.4 如何添加自己的系统服务
 
-#### 步骤 1: 创建服务类
+#### 步骤 1：创建服务类
 
 在 `frameworks/base/services/core/java/com/android/server/` 下创建你的服务：
 
@@ -405,7 +408,7 @@ public class MyCustomService extends SystemService {
 }
 ```
 
-#### 步骤 2: 在 SystemServer 中注册
+#### 步骤 2：在 SystemServer 中注册
 
 修改 `frameworks/base/services/java/com/android/server/SystemServer.java`：
 
@@ -426,7 +429,7 @@ private void startOtherServices(@NonNull TimingsTraceAndSlog t) {
 }
 ```
 
-#### 步骤 3: 编译验证
+#### 步骤 3：编译验证
 
 ```bash
 # 编译 framework
@@ -613,7 +616,7 @@ public class MyService extends SystemService {
 
 #### 4.3.2 系统应用中使用
 
-**方式一：在 Android.bp 中添加依赖**
+**方式一：在 `Android.bp` 中添加依赖**
 
 ```python
 android_app {
@@ -643,7 +646,7 @@ cp out/target/common/obj/JAVA_LIBRARIES/stbshellcmd_intermediates/classes.jar \
    /path/to/your/app/libs/stbshellcmd.jar
 ```
 
-3. **在 build.gradle 中添加依赖**：
+3. **在 `build.gradle` 中添加依赖**：
 ```groovy
 dependencies {
     implementation files('libs/stbshellcmd.jar')
@@ -671,13 +674,13 @@ public class MainActivity extends Activity {
 
 ### 4.4 创建自己的 JAR 库
 
-#### 步骤 1: 创建目录结构
+#### 步骤 1：创建目录结构
 
 ```bash
 mkdir -p vendor/mycompany/libraries/mylib/java/com/mycompany/mylib/
 ```
 
-#### 步骤 2: 创建 Android.bp
+#### 步骤 2：创建 Android.bp
 
 ```python
 // vendor/mycompany/libraries/mylib/Android.bp
@@ -692,7 +695,7 @@ java_library_static {
 }
 ```
 
-#### 步骤 3: 创建 Java 类
+#### 步骤 3：创建 Java 类
 
 ```java
 // java/com/mycompany/mylib/MyApi.java
@@ -719,7 +722,7 @@ public class MyApi {
 }
 ```
 
-#### 步骤 4: 在产品 makefile 中添加
+#### 步骤 4：在产品 makefile 中添加
 
 ```makefile
 # device/amlogic/ross/device.mk
@@ -728,7 +731,7 @@ PRODUCT_PACKAGES += \
     mylib
 ```
 
-#### 步骤 5: 编译验证
+#### 步骤 5：编译验证
 
 ```bash
 m mylib

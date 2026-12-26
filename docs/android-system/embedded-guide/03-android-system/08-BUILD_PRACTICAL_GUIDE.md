@@ -1,3 +1,10 @@
+---
+title: Android 构建实战指南
+description: 从预装应用、模块选择到镜像打包，检查构建配置是否实际生效。
+date: 2025-12-14T17:00:50+08:00
+tags: [构建系统, AOSP]
+---
+
 # Android 构建实战指南
 
 > 预装软件、软件裁剪、厂商定制、签名等实战配置
@@ -8,19 +15,13 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [预装软件 (Prebuilt APK)](#1-预装软件-prebuilt-apk)
-2. [软件裁剪与移除](#2-软件裁剪与移除)
-3. [签名与密钥管理](#3-签名与密钥管理)
-4. [厂商定制配置](#4-厂商定制配置)
-5. [OTA 升级配置](#5-ota-升级配置)
-6. [区域与语言配置](#6-区域与语言配置)
-7. [build.prop 属性详解](#7-buildprop-属性详解)
+[[toc]]
 
 ---
 
-## 1. 预装软件 (Prebuilt APK)
+## 1. 预装软件（Prebuilt APK）
 
 ### 1.1 应用安装目录说明
 
@@ -33,14 +34,14 @@
 
 ### 1.2 预装 APK 步骤
 
-#### 步骤 1: 创建模块目录
+#### 步骤 1：创建模块目录
 
 ```bash
 # 在厂商目录下创建应用目录
 mkdir -p vendor/xxx/apps/YourApp
 ```
 
-#### 步骤 2: 准备文件
+#### 步骤 2：准备文件
 
 ```
 vendor/xxx/apps/YourApp/
@@ -53,11 +54,11 @@ vendor/xxx/apps/YourApp/
         └── libnative.so
 ```
 
-> **提取 lib 文件**: 将 APK 后缀改为 .zip 解压，从 lib/ 目录复制
+> **提取 lib 文件**：将 APK 后缀改为 .zip 解压，从 lib/ 目录复制
 
-#### 步骤 3: 编写 Android.mk
+#### 步骤 3：编写 Android.mk
 
-**基础模板 (platform 签名)**:
+**基础模板（platform 签名）**:
 
 ```makefile
 LOCAL_PATH := $(call my-dir)
@@ -111,7 +112,7 @@ LOCAL_PREBUILT_JNI_LIBS := \
 include $(BUILD_PREBUILT)
 ```
 
-#### 步骤 4: 添加特权应用权限 (如需要)
+#### 步骤 4：添加特权应用权限（如需要）
 
 如果应用需要特权权限，需要在 `privapp-permissions` 中声明：
 
@@ -129,7 +130,7 @@ include $(BUILD_PREBUILT)
 adb shell pm dump <package> | grep permission
 ```
 
-#### 步骤 5: 添加到产品配置
+#### 步骤 5：添加到产品配置
 
 ```makefile
 # device/amlogic/ross/device.mk 或 vendor/xxx/device-xxx.mk
@@ -153,7 +154,7 @@ PRODUCT_PACKAGES += \
 
 ## 2. 软件裁剪与移除
 
-### 2.1 方法一: 从 PRODUCT_PACKAGES 移除
+### 2.1 方法一：从 PRODUCT_PACKAGES 移除
 
 ```makefile
 # device/amlogic/ross/device.mk
@@ -164,7 +165,7 @@ PRODUCT_PACKAGES += \
     App3
 ```
 
-### 2.2 方法二: 使用 OVERRIDES 覆盖
+### 2.2 方法二：使用 OVERRIDES 覆盖
 
 创建一个假模块来覆盖不需要的应用：
 
@@ -202,7 +203,7 @@ PRODUCT_PACKAGES += \
     remove_unused_module
 ```
 
-### 2.3 方法三: 使用 PRODUCT_PACKAGES_REMOVE (Android 12+)
+### 2.3 方法三：使用 PRODUCT_PACKAGES_REMOVE (Android 12+)
 
 ```makefile
 # 直接移除模块
@@ -407,11 +408,11 @@ AB_OTA_PARTITIONS += \
 AB_OTA_UPDATER := false
 ```
 
-3. **修改 recovery fstab** (如需要)
+3. **修改 recovery fstab**（如需要）
 
 ### 5.3 OTA 调试注意事项
 
-> ⚠️ **重要**: 测试 OTA 时，打底软件不要做任何调试操作！
+> ⚠️ **重要**：测试 OTA 时，打底软件不要做任何调试操作！
 
 **禁止操作**:
 - `adb root` + `adb remount`
@@ -494,7 +495,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 | 属性 | 说明 |
 |------|------|
-| `wifi.interface` | WiFi 接口名 |
+| `wifi.interface` | Wi-Fi 接口名 |
 | `ro.carrier` | 运营商 |
 | `ro.telephony.default_network` | 默认网络类型 |
 
@@ -509,16 +510,16 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 ---
 
-## 附录: 常见问题
+## 附录：常见问题
 
-### Q: 预装应用无法获取权限
+### Q：预装应用无法获取权限
 
 **解决方案**:
 1. 确认应用安装在正确目录 (`system/priv-app/`)
 2. 添加 `privapp-permissions` 声明
 3. 确认 `LOCAL_PRIVILEGED_MODULE := true`
 
-### Q: 签名后应用崩溃
+### Q：签名后应用崩溃
 
 **可能原因**:
 - v2/v3 签名被破坏
@@ -537,6 +538,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md + git log*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md + git log*

@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://suzhelevel6.github.io/suzhe_blog/sitemap.xml

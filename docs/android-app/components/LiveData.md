@@ -1,6 +1,17 @@
-## LiveData
+---
+title: LiveData
+description: 从活动状态和最新值出发，理解 LiveData 何时派发消息、如何更新数据。
+date: 2026-12-25T13:01:57+08:00
+tags: [Jetpack, 生命周期]
+---
 
-LiveData 是 Jetpack 推出的基于观察者模式的消息订阅与分发组件，其核心优势在于对宿主（如 Activity、Fragment）生命周期的感知。LiveData 能确保只有处于活跃状态（如 STARTED 或 RESUMED）的观察者才能收到消息，从而避免无用资源消耗和潜在的内存泄漏问题。本文将深入探讨 LiveData 的使用方式、MutableLiveData 的使用细节、以及其消息分发机制的实现原理与注意点。
+# LiveData
+
+LiveData 是 Jetpack 推出的基于观察者模式的消息订阅与分发组件，其核心优势在于对宿主（如 Activity、Fragment）生命周期的感知。
+
+LiveData 能确保只有处于活跃状态（如 STARTED 或 RESUMED）的观察者才能收到消息，从而避免无用资源消耗和潜在的内存泄漏问题。
+
+本文将深入探讨 LiveData 的使用方式、MutableLiveData 的使用细节、以及其消息分发机制的实现原理与注意点。
 
 ---
 
@@ -167,7 +178,7 @@ void dispatchingValue() {
 
 #### 3.3 特殊场景与注意点
 
-- **连续调用 postValue()**  
+- **连续调用 `postValue()`**
   当多个线程连续调用 `postValue()` 时，内部消息队列可能只保留最后一次更新的值，导致中间值被覆盖。开发者需要根据业务需求选择合适的调用方式。
 - **observeForever 的风险**  
   使用 `observeForever()` 注册的观察者不会自动解除注册，因此在不再需要时必须手动调用 `removeObserver()` 以防内存泄漏。

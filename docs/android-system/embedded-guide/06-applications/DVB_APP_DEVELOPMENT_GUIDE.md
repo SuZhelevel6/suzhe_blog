@@ -1,18 +1,19 @@
-# DVB APP 开发参考指南
+---
+title: DVB 应用开发指南
+description: 沿搜台、锁台和播放的顺序，理解电视应用和底层服务的交互。
+date: 2025-12-14T17:00:50+08:00
+tags: [DVB, Android TV]
+---
+
+# DVB 应用开发指南 {#dvb-app-开发参考指南}
 
 本文档为开发搜台、锁台、播放功能的 Android TV 应用提供参考文件列表和开发指导。
 
 ---
 
-## 📑 目录
+## 📑 目录 {.ignore-header .contents-heading}
 
-1. [核心参考文件](#核心参考文件)
-2. [搜台功能参考](#搜台功能参考)
-3. [锁台功能参考](#锁台功能参考)
-4. [播放功能参考](#播放功能参考)
-5. [数据库管理参考](#数据库管理参考)
-6. [完整开发示例](#完整开发示例)
-7. [开发建议](#开发建议)
+[[toc]]
 
 ---
 
@@ -20,7 +21,7 @@
 
 ### 1. TvInputService 基础实现
 
-#### **DroidLogicTvInputService** - TvInputService 抽象基类
+#### DroidLogicTvInputService - TvInputService 抽象基类
 - **路径**: `vendor/amlogic/reference/apps/TvInput/DroidLogicTvInput/src/com/droidlogic/tvinput/services/DroidLogicTvInputService.java`
 - **功能**:
   - TvInputService 的基础封装
@@ -34,7 +35,7 @@
   protected void registerInput(String inputId);
   ```
 
-#### **DTVInputService** - 数字电视 Input 实现
+#### DTVInputService - 数字电视 Input 实现
 - **路径**: `vendor/amlogic/reference/apps/TvInput/DroidLogicTvInput/src/com/droidlogic/tvinput/services/DTVInputService.java`
 - **功能**:
   - 完整的 DTV 实现
@@ -62,7 +63,7 @@
   }
   ```
 
-#### **TvInputBaseSession** - Session 基类
+#### TvInputBaseSession - Session 基类
 - **路径**: `vendor/amlogic/reference/apps/TvInput/DroidLogicTvInput/src/com/droidlogic/tvinput/services/TvInputBaseSession.java`
 - **功能**:
   - Session 生命周期管理
@@ -76,9 +77,9 @@
 
 ### 1. 核心搜台控制类
 
-#### **TvControlManager** - 底层 TV 控制管理器
+#### TvControlManager - 底层 TV 控制管理器
 - **路径**: `vendor/amlogic/reference/tv/frameworks/core/java/com/droidlogic/app/tv/TvControlManager.java`
-- **功能**: 封装了所有与 TV 硬件交互的接口
+- **功能**：封装了所有与 TV 硬件交互的接口
 - **关键搜台方法**:
   ```java
   // 开始自动搜台
@@ -97,11 +98,11 @@
   public boolean DtvSetProgramme(TvChannelParams params);
   ```
 
-#### **TvScanConfig** - 搜台配置管理
+#### TvScanConfig - 搜台配置管理
 - **路径**: `vendor/amlogic/reference/tv/frameworks/core/java/com/droidlogic/app/tv/TvScanConfig.java`
 - **功能**:
   - 搜台模式定义（自动/手动/NIT）
-  - 支持的 TV 标准（ATSC/DVB-T/DVB-C/DVB-S/ISDB-T 等）
+  - 支持的 TV 标准（`ATSC/DVB-T/DVB-C/DVB-S/ISDB-T` 等）
   - 国家/地区配置
   - 频率范围配置
 - **重要常量**:
@@ -118,9 +119,9 @@
   public static final int TV_SEARCH_TYPE_ISDBT_INDEX = 10;
   ```
 
-#### **TvChannelParams** - 频道参数类
+#### TvChannelParams - 频道参数类
 - **路径**: `vendor/amlogic/reference/tv/frameworks/core/java/com/droidlogic/app/tv/TvChannelParams.java`
-- **功能**: 封装调谐参数（频率、调制方式、符号率、带宽等）
+- **功能**：封装调谐参数（频率、调制方式、符号率、带宽等）
 - **示例**:
   ```java
   TvChannelParams params = new TvChannelParams();
@@ -131,27 +132,27 @@
 
 ### 2. DTVKit 高级搜台实现
 
-#### **DtvKitDVBTCScanPresenter** - DVB-T/C 搜台呈现器
+#### DtvKitDVBTCScanPresenter - DVB-T/C 搜台呈现器
 - **路径**: `vendor/amlogic/reference/external/DTVKit/android-inputsource/app/src/main/java/org/dtvkit/inputsource/searchguide/DtvKitDVBTCScanPresenter.java`
 - **功能**:
   - DVB-T/C 自动搜台
   - 频点扫描和信号监测
   - 搜台进度回调
 
-#### **NativeScanCallback** - JNI 搜台回调
+#### NativeScanCallback - JNI 搜台回调
 - **路径**: `vendor/amlogic/reference/external/DTVKit/android-inputsource/logicdtvkit/src/logictuner/main/java/org/droidlogic/dtvkit/tuner/NativeScanCallback.java`
 - **功能**:
   - 接收底层扫描事件
   - 频道发现通知
   - 扫描进度更新
 
-#### **ScanChannelFragment** - 搜台 UI 界面
+#### ScanChannelFragment - 搜台 UI 界面
 - **路径**: `vendor/amlogic/reference/external/DTVKit/android-inputsource/app/src/main/droidlogic/java/com/droidlogic/fragment/ScanChannelFragment.java`
-- **功能**: 完整的搜台 UI 实现，可直接参考
+- **功能**：完整的搜台 UI 实现，可直接参考
 
 ### 3. 搜台监听器接口
 
-#### **ScannerEventListener** - 扫描事件监听
+#### ScannerEventListener - 扫描事件监听
 在 `TvControlManager.java` 中定义：
 ```java
 public interface ScannerEventListener {
@@ -173,7 +174,7 @@ public interface ScannerEventListener {
 
 ### 1. 调谐和锁定
 
-#### **onTune() 方法实现**
+#### onTune() 方法实现
 在 `DTVInputService.java` 的 `DTVSessionImpl` 类中：
 
 ```java
@@ -202,7 +203,7 @@ public boolean onTune(Uri channelUri) {
 }
 ```
 
-#### **TvControlManager.DtvSetProgramme()** - 核心锁台方法
+#### TvControlManager.DtvSetProgramme() - 核心锁台方法
 ```java
 public boolean DtvSetProgramme(TvChannelParams params) {
     // 通过HIDL调用HAL层
@@ -214,12 +215,12 @@ public boolean DtvSetProgramme(TvChannelParams params) {
 
 ### 2. 信号监测
 
-#### **TvInSignalInfo** - 信号质量监测
+#### TvInSignalInfo - 信号质量监测
 - **路径**: `vendor/amlogic/reference/tv/frameworks/core/java/com/droidlogic/app/tv/TvInSignalInfo.java`
 - **功能**:
   - 实时监测信号强度
-  - SNR (信噪比) 监测
-  - BER (误码率) 监测
+  - SNR（信噪比）监测
+  - BER（误码率）监测
   - 锁定状态检测
 
 ```java
@@ -240,7 +241,7 @@ signal.sigBer         // 误码率
 
 ### 1. 播放器启动
 
-#### **startPlayProgram() 方法**
+#### startPlayProgram() 方法
 在 `DTVInputService.java` 中：
 
 ```java
@@ -267,7 +268,7 @@ private void startPlayProgram(ChannelInfo channel) {
 
 ### 2. 音视频轨道管理
 
-#### **Track 选择**
+#### Track 选择
 ```java
 @Override
 public boolean onSelectTrack(int type, String trackId) {
@@ -292,7 +293,7 @@ private void switchAudioTrack(String trackId) {
 
 ### 3. MediaSession 和播放器控制
 
-#### **TvPlayerActivity** - 播放器 Activity 示例
+#### TvPlayerActivity - 播放器 Activity 示例
 - **路径**: `vendor/amlogic/reference/apps/AmStreamingInputService/testapp/apps/AmStreamingInputTest/src/main/java/com/droidlogic/streaming/inputsourcetest/base/activity/TvPlayerActivity.java`
 - **功能**:
   - TvView 集成
@@ -336,7 +337,7 @@ public class TvPlayerActivity extends Activity {
 
 ### 1. 频道数据库
 
-#### **TvDataBaseManager** - TV 数据库管理器
+#### TvDataBaseManager - TV 数据库管理器
 - **路径**: `vendor/amlogic/reference/tv/frameworks/core/java/com/droidlogic/app/tv/TvDataBaseManager.java`
 - **功能**:
   - 频道信息增删改查
@@ -358,7 +359,7 @@ void updateChannel(ChannelInfo channel);
 void deleteChannel(long channelId);
 ```
 
-#### **ChannelInfo** - 频道信息类
+#### ChannelInfo - 频道信息类
 - **路径**: `vendor/amlogic/reference/tv/frameworks/core/java/com/droidlogic/app/tv/ChannelInfo.java`
 - **包含字段**:
   ```java
@@ -382,7 +383,7 @@ void deleteChannel(long channelId);
 
 ### 2. EPG 数据管理
 
-#### **DTVEpgScanner** - EPG 扫描器
+#### DTVEpgScanner - EPG 扫描器
 - **路径**: `vendor/amlogic/reference/apps/TvInput/DroidLogicTvInput/src/com/droidlogic/tvinput/services/DTVEpgScanner.java`
 - **功能**:
   - 后台 EPG 数据采集
@@ -412,7 +413,7 @@ vendor/amlogic/reference/apps/TvInput/DroidLogicTvInput/
 └── AndroidManifest.xml
 ```
 
-**关键配置 (AndroidManifest.xml)**:
+**关键配置（`AndroidManifest.xml`）**:
 ```xml
 <service
     android:name=".services.DTVInputService"
@@ -427,7 +428,7 @@ vendor/amlogic/reference/apps/TvInput/DroidLogicTvInput/
 </service>
 ```
 
-**TvInputService 配置 (res/xml/dtv_input_service.xml)**:
+**TvInputService 配置（`res/xml/dtv_input_service.xml`）**:
 ```xml
 <tv-input xmlns:android="http://schemas.android.com/apk/res/android"
     android:setupActivity="com.droidlogic.tvinput.settings.TvInputSetupActivity"
@@ -455,9 +456,9 @@ vendor/amlogic/reference/external/DTVKit/android-inputsource/
         └── FvpScanActivity.java            # 扫描Activity
 ```
 
-### 示例 3: 简单测试应用
+### 示例 3：简单测试应用
 
-**Sample Tuner TV Input** (官方示例):
+**Sample Tuner TV Input**（官方示例）:
 - **路径**: `packages/apps/TV/tuner/sampletunertvinput/`
 - **文件**:
   - `SampleTunerTvInputService.java` - 演示如何使用 android.media.tv.tuner API
@@ -469,7 +470,7 @@ vendor/amlogic/reference/external/DTVKit/android-inputsource/
 
 ### 1. 推荐的开发方式
 
-#### **方案 A: 基于 DroidLogicTvInputService 开发（推荐）**
+#### 方案 A：基于 DroidLogicTvInputService 开发（推荐）
 
 **优点**:
 - 已封装硬件交互
@@ -481,7 +482,7 @@ vendor/amlogic/reference/external/DTVKit/android-inputsource/
 1. 创建新的 Service 继承 `DroidLogicTvInputService`
 2. 实现 `onCreateSession()` 方法
 3. 在 Session 中实现 `onTune()` 和播放逻辑
-4. 配置 AndroidManifest.xml
+4. 配置 `AndroidManifest.xml`
 5. 使用 `TvControlManager` 调用底层接口
 
 **示例代码**:
@@ -528,7 +529,7 @@ public class MyTvInputService extends DroidLogicTvInputService {
 }
 ```
 
-#### **方案 B: 使用 android.media.tv.tuner API（新方式）**
+#### 方案 B：使用 android.media.tv.tuner API（新方式）
 
 **优点**:
 - Android 标准 API
@@ -587,7 +588,7 @@ videoFilter.start();
 
 ### 2. 关键技术点
 
-#### **A. 搜台流程**
+#### A. 搜台流程
 ```
 用户启动搜台
     ↓
@@ -628,7 +629,7 @@ mTvControlManager.setScannerListener(new TvControlManager.ScannerEventListener()
 mTvControlManager.DtvAutoScan();
 ```
 
-#### **B. 锁台和播放流程**
+#### B. 锁台和播放流程
 ```
 用户选择频道
     ↓
@@ -647,7 +648,7 @@ mTvControlManager.DtvAutoScan();
 显示视频画面
 ```
 
-#### **C. 信号监测**
+#### C. 信号监测
 ```java
 mTvControlManager.setSigInfoChangeListener(new TvInSignalInfo.SigInfoChangeListener() {
     @Override
@@ -690,7 +691,7 @@ mTvControlManager.setSigInfoChangeListener(new TvInSignalInfo.SigInfoChangeListe
 
 ### 4. 依赖库配置
 
-**build.gradle** (或 Android.bp):
+**build.gradle**（或 `Android.bp`）:
 ```gradle
 dependencies {
     // Android TV库
@@ -705,7 +706,7 @@ dependencies {
 
 ### 5. 调试技巧
 
-#### **查看日志**:
+#### 查看日志
 ```bash
 # TV Input相关
 adb logcat -s DTVInputService DroidLogicTvInputService
@@ -720,12 +721,12 @@ adb logcat -s droidlogic_frontend
 adb shell dmesg | grep CXD2878
 ```
 
-#### **查看频道数据库**:
+#### 查看频道数据库
 ```bash
 adb shell content query --uri content://android.media.tv/channel
 ```
 
-#### **测试调谐**:
+#### 测试调谐
 ```bash
 # 通过adb设置频点测试
 adb shell setprop vendor.tv.dtv.test.frequency 474000000
@@ -740,7 +741,7 @@ adb shell setprop vendor.tv.dtv.test.frequency 474000000
 | 方法 | 功能 | 参数 |
 |------|------|------|
 | `DtvAutoScan()` | 自动搜台 | 无 |
-| `DtvManualScan(freq, freq, mod)` | 手动搜台 | 起始频率, 结束频率, 调制方式 |
+| `DtvManualScan(freq, freq, mod)` | 手动搜台 | 起始频率，结束频率，调制方式 |
 | `DtvStopScan()` | 停止搜台 | 无 |
 | `DtvSetProgramme(params)` | 锁台 | TvChannelParams |
 | `DtvSetVideoPID(pid)` | 设置视频 PID | PID 值 |
@@ -753,9 +754,9 @@ adb shell setprop vendor.tv.dtv.test.frequency 474000000
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| `frequency` | int | 频率 (Hz) |
-| `bandwidth` | int | 带宽 (6/7/8 MHz) |
-| `modulation` | int | 调制方式 (16/32/64/128/256 QAM) |
+| `frequency` | int | 频率（Hz） |
+| `bandwidth` | int | 带宽（6/7/8 MHz） |
+| `modulation` | int | 调制方式（16/32/64/128/256 QAM） |
 | `symbolRate` | int | 符号率 |
 | `videoPid` | int | 视频 PID |
 | `audioPid` | int | 音频 PID |
@@ -770,10 +771,10 @@ adb shell setprop vendor.tv.dtv.test.frequency 474000000
 
 开发 DTV 应用的最佳实践：
 
-1. **参考 DTVInputService.java** - 这是最完整的实现，包含搜台、锁台、播放的所有细节
+1. **参考 `DTVInputService.java`** - 这是最完整的实现，包含搜台、锁台、播放的所有细节
 2. **使用 TvControlManager** - 封装了所有底层操作，无需直接操作 HAL
 3. **集成 TvDataBaseManager** - 使用标准的 TV ContentProvider 管理频道
 4. **参考 DTVKit** - 如需高级功能（CI、PVR、多 tuner），可参考 DTVKit 实现
 5. **使用 TvView** - 在 Activity 中显示 TV 内容的标准方式
 
-**最小可运行示例**: 参考 `DTVInputService.java` + `TvPlayerActivity.java` 的组合即可实现基本的搜台、锁台、播放功能。
+**最小可运行示例**：参考 `DTVInputService.java` + `TvPlayerActivity.java` 的组合即可实现基本的搜台、锁台、播放功能。

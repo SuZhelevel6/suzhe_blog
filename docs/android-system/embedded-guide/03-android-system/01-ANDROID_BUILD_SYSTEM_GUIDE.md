@@ -1,24 +1,19 @@
+---
+title: Android 编译系统详解
+description: 从构建入口和产品配置读懂 Android 编译过程与输出目录。
+date: 2025-12-14T17:00:50+08:00
+tags: [构建系统, AOSP]
+---
+
 # Android 编译系统详解
 
 本文档详细介绍 Amlogic S905X5M (S7D) Android 14 平台的编译系统，包括编译流程、配置文件、模块添加等内容。
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [编译系统概述](#1-编译系统概述)
-2. [项目编译入口](#2-项目编译入口)
-3. [build.cfg 配置详解](#3-buildcfg-配置详解)
-4. [产品配置文件体系](#4-产品配置文件体系)
-5. [Android.bp 与 Soong 构建系统](#5-androidbp-与-soong-构建系统)
-   - [5.3 命名空间 (Namespace)](#53-命名空间-namespace)
-   - [5.4 分区与模块依赖规则 (Treble 架构)](#54-分区与模块依赖规则-treble-架构)
-   - [5.5 AIDL 稳定性 (Stability)](#55-aidl-稳定性-stability)
-6. [内核编译](#6-内核编译)
-7. [常见编译任务](#7-常见编译任务)
-8. [添加新模块](#8-添加新模块)
-9. [编译输出与打包](#9-编译输出与打包)
-10. [常见问题排查](#10-常见问题排查)
+[[toc]]
 
 ---
 
@@ -506,7 +501,7 @@ $(call inherit-product, frameworks/native/build/tablet-7in-hdpi-1024-dalvik-heap
 
 ### 5.1 Android.bp 基础语法
 
-Android.bp 使用 Blueprint 格式，是一种声明式配置语言：
+`Android.bp` 使用 Blueprint 格式，是一种声明式配置语言：
 
 ```javascript
 // 模块类型 {
@@ -683,7 +678,7 @@ aidl_interface {
 }
 ```
 
-### 5.3 命名空间 (Namespace)
+### 5.3 命名空间（Namespace）
 
 本项目使用命名空间管理模块可见性：
 
@@ -794,9 +789,9 @@ PRODUCT_SOONG_NAMESPACES += \
     vendor/amlogic/common
 ```
 
-**注意**: 只有在 `PRODUCT_SOONG_NAMESPACES` 中列出的命名空间才会被构建系统识别。
+**注意**：只有在 `PRODUCT_SOONG_NAMESPACES` 中列出的命名空间才会被构建系统识别。
 
-### 5.4 分区与模块依赖规则 (Treble 架构)
+### 5.4 分区与模块依赖规则（Treble 架构）
 
 Android 8.0 引入的 **Treble 架构** 对分区间的依赖有严格限制。
 
@@ -834,7 +829,7 @@ Android 8.0 引入的 **Treble 架构** 对分区间的依赖有严格限制。
 
 #### 5.4.2 模块分区属性
 
-在 Android.bp 中，通过以下属性指定模块安装到哪个分区：
+在 `Android.bp` 中，通过以下属性指定模块安装到哪个分区：
 
 ```javascript
 cc_library_shared {
@@ -893,9 +888,9 @@ cc_library_shared {
 
 Vendor 模块**只能**依赖以下 system 库：
 
-1. **LLNDK** - Low-Level NDK (libc, libm, liblog, libdl 等)
-2. **VNDK** - Vendor NDK (libbase, libutils, libcutils 等)
-3. **VNDK-SP** - Same-Process VNDK (GPU 驱动等需要)
+1. **LLNDK** - Low-Level NDK（libc, libm, liblog, libdl 等）
+2. **VNDK** - Vendor NDK（libbase, libutils, libcutils 等）
+3. **VNDK-SP** - Same-Process VNDK（GPU 驱动等需要）
 
 ```javascript
 // vendor 模块可以依赖的 system 库
@@ -931,7 +926,7 @@ cat build/soong/cc/config/vndk.go
 ls out/target/product/ross/system/lib64/vndk-*
 ```
 
-### 5.5 AIDL 稳定性 (Stability)
+### 5.5 AIDL 稳定性（Stability）
 
 可能遇到的核心问题：**AIDL 服务的稳定性域不匹配**。
 
@@ -974,7 +969,7 @@ ls out/target/product/ross/system/lib64/vndk-*
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### 5.5.2 稳定性域检测 (用户遇到的问题)
+#### 5.5.2 稳定性域检测（用户遇到的问题）
 
 当 AIDL 服务在 `vendor/` 下定义但被 system 进程调用时，会出现以下错误：
 
@@ -1012,7 +1007,7 @@ E Binder  : Stability mismatch: service stability is vendor,
 
 #### 5.5.3 解决方案
 
-**方案 1**: 添加 `stability: "vintf"` (推荐用于 HAL 接口)
+**方案 1**：添加 `stability: "vintf"`（推荐用于 HAL 接口）
 
 ```javascript
 // vendor/amlogic/common/interfaces/myservice/Android.bp
@@ -1046,7 +1041,7 @@ aidl_interface {
 }
 ```
 
-**方案 2**: 移动服务到 system 分区 (适用于纯 system 服务)
+**方案 2**：移动服务到 system 分区（适用于纯 system 服务）
 
 ```javascript
 // 将服务定义从 vendor/ 移动到 frameworks/ 或 packages/
@@ -1059,7 +1054,7 @@ aidl_interface {
 }
 ```
 
-**方案 3**: 使用 HIDL 包装 (遗留方案)
+**方案 3**：使用 HIDL 包装（遗留方案）
 
 对于遗留代码，可以在 vendor 侧实现一个 HIDL HAL 作为代理。
 
@@ -1067,7 +1062,7 @@ aidl_interface {
 
 | 场景 | stability 设置 | 调用方 | 服务方 |
 |------|---------------|--------|--------|
-| HAL 接口 (跨 system/vendor) | `"vintf"` | system/vendor | vendor |
+| HAL 接口（跨 system/vendor） | `"vintf"` | system/vendor | vendor |
 | System 内部服务 | 不设置 | system | system |
 | Vendor 内部服务 | 不设置 | vendor | vendor |
 | 开发中的接口 | `unstable: true` | - | - |
@@ -1115,7 +1110,7 @@ aidl_interface {
 }
 ```
 
-同时需要在 VINTF manifest 中声明服务:
+同时需要在 VINTF manifest 中声明服务：
 
 ```xml
 <!-- device/amlogic/common/hidl_manifests/34/manifest_common.xml -->
@@ -1318,14 +1313,14 @@ make ModuleName showcommands
 
 ### 8.1 添加系统应用
 
-**步骤 1**: 创建目录结构
+**步骤 1**：创建目录结构
 
 ```bash
 mkdir -p vendor/xxx/apps/MyApp/src/com/xxx/myapp
 mkdir -p vendor/xxx/apps/MyApp/res/layout
 ```
 
-**步骤 2**: 创建 Android.bp
+**步骤 2**：创建 `Android.bp`
 
 ```javascript
 // vendor/xxx/apps/MyApp/Android.bp
@@ -1348,7 +1343,7 @@ android_app {
 }
 ```
 
-**步骤 3**: 添加到产品配置
+**步骤 3**：添加到产品配置
 
 ```makefile
 # device/amlogic/ross/ross.mk
@@ -1356,7 +1351,7 @@ PRODUCT_PACKAGES += \
     MyApp
 ```
 
-**步骤 4**: 编译验证
+**步骤 4**：编译验证
 
 ```bash
 source build/envsetup.sh
@@ -1366,14 +1361,14 @@ m MyApp
 
 ### 8.2 添加 Native 库
 
-**步骤 1**: 创建目录结构
+**步骤 1**：创建目录结构
 
 ```bash
 mkdir -p vendor/xxx/libs/libmylib/include
 mkdir -p vendor/xxx/libs/libmylib/src
 ```
 
-**步骤 2**: 创建 Android.bp
+**步骤 2**：创建 `Android.bp`
 
 ```javascript
 // vendor/xxx/libs/libmylib/Android.bp
@@ -1402,7 +1397,7 @@ cc_library_shared {
 }
 ```
 
-**步骤 3**: 添加到产品配置
+**步骤 3**：添加到产品配置
 
 ```makefile
 # device/amlogic/ross/ross.mk
@@ -1412,7 +1407,7 @@ PRODUCT_PACKAGES += \
 
 ### 8.3 添加预装 APK
 
-**方法 1**: 使用 android_app_import
+**方法 1**：使用 android_app_import
 
 ```javascript
 // vendor/xxx/prebuilt/MyPrebuiltApp/Android.bp
@@ -1434,7 +1429,7 @@ android_app_import {
 }
 ```
 
-**方法 2**: 使用 PRODUCT_COPY_FILES
+**方法 2**：使用 PRODUCT_COPY_FILES
 
 ```makefile
 # device/amlogic/ross/ross.mk
@@ -1444,9 +1439,9 @@ PRODUCT_COPY_FILES += \
 
 ### 8.4 添加开机服务
 
-**步骤 1**: 创建可执行文件 (参考 8.2)
+**步骤 1**：创建可执行文件（参考 8.2）
 
-**步骤 2**: 创建 init.rc
+**步骤 2**：创建 `init.rc`
 
 ```rc
 # vendor/xxx/services/myservice/myservice.rc
@@ -1461,7 +1456,7 @@ on property:sys.boot_completed=1
     start myservice
 ```
 
-**步骤 3**: 添加到 Android.bp
+**步骤 3**：添加到 `Android.bp`
 
 ```javascript
 cc_binary {
@@ -1549,7 +1544,7 @@ ls -la build/envsetup.sh
 source build/envsetup.sh
 ```
 
-**问题**: Java 版本不匹配
+**问题**：Java 版本不匹配
 
 ```bash
 # Android 14 需要 JDK 17
@@ -1560,7 +1555,7 @@ export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 
 ### 10.2 编译错误
 
-**问题**: 内存不足 (OutOfMemoryError)
+**问题**：内存不足（OutOfMemoryError）
 
 ```bash
 # 增加 Java 堆内存
@@ -1570,7 +1565,7 @@ export _JAVA_OPTIONS="-Xms8G -Xmx32G"
 make -j8  # 而不是 -j64
 ```
 
-**问题**: 增量编译不生效
+**问题**：增量编译不生效
 
 ```bash
 # 确保已完成一次完整编译后，再进行增量编译
@@ -1579,7 +1574,7 @@ make -j16  # 完整编译
 m ModuleName  # 编译特定模块
 ```
 
-**问题**: 模块找不到
+**问题**：模块找不到
 
 ```bash
 # 检查模块名
@@ -1591,7 +1586,7 @@ grep -r "ModuleName" device/amlogic/ross/
 
 ### 10.3 增量编译问题
 
-**问题**: 修改后不生效
+**问题**：修改后不生效
 
 ```bash
 # 清理特定模块
@@ -1604,7 +1599,7 @@ rm -rf out/target/product/ross/system/app/ModuleName/
 m ModuleName
 ```
 
-**问题**: mk/bp 文件修改后编译异常
+**问题**：mk/bp 文件修改后编译异常
 
 ```bash
 # 清理 Soong 缓存
@@ -1632,7 +1627,7 @@ make -j16 2>&1 | tee build.log
 
 ### 10.5 Treble 架构相关问题
 
-**问题**: vendor 模块依赖 system 库编译失败
+**问题**：vendor 模块依赖 system 库编译失败
 
 ```
 error: vendor/xxx/libxxx.so depends on non-VNDK library libyyy.so
@@ -1654,7 +1649,7 @@ cc_library_shared {
 }
 ```
 
-**问题**: AIDL Stability 不匹配
+**问题**：AIDL Stability 不匹配
 
 运行时报错：
 ```
@@ -1683,7 +1678,7 @@ aidl_interface {
 # 将代码从 vendor/ 移动到 frameworks/ 或 packages/
 ```
 
-**问题**: 命名空间模块找不到
+**问题**：命名空间模块找不到
 
 ```
 error: "xxx" depends on undefined module "yyy"
@@ -1708,7 +1703,7 @@ PRODUCT_SOONG_NAMESPACES += vendor/amlogic/common
 
 ---
 
-## 附录 A: 常用环境变量
+## 附录 A：常用环境变量
 
 | 变量 | 说明 | 示例 |
 |------|------|------|
@@ -1720,7 +1715,7 @@ PRODUCT_SOONG_NAMESPACES += vendor/amlogic/common
 | `USE_CCACHE` | 启用 ccache | `1` |
 | `CCACHE_DIR` | ccache 目录 | `~/.ccache` |
 
-## 附录 B: 关键文件速查表
+## 附录 B：关键文件速查表
 
 | 文件 | 用途 | 修改频率 |
 |------|------|----------|
@@ -1731,7 +1726,7 @@ PRODUCT_SOONG_NAMESPACES += vendor/amlogic/common
 | `device/amlogic/ross/AndroidProducts.mk` | 产品列表 | 低 |
 | `vendor/xxx/*/Android.bp` | XXX 模块 | 高 |
 
-## 附录 C: 编译命令速查
+## 附录 C：编译命令速查
 
 ```bash
 # 初始化环境

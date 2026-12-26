@@ -62,6 +62,8 @@
     backdrop-filter: blur(24px) saturate(1.25);
     padding: 8px;
     transform-origin: 28% 0;
+    max-height: calc(100dvh - 88px);
+    overflow: auto;
     a {
       display: flex;
       justify-content: space-between;
@@ -241,5 +243,42 @@
     .site-search {
       margin-top: 6svh;
     }
+  }
+}
+
+.suzhe-site .matches {
+  .search-entry {
+    overflow-wrap: anywhere;
+    & + .search-entry {
+      border-top: 1px solid var(--rule);
+    }
+    &:has(.search-section) {
+      padding-bottom: 8px;
+    }
+  }
+  a.search-section {
+    padding: 8px 14px 8px 20px;
+    color: var(--blue);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-size: 13px;
+    gap: 9px;
+    min-height: 36px;
+    line-height: 1.45;
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+  }
+}
+
+@media (min-width: 881px) {
+  .suzhe-site #sections-panel .menu-labs {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  .suzhe-site .bar nav > .nav-labs {
+    display: none;
   }
 }

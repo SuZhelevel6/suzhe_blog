@@ -1,4 +1,17 @@
-import { defineConfig, type HeadConfig } from 'vitepress'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitepress'
+import { configureReader } from './configs/reader'
+import { articleImages } from './configs/images'
+import {
+  base,
+  siteUrl,
+  siteTitle,
+  siteDescription,
+  drafts,
+  pageHead,
+  writeFeed,
+  writeChapterMaps,
+} from './configs/publication'
 
 // 导入主题的配置
 import { blogTheme } from './blog-theme'
@@ -8,10 +21,8 @@ import { languages } from './configs/languages'
 import { systemLayerHead } from './configs/systemLayer'
 import { inlineEntryStyles } from './configs/entryStyles'
 
-// 站点基础信息
-const siteUrl = 'https://suzhelevel6.github.io/suzhe_blog'
-const siteTitle = 'SuZhe Blog - 苏柘的技术知识库'
-const siteDescription = '苏柘的 Android 系统与应用开发笔记、AI 编程实践、Kotlin 和 Flutter 项目总结'
+const images = articleImages(base)
+const srcDir = fileURLToPath(new URL('../', import.meta.url))
 const siteKeywords = 'Android开发,AI 编程,Kotlin,Flutter,系统定制,技术博客,嵌入式Android'
 
 // Vitepress 默认配置
@@ -19,21 +30,36 @@ const siteKeywords = 'Android开发,AI 编程,Kotlin,Flutter,系统定制,技术
 export default defineConfig({
   // 继承博客主题(@sugarat/theme)
   extends: blogTheme,
-  base: '/suzhe_blog/',
+  base,
+  srcExclude: drafts(srcDir),
   lang: 'zh-cn',
-  title: "SuZhe Blog",
+  title: 'SuZhe Blog',
   description: siteDescription,
   lastUpdated: true,
   appearance: true,
-  buildEnd: inlineEntryStyles,
+  async buildEnd(config) {
+    inlineEntryStyles(config)
+    writeFeed(config)
+    writeChapterMaps(config)
+    const { writeCards } = await import('./configs/cards')
+    await writeCards(config)
+    await images.write(config.outDir)
+  },
   scrollOffset: 112,
   // Index pages link to long code-heavy articles. Fetch only on navigation.
   router: { prefetchLinks: false },
   markdown: {
+    config(md) {
+      blogTheme.markdown.config(md)
+      images.configure(md)
+      configureReader(md)
+    },
+    toc: { level: [2] },
     languages,
     languageAlias: { gradle: 'groovy', kotin: 'kotlin' },
   },
   vite: {
+    plugins: [images.build],
     // A production build can run alongside the local preview. Ignore its transient files.
     server: {
       watch: {
@@ -49,28 +75,21 @@ export default defineConfig({
 
   // Sitemap 配置
   sitemap: {
-    hostname: siteUrl
+    hostname: siteUrl,
   },
 
   // 详见：https://vitepress.dev/zh/reference/site-config#head
   head: [
     // 基础配置
-    ['link', { rel: 'icon', href: '/suzhe_blog/logo.svg' }],
+    ['link', { rel: 'icon', href: base + 'logo.svg' }],
     ['meta', { name: 'author', content: '苏柘' }],
     ['meta', { name: 'keywords', content: siteKeywords }],
 
-    // Open Graph (社交媒体分享)
-    ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: siteTitle }],
-    ['meta', { property: 'og:description', content: siteDescription }],
-    ['meta', { property: 'og:url', content: siteUrl }],
-    ['meta', { property: 'og:image', content: `${siteUrl}/logo.svg` }],
+    [
+      'link',
+      { rel: 'alternate', type: 'application/rss+xml', title: siteTitle, href: base + 'feed.xml' },
+    ],
     ['meta', { property: 'og:locale', content: 'zh_CN' }],
-
-    // Twitter Card
-    ['meta', { name: 'twitter:card', content: 'summary' }],
-    ['meta', { name: 'twitter:title', content: siteTitle }],
-    ['meta', { name: 'twitter:description', content: siteDescription }],
 
     // 移动端优化
     ['meta', { name: 'theme-color', content: '#0a1423', media: '(prefers-color-scheme: dark)' }],
@@ -81,12 +100,7 @@ export default defineConfig({
 
   // 动态生成 canonical URL
   transformHead: ({ pageData }) => {
-    const canonicalUrl = `${siteUrl}/${pageData.relativePath}`
-      .replace(/index\.md$/, '')
-      .replace(/\.md$/, '.html')
-    const links: HeadConfig[] = [
-      ['link', { rel: 'canonical', href: canonicalUrl }]
-    ]
+    const links = pageHead(pageData)
     if (pageData.relativePath === 'android-system/index.md') {
       links.push(['script', { id: 'sz-initial-layer' }, systemLayerHead])
     }
@@ -96,7 +110,7 @@ export default defineConfig({
     // 展示 2,6 级标题在目录中
     outline: {
       level: [2, 6],
-      label: '目录'
+      label: '目录',
     },
     // 默认文案修改
     returnToTopLabel: '回到顶部',
@@ -111,8 +125,8 @@ export default defineConfig({
     socialLinks: [
       {
         icon: 'github',
-        link: 'https://github.com/SuZhelevel6'
-      }
+        link: 'https://github.com/SuZhelevel6',
+      },
     ],
-  }
+  },
 })

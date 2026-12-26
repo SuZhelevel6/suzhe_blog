@@ -1,19 +1,26 @@
-# ContentProvider 知识点总结
+---
+title: ContentProvider 与跨应用数据共享
+description: 从 URI 和 MIME 类型入手，看提供方、访问方和观察者如何协作。
+date: 2025-12-14T14:43:16+08:00
+tags: [ContentProvider, IPC]
+---
+
+# ContentProvider 与跨应用数据共享 {#contentprovider-知识点总结}
 
 ## ContentProvider 是什么？
 
-ContentProvider是Android系统中的一个组件，用于在不同的应用程序之间共享数据。它提供了一种统一的接口，使得应用程序可以访问和修改其他应用程序中的数据，同时还可以对数据进行安全性和权限控制。
+ContentProvider 是 Android 系统中的一个组件，用于在不同的应用程序之间共享数据。它提供了一种统一的接口，使得应用程序可以访问和修改其他应用程序中的数据，同时还可以对数据进行安全性和权限控制。
 简单来说就是实现进程间的数据交互 & 共享，即跨进程通信。
-![QQ_1744857854455](assets/QQ_1744857854455.png)
+![两个进程通过 ContentProvider 访问同一份数据](assets/QQ_1744857854455.png)
 
 注意：
-1. ContentProvider=中间者角色(搬运工) 真正存储和操作数据的数据源还是原来存储数据的方式(数据库、文件、xml或网络)
-2. 数据源可以是:数据库(如Sqlite)、文件、XML、网络等等
-3. ContentProvider通过Binder机制来实现跨进程通信。[点击查看Binder 介绍](/android-system/framework/进程通信机制Binder.md)
+1. ContentProvider=中间者角色（搬运工）真正存储和操作数据的数据源还是原来存储数据的方式（数据库、文件、XML 或网络）
+2. 数据源可以是：数据库（如 SQLite）、文件、XML、网络等等
+3. ContentProvider 通过 Binder 机制来实现跨进程通信。[点击查看 Binder 介绍](/android-system/framework/进程通信机制Binder.md)
 
 
 ## URI 和 MIME
-要了解ContentProvider 的工作原理首先就要了解统一资源标识符（URI）和多用途互联网邮件扩展类型(MIME)
+要了解 ContentProvider 的工作原理首先就要了解统一资源标识符（URI）和多用途互联网邮件扩展类型（MIME）
 
 ### RUI
 
@@ -21,7 +28,7 @@ ContentProvider是Android系统中的一个组件，用于在不同的应用程�
 
 **作用**：URI 为系统中的每一个资源赋予一个名字，使得外界进程可以通过 URI 找到对应的 ContentProvider 中的数据，并进行数据操作。
 
-#### 分类：
+#### 分类
 **系统预置 URI**
 系统预置 URI 对应系统内置的数据，如通讯录、日程表等。例如：
 - 管理联系人的 URI：`ContactsContract.Contacts.CONTENT_URI`
@@ -51,7 +58,7 @@ content://com.example.myprovider/tablename/id
 * path：路径，可以理解为要操作的数据库中的表名。
 * query：记录 ID，如果 URI 中包含表示需要获取的记录的 ID，则返回该 ID 对应的数据，如果没有 ID，则表示返回全部。
 
-#### 常用API
+#### 常用 API {#常用api}
 
 1. UriMatcher
 
@@ -136,13 +143,13 @@ class ContentUrisExample {
 
 3. ContentObserver
 
-观察 Uri引起 ContentProvider 中的数据变化 & 通知外界（即访问该数据访问者）
-当ContentProvider 中的数据发生变化（增、删 、改）时，就会触发该 ContentObserver类的onchange方法
+观察 Uri 引起 ContentProvider 中的数据变化 & 通知外界（即访问该数据访问者）
+当 ContentProvider 中的数据发生变化（增、删、改）时，就会触发该 ContentObserver 类的 onchange 方法
 
 使用步骤
-1. 创建 ContentObserver 子类：继承 ContentObserver 并重写 onChange() 方法。
-2. 注册 ContentObserver：使用 ContentResolver 的 registerContentObserver() 方法注册观察者。
-3. 注销 ContentObserver：在不再需要观察时，使用 ContentResolver 的 unregisterContentObserver() 方法注销观察者。
+1. 创建 ContentObserver 子类：继承 ContentObserver 并重写 `onChange()` 方法。
+2. 注册 ContentObserver：使用 ContentResolver 的 `registerContentObserver()` 方法注册观察者。
+3. 注销 ContentObserver：在不再需要观察时，使用 ContentResolver 的 `unregisterContentObserver()` 方法注销观察者。
 
 ```
     private lateinit var contentObserver: MyContentObserver
@@ -198,9 +205,9 @@ ContentProvider 提供了 `getType(Uri uri)` 方法，用于返回与指定 URI 
 - **集合与单条记录**：Android 中的 MIME 类型已经固定，开发者需要根据返回数据的性质选择合适的类型。
 - **ContentProvider 与 Intent**：ContentProvider 在使用 Intent 时会用到 MIME 类型，根据 MIME 类型打开符合条件的活动。
 
-#### 具体示例 - 音频播放器的xml
+#### 具体示例 - 音频播放器的 XML {#具体示例-音频播放器的xml}
 
-下面是VLC播放器的AndroidManifest.xml 的节选，我们从MIME的角度分析一下：
+下面是 VLC 播放器的 `AndroidManifest.xml` 的节选，我们从 MIME 的角度分析一下：
 ```
 <intent-filter>
     <action android:name="android.intent.action.VIEW" />
@@ -217,13 +224,13 @@ ContentProvider 提供了 `getType(Uri uri)` 方法，用于返回与指定 URI 
 </intent-filter>
 ```
 * video/*: 表示可以处理所有的视频文件
-* */avi: 表示可以处理 AVI 格式的视频数据
+* */avi：表示可以处理 AVI 格式的视频数据
 * application/mpeg*：表示可以处理 MPEG 格式的多媒体数据
-* http 和 https：用于处理通过 HTTP 或 HTTPS 协议访问的网络资源。
+* HTTP 和 HTTPS：用于处理通过 HTTP 或 HTTPS 协议访问的网络资源。
 * file：用于处理本地文件系统中的资源。
 * content：用于处理通过 ContentProvider 提供的资源。
 
-## ContentProvider三剑客
+## ContentProvider 三剑客 {#contentprovider三剑客}
 
 1. ContentProvider
 **定义**：ContentProvider 是 Android 四大组件之一，用于在不同应用程序之间共享数据。它提供了一组标准的 API，用于对数据进行 CRUD（创建、读取、更新、删除）操作。
@@ -234,7 +241,7 @@ ContentProvider 提供了 `getType(Uri uri)` 方法，用于返回与指定 URI 
 **作用**：作为数据的访问者，ContentResolver 负责与 ContentProvider 通信，获取或修改数据。它通过 URI 来定位 ContentProvider 中的数据。
 
 3. ContentObserver
-**定义**：ContentObserver 是一个抽象类，用于监听 ContentProvider 中数据的变化。当数据发生变化时，系统会调用 ContentObserver 的 onChange() 方法，通知注册的观察者数据已更新。
+**定义**：ContentObserver 是一个抽象类，用于监听 ContentProvider 中数据的变化。当数据发生变化时，系统会调用 ContentObserver 的 `onChange()` 方法，通知注册的观察者数据已更新。
 **作用**：作为数据变化的监听者，ContentObserver 允许应用程序在数据变化时执行特定的逻辑，如更新 UI 或执行其他操作。
 
 三者之间的关系

@@ -1,16 +1,23 @@
-# ViewPager
+---
+title: 用 ViewPager 实现引导页
+description: 用引导页轮播示例串起页面创建、适配器和滑动切换。
+date: 2025-12-14T14:43:16+08:00
+tags: [ViewPager, 界面]
+---
+
+# 用 ViewPager 实现引导页 {#viewpager}
 
 ## 基础概念
 
 ViewPager 允许用户通过左右滑动来浏览一系列的页面或视图，常用于实现引导页、图片轮播、多页标签等内容展示。
-1. ViewPager类直接继承了ViewGroup类，所有它是一个容器类，可以在其中添加其他的view类。
-2. ViewPager类需要一个PagerAdapter适配器类给它提供数据。
-3. ViewPager经常和Fragment一起使用，并且提供了专门的FragmentStateAdapter类供Fragment中的ViewPager使用。
-4. 现在ViewPager的适配器有PagerAdapter 和 FragmentStateAdapter，其他几种已经过时。如果页面由普通的视图组成（不是 Fragment），并且页面数量较少，选择 PagerAdapter。
+1. ViewPager 类直接继承了 ViewGroup 类，所有它是一个容器类，可以在其中添加其他的 view 类。
+2. ViewPager 类需要一个 PagerAdapter 适配器类给它提供数据。
+3. ViewPager 经常和 Fragment 一起使用，并且提供了专门的 FragmentStateAdapter 类供 Fragment 中的 ViewPager 使用。
+4. 现在 ViewPager 的适配器有 PagerAdapter 和 FragmentStateAdapter，其他几种已经过时。如果页面由普通的视图组成（不是 Fragment），并且页面数量较少，选择 PagerAdapter。
 
 ## 示例 - 引导页轮播图
 
-1. 创建具体需要显示的Fragment
+1. 创建具体需要显示的 Fragment
 ```xml
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -28,7 +35,7 @@ ViewPager 允许用户通过左右滑动来浏览一系列的页面或视图，�
 
 </FrameLayout>
 ```
-我们简单的只放一个 ImageView ，然后在 Fragment 实例化的时候将图片的数据传入
+我们简单的只放一个 ImageView，然后在 Fragment 实例化的时候将图片的数据传入
 
 ```kotlin
 class GuideFragment : Fragment() {
@@ -74,7 +81,7 @@ class GuideFragment : Fragment() {
 }
 ```
 
-2. 创建GuideActivity
+2. 创建 GuideActivity
 ```xml
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -144,10 +151,10 @@ class GuideAdapter(
     }
 }
 ```
-这一步很关键也很简单，只需要返回我们需要的 Fragment ，也就是GuideFragment
+这一步很关键也很简单，只需要返回我们需要的 Fragment，也就是 GuideFragment
 
 这样就完成了，可以看到如下效果：
-![](assets/17466915652510.jpg)
+![ViewPager 引导页轮播效果](assets/17466915652510.jpg)
 可以左右滑动显示不同的图片
 
 4. 指示器的创建，如果我们想要图片下面有个指示器指示这是第几个 Fragment，可以使用一些网上的开源库，当然，不少开源库比较老了，需要搭配 ViewPager 使用而不是 ViewPager2

@@ -1,23 +1,32 @@
-# Fragment
+---
+title: Fragment 的使用与生命周期
+description: 比较静态与动态添加方式，区分 Fragment 实例和它所持有的视图。
+date: 2025-12-14T14:43:16+08:00
+tags: [Fragment, 生命周期]
+---
 
-Fragment是Android中的一种组件，直译为“碎片”或“片段”，可以看作是Activity的模块化部分，Fragment 可以将 Activity 视图拆分为多个区块进行模块化地管理 ，避免了 Activity 视图代码过度臃肿混乱。在官方的定义中Fragment 表示应用界面中可重复使用的一部分。
+# Fragment 的使用与生命周期 {#fragment}
+
+Fragment 是 Android 中的一种组件，直译为“碎片”或“片段”，可以看作是 Activity 的模块化部分，Fragment 可以将 Activity 视图拆分为多个区块进行模块化地管理，避免了 Activity 视图代码过度臃肿混乱。
+
+在官方的定义中 Fragment 表示应用界面中可重复使用的一部分。
 
 - fragment 定义和管理自己的布局，具有自己的生命周期，并且可以处理自己的输入事件
 - fragment 不能独立存在。它们必须由 activity 或其他 fragment 托管
 - fragment 的视图层次结构会成为宿主的视图层次结构的一部分，或附加到宿主的视图层次结构。
-- Fragment可以被多个Activity复用，提高了代码的复用率。在模块化开发中，一个Fragment可以代表一个独立的业务模块，从而在不同的地方重复使用。
+- Fragment 可以被多个 Activity 复用，提高了代码的复用率。在模块化开发中，一个 Fragment 可以代表一个独立的业务模块，从而在不同的地方重复使用。
 
 ## 添加方式
 
-### 静态添加  
+### 静态添加
 **定义**：直接在 XML 布局文件中声明 Fragment，适用于固定展示的视图组件。这种方式添加后一般不可在运行时删除或更换。
 
-#### 实现步骤  
+#### 实现步骤
 1. 创建 Fragment 的布局文件（如 `fragment_my.xml`）。  
 2. 在 Activity 或父 Fragment 的布局文件中使用 `<fragment>` 标签。  
 3. 通过 `android:name` 属性指定 Fragment 类的全限定名（包名 + 类名）。  
 
-#### 示例代码  
+#### 示例代码
 ```xml  
 <!-- activity_main.xml -->  
 <LinearLayout  
@@ -34,22 +43,22 @@ Fragment是Android中的一种组件，直译为“碎片”或“片段”，�
 </LinearLayout>  
 ```  
 
-#### 注意事项  
+#### 注意事项
 - **不可动态修改**：无法通过代码移除或替换已静态添加的 Fragment。  
 - **必须声明唯一标识**：需设置 `android:id` 或 `android:tag` 属性以便查找。  
 - **生命周期依赖**：Fragment 会随 Activity 的 `onCreate()` 自动初始化。  
 
 
-### 动态添加  
+### 动态添加
 **定义**：通过代码管理 Fragment 的增删替换，适用于交互场景（如 Tab 切换、页面导航）。  
 
-#### 实现步骤  
+#### 实现步骤
 1. 在布局文件中定义容器（如 `FrameLayout`）。  
 2. 通过 `FragmentManager` 启动事务（`beginTransaction()`）。  
 3. 使用事务方法（`add()`/`replace()`/`remove()`）操作 Fragment。  
 4. 提交事务（`commit()`）。  
 
-#### 示例代码  
+#### 示例代码
 ```kotlin  
 // 1. 定义容器布局  
 <!-- activity_main.xml -->  
@@ -78,7 +87,7 @@ class MainActivity : AppCompatActivity() {
 }  
 ```  
 
-#### 核心方法  
+#### 核心方法
 
 | 方法                | 说明                                                                 |  
 |---------------------|----------------------------------------------------------------------|  
@@ -88,7 +97,7 @@ class MainActivity : AppCompatActivity() {
 | `addToBackStack()`  | 将事务加入回退栈，用户按返回键时可回滚操作。                         |  
 
 
-#### 注意事项  
+#### 注意事项
 - **容器要求**：容器必须是 `ViewGroup`（如 `FrameLayout`、`ConstraintLayout`）。  
 - **事务提交时机**：避免在 `onSaveInstanceState()` 后调用 `commit()`（可能导致状态丢失）。  
 - **回退栈管理**：若未调用 `addToBackStack()`，返回键会直接关闭 Activity 而非回退 Fragment。  
@@ -97,15 +106,15 @@ class MainActivity : AppCompatActivity() {
 
 ## 生命周期
 
-Fragment的生命周期状态有以下五个：
+Fragment 的生命周期状态有以下五个：
 * INITIALIZED
 * CREATED
 * STARTED
 * RESUMED
 * DESTROYED
 
-Fragment的生命周期回调方法有12个，比Activity多了好些个，如图所示：
-![QQ_1744891360756](assets/QQ_1744891360756.png)
+Fragment 的生命周期回调方法有 12 个，比 Activity 多了好些个，如图所示：
+![Fragment 自身与视图的生命周期对照](assets/QQ_1744891360756.png)
 
 
 ### Fragment 的 12 个生命周期方法
@@ -127,14 +136,16 @@ Fragment的生命周期回调方法有12个，比Activity多了好些个，如�
 
 
 
-### 生命周期的影响因素 
+### 生命周期的影响因素
 
-Fragment 生命周期与宿主同步的吗？并不是，Fragment 的生命周期主要受「宿主」、「事务」、「setRetainInstance() API」三个因素影响：当宿主生命周期发生变化时，会触发 Fragment 状态转移到 宿主的最新状态。不过，使用事务和 setRetainInstance() API 也可以使 Fragment 在一定程度上与宿主状态不同步（需要注意：宿主依然在一定程度上形成约束）。
+Fragment 生命周期与宿主同步的吗？并不是，Fragment 的生命周期主要受「宿主」、「事务」、「`setRetainInstance()` API」三个因素影响：当宿主生命周期发生变化时，会触发 Fragment 状态转移到 宿主的最新状态。
+
+不过，使用事务和 `setRetainInstance()` API 也可以使 Fragment 在一定程度上与宿主状态不同步（需要注意：宿主依然在一定程度上形成约束）。
 
 ### 宿主如何改变 Fragment 状态
 
 结论：当宿主生命周期发生变化时，Fragment 的状态会同步到宿主的状态。
-原因：宿主生命周期回调中会调用 FragmentManager 中一系列 dispatchXXX() 方法来触发 Fragment 状态转移。
+原因：宿主生命周期回调中会调用 FragmentManager 中一系列 `dispatchXXX()` 方法来触发 Fragment 状态转移。
 
 ```kotlin
 @Override
@@ -201,19 +212,23 @@ protected void onCreate(@Nullable Bundle savedInstanceState) {
 
 在运行时，FragmentManager 可以通过 Fragment 执行添加、移除、替换以及其他操作，以响应用户互动。每组 Fragment 更改称为一个“事务”，并且可以使用 FragmentTransaction 类提供的 API 指定在事务内需执行何种操作。
 
-使用事务 FragmentTransaction 可以动态改变 Fragment 状态，使得 Fragment 在一定程度脱离宿主的状态。不过，事务依然受到宿主状态约束，例如：当前 Activity 处于 STARTED 状态，那么 addFragment 不会使得 Fragment 进入 RESUME 状态。只有将来 Activity 进入 RESUME 状态时，才会同步 Fragment 到最新状态。
+使用事务 FragmentTransaction 可以动态改变 Fragment 状态，使得 Fragment 在一定程度脱离宿主的状态。
+
+不过，事务依然受到宿主状态约束，例如：当前 Activity 处于 STARTED 状态，那么 addFragment 不会使得 Fragment 进入 RESUME 状态。
+
+只有将来 Activity 进入 RESUME 状态时，才会同步 Fragment 到最新状态。
 
 #### 事务的操作
-Fragment的事务操作有如下几个：
+Fragment 的事务操作有如下几个：
 * add & remove：Fragment 状态在 INITIALIZING 与 RESUMED 之间转移；
-* detach & attach： Fragment 状态在 CREATE 与 RESUMED 之间转移；
-* replace： 先移除所有 containerId 中的实例，再 add 一个 Fragment；
-* show & hide： 只控制 Fragment 隐藏或显示，不会触发状态转移，也不会销毁 Fragment 视图或实例；
-* hide & detach & remove 的区别： hide 不会销毁视图和实例、detach 只销毁视图不销毁实例、remove 会销毁实例（自然也销毁视图）。不过，如果 remove 的时候将事务添加到回退栈，那么 Fragment 实例就不会被销毁，只会销毁视图。
+* detach & attach：Fragment 状态在 CREATE 与 RESUMED 之间转移；
+* replace：先移除所有 containerId 中的实例，再 add 一个 Fragment；
+* show & hide：只控制 Fragment 隐藏或显示，不会触发状态转移，也不会销毁 Fragment 视图或实例；
+* hide & detach & remove 的区别：hide 不会销毁视图和实例、detach 只销毁视图不销毁实例、remove 会销毁实例（自然也销毁视图）。不过，如果 remove 的时候将事务添加到回退栈，那么 Fragment 实例就不会被销毁，只会销毁视图。
 
 #### 事务的提交
 
-每个 FragmentTransaction 上的最终调用必须提交事务。commit() 调用会向 FragmentManager 发出信号，指明所有操作均已添加到事务中。FragmentTransaction 定义了 5 种提交方式：
+每个 FragmentTransaction 上的最终调用必须提交事务。`commit()` 调用会向 FragmentManager 发出信号，指明所有操作均已添加到事务中。FragmentTransaction 定义了 5 种提交方式：
 
 | 提交方法                      | 是否允许状态丢失 | 是否异步执行 | 说明 |
 |------------------------------|------------------|--------------|------|
@@ -225,7 +240,7 @@ Fragment的事务操作有如下几个：
 
 ## 实际运用
 
-现在的Fragment基本上基于Jetpack Navigation Component 实现。
+现在的 Fragment 基本上基于 Jetpack Navigation Component 实现。
 
 ### Fragment 与 Activity（以及 Fragment 之间）的数据传递
 
@@ -273,7 +288,7 @@ viewModel.liveData.value = "Hello from Fragment"
 ``` 
 
 
-#### 3. **接口回调（Fragment → Activity 通信）**  
+#### 3. 接口回调（Fragment → Activity 通信）
 **适用场景**：Fragment 向宿主 Activity 发送事件  
 
 **实现步骤**：  
@@ -306,7 +321,7 @@ class MainActivity : AppCompatActivity(), OnButtonClickListener {
 ```
 
 
-#### 4. **直接访问公有方法**  
+#### 4. 直接访问公有方法
 **适用场景**：Activity 主动获取 Fragment 数据  
 
 **实现步骤**：  
@@ -321,7 +336,7 @@ val data = fragment?.getCurrentData()
 
 二、Fragment ⇄ Fragment 数据传递
 
-#### 1. **通过共享 ViewModel**  
+#### 1. 通过共享 ViewModel
 **适用场景**：兄弟 Fragment 间实时通信  
 
 **实现步骤**：  
@@ -335,7 +350,7 @@ sharedViewModel.liveData.observe(viewLifecycleOwner) {
 }  
 ```
 
-#### 2. **通过宿主 Activity 中转**  
+#### 2. 通过宿主 Activity 中转
 **实现步骤**：  
 ```kotlin  
 // Fragment A → Activity  
@@ -350,7 +365,7 @@ childFragmentManager.setFragmentResultListener("REQUEST_KEY", viewLifecycleOwner
 }  
 ```
 
-#### 3. **使用 Fragment Result API**  
+#### 3. 使用 Fragment Result API
 **实现步骤**：  
 ```kotlin  
 // Fragment A 发送数据  
@@ -374,8 +389,8 @@ parentFragmentManager.setFragmentResultListener("REQUEST_KEY", viewLifecycleOwne
 | Fragment Result API| 解耦组件                      | 需处理请求键管理               | 简单结果返回            |  
 
 
-### 特殊场景处理  
-#### 1. 状态保存与恢复  
+### 特殊场景处理
+#### 1. 状态保存与恢复
 **问题背景**：当系统因内存不足或配置变更（如屏幕旋转）需要重建 Fragment 时，临时数据会丢失。需手动保存/恢复关键状态。  
 
 **实现方案**：  
@@ -404,7 +419,7 @@ override fun onViewStateRestored(savedInstanceState: Bundle?) {
   - `onViewStateRestored` 保证数据已恢复，适合初始化 UI 状态  
 
 
-#### 2. 配置变更处理（屏幕旋转）  
+#### 2. 配置变更处理（屏幕旋转）
 **问题背景**：默认情况下，屏幕旋转会触发 Activity/Fragment 重建，导致临时数据丢失。可通过两种方案处理：  
 
 **方案一：允许重建但保存状态（推荐）**  
@@ -445,7 +460,7 @@ override fun onConfigurationChanged(newConfig: Configuration) {
 | **建议** | 默认使用（配合 ViewModel）              | 仅用于性能敏感场景（如游戏、视频） |  
 
 
-### 最佳实践  
+### 最佳实践
 1. **视图绑定**：在 `onCreateView()` 中初始化视图，在 `onDestroyView()` 中释放  
 2. **异步操作**：在 `onResume()` 启动任务，在 `onPause()` 停止任务  
 3. **内存管理**：避免在 Fragment 中持有 Activity 的强引用  

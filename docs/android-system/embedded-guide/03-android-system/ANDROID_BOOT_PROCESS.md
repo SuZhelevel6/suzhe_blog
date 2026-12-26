@@ -1,20 +1,19 @@
-# Android 系统启动流程分析文档
+---
+title: 对照日志看 Android 14 如何启动
+description: 在 S905X5M 平台上对照启动日志与关键代码，跟到桌面的第一帧。
+date: 2025-12-14T17:00:50+08:00
+tags: [启动流程, 日志]
+---
+
+# 对照日志看 Android 14 如何启动 {#android-系统启动流程分析文档}
 
 本文根据 Amlogic S905X5M（ross）平台的启动流程，分析 Android 14 从上电到启动完成的各个阶段。日志中的构建与设备标识均使用示例值。
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-- [启动流程概览](#启动流程概览)
-- [1. Bootloader 与 U-Boot](#1-bootloader-与-u-boot)
-- [2. Linux 内核启动](#2-linux-内核启动)
-- [3. Init 进程启动](#3-init-进程启动)
-- [4. Zygote 进程启动](#4-zygote-进程启动)
-- [5. SystemServer 进程启动](#5-systemserver-进程启动)
-- [6. Launcher 启动](#6-launcher-启动)
-- [启动时间线总结](#启动时间线总结)
-- [关键代码路径](#关键代码路径)
+[[toc]]
 
 ---
 
@@ -109,7 +108,7 @@ Amlogic 平台采用 ARM Trusted Firmware (ATF) 架构，Bootloader 启动链如
 
 ### 1.2 BL2 阶段 - DDR 初始化
 
-**时间戳**: TE: 144389 μs (~144ms)
+**时间戳**：TE: 144389 μs (~144ms)
 
 ```
 日志摘录：
@@ -130,10 +129,10 @@ DDR : 2048MB @1320MHz
    ```
 
 2. **DDR 内存初始化**
-   - 检测内存类型: LPDDR4
+   - 检测内存类型：LPDDR4
    - 配置内存控制器
    - 内存训练和校准
-   - 最终配置: 2048MB @ 1320MHz
+   - 最终配置：2048MB @ 1320MHz
 
 3. **存储设备检测**
    ```
@@ -150,8 +149,8 @@ DDR : 2048MB @1320MHz
 
 ### 1.3 BL2E/BL2X 阶段 - 安全初始化
 
-**BL2E 时间戳**: TE: 489535 μs (~490ms)
-**BL2X 时间戳**: TE: 584694 μs (~585ms)
+**BL2E 时间戳**：TE: 489535 μs (~490ms)
+**BL2X 时间戳**：TE: 584694 μs (~585ms)
 
 ```
 日志摘录：
@@ -198,7 +197,7 @@ AOCPU image version='2025-12-08 09:49:24'
    NOTICE: decomp BL33 is Success
    ```
 
-### 1.5 BL32 阶段 - OP-TEE (可信执行环境)
+### 1.5 BL32 阶段 - OP-TEE（可信执行环境）
 
 ```
 日志摘录：
@@ -214,8 +213,8 @@ E/TC:0 00 INFO:    BL3-2: Secure Timer Initialized.
 
 ### 1.6 BL33 阶段 - U-Boot
 
-**时间戳**: TE: 782431 μs (~782ms) 进入 U-Boot
-**结束时间**: uboot time: 2156747 μs (~2.16s)
+**时间戳**：TE: 782431 μs (~782ms) 进入 U-Boot
+**结束时间**：uboot time: 2156747 μs (~2.16s)
 
 ```
 日志摘录：
@@ -243,7 +242,7 @@ vpu: set clk: 666667000Hz           # VPU 时钟 666MHz
 set hdmitx VIC = 16                 # HDMI 1080p60hz
 ```
 
-#### 1.6.3 AVB 验证 (Android Verified Boot)
+#### 1.6.3 AVB 验证（Android Verified Boot）
 
 ```
 avb2: 1
@@ -284,11 +283,11 @@ uboot time: 2156747 us
 [    0.000000] Machine model: s7d_s905x5m_bm201
 ```
 
-- **内核版本**: 5.15.170 (Android GKI 内核)
-- **Android 版本**: Android 14
-- **机器型号**: s7d_s905x5m_bm201
+- **内核版本**：5.15.170（Android GKI 内核）
+- **Android 版本**：Android 14
+- **机器型号**：s7d_s905x5m_bm201
 
-### 2.2 早期初始化 (0.000s - 0.005s)
+### 2.2 早期初始化（0.000s - 0.005s）
 
 #### 2.2.1 CPU 初始化
 
@@ -317,7 +316,7 @@ uboot time: 2156747 us
 [    0.000000]   Normal   empty
 ```
 
-**内存布局 (Reserved Memory)：**
+**内存布局（Reserved Memory）：**
 
 | 区域名称 | 地址范围 | 大小 | 用途 |
 |---------|---------|------|------|
@@ -330,7 +329,7 @@ uboot time: 2156747 us
 | linux,secmon | 0x05000000-0x06bfffff | 28 MB | 安全监控 |
 | ramoops | 0x06c00000-0x06cfffff | 1 MB | 内核崩溃日志 |
 
-### 2.3 子系统初始化 (0.060s - 0.200s)
+### 2.3 子系统初始化（0.060s - 0.200s）
 
 ```
 [    0.067735] pinctrl core: initialized pinctrl subsystem
@@ -343,17 +342,17 @@ uboot time: 2156747 us
 [    0.097130] Advanced Linux Sound Architecture Driver Initialized.
 ```
 
-### 2.4 设备驱动加载 (0.200s - 1.0s)
+### 2.4 设备驱动加载（0.200s - 1.0s）
 
 内核通过 Device Tree 探测并加载各种驱动：
 
-| 时间 (s) | 驱动模块 | 设备节点 | 说明 |
+| 时间（s） | 驱动模块 | 设备节点 | 说明 |
 |----------|---------|---------|------|
 | 0.250 | amlogic-uart | ttyS0 | 串口驱动 |
 | 0.563 | meson-gpio | - | GPIO 控制器 |
 | 0.581 | cpufreq | cpu0-3 | CPU 频率调节 |
 | 0.588 | meson-tsensor | - | 温度传感器 |
-| 0.619 | meson-mmc | mmc0 | eMMC 控制器 (CQHCI) |
+| 0.619 | meson-mmc | mmc0 | eMMC 控制器（CQHCI） |
 | 0.683 | optee | - | OP-TEE 驱动 |
 | 0.707 | gpio_keypad | input0 | 按键输入 |
 | 0.710 | ir_keypad | input2-4 | 红外遥控器 |
@@ -371,7 +370,7 @@ uboot time: 2156747 us
 [    0.217798] Run /init as init process
 ```
 
-内核完成初始化后，执行 ramdisk 中的 `/init` 程序，这是 Android 的第一个用户空间进程 (PID 1)。
+内核完成初始化后，执行 ramdisk 中的 `/init` 程序，这是 Android 的第一个用户空间进程（PID 1）。
 
 ---
 
@@ -381,11 +380,11 @@ uboot time: 2156747 us
 
 Init 进程是 Android 系统的第一个用户空间进程，职责包括：
 
-1. 挂载文件系统 (/system, /vendor, /data 等)
+1. 挂载文件系统（/system, /vendor, /data 等）
 2. 加载内核模块
 3. 初始化 SELinux
-4. 启动属性服务 (property service)
-5. 解析并执行 init.rc 脚本
+4. 启动属性服务（property service）
+5. 解析并执行 `init.rc` 脚本
 6. 启动各种守护进程和服务
 
 ### 3.2 First Stage Init (0.22s - 4.4s)
@@ -432,7 +431,7 @@ init: Loading module /lib/modules/amlogic-debug.ko
 - system_ext_a / system_ext_b
 - odm_a / odm_b
 
-#### 3.2.3 配置 ZRAM (压缩内存交换)
+#### 3.2.3 配置 ZRAM（压缩内存交换）
 
 ```
 [    4.394218] zram0: detected capacity change from 0 to 1296032
@@ -456,7 +455,7 @@ APEX (Android Pony EXpress) 是 Android 10+ 引入的模块化更新机制。
 [    4.591196] apexd: Found pre-installed APEX /system/apex/com.android.conscrypt.apex
 ```
 
-挂载的 APEX 模块 (部分)：
+挂载的 APEX 模块（部分）：
 | APEX 模块 | 功能 |
 |-----------|------|
 | com.android.art | Android Runtime (ART) |
@@ -493,7 +492,7 @@ Init 进程解析以下 rc 文件：
 
 ### 3.4 启动 Zygote
 
-Init 通过 init.zygote64.rc (或 init.zygote64_32.rc) 启动 Zygote：
+Init 通过 init.zygote64.rc（或 init.zygote64_32.rc）启动 Zygote：
 
 ```rc
 # /system/etc/init/hw/init.zygote64.rc
@@ -520,7 +519,7 @@ service zygote /system/bin/app_process64 -Xzygote /system/bin --zygote --start-s
 
 ### 4.1 Zygote 概述
 
-Zygote (受精卵) 是 Android 中所有 Java 应用进程的父进程。它的设计目的是：
+Zygote（受精卵）是 Android 中所有 Java 应用进程的父进程。它的设计目的是：
 
 1. **预加载共享资源** - 加载常用的 Java 类和系统资源，子进程通过 fork 共享这些资源
 2. **快速启动应用** - 通过 fork 而非重新加载，大大加快应用启动速度
@@ -572,7 +571,7 @@ Zygote (受精卵) 是 Android 中所有 Java 应用进程的父进程。它的�
 
 ### 4.3 预加载内容
 
-#### 4.3.1 预加载类 (preloadClasses)
+#### 4.3.1 预加载类（preloadClasses）
 
 Zygote 预加载约 6000+ 个常用 Java 类：
 
@@ -589,7 +588,7 @@ java.util.ArrayList
 ...
 ```
 
-#### 4.3.2 预加载资源 (preloadResources)
+#### 4.3.2 预加载资源（preloadResources）
 
 ```java
 // 预加载系统资源
@@ -706,7 +705,7 @@ SystemServer 是 Android 系统的核心进程，运行所有核心系统服务�
 
 ### 5.3 核心系统服务
 
-#### 5.3.1 引导服务 (Bootstrap Services)
+#### 5.3.1 引导服务（Bootstrap Services）
 
 | 服务名称 | 功能描述 |
 |---------|----------|
@@ -715,9 +714,9 @@ SystemServer 是 Android 系统的核心进程，运行所有核心系统服务�
 | **PowerManagerService** | 电源管理、唤醒锁 |
 | **DisplayManagerService** | 显示设备管理 |
 | **UserManagerService** | 多用户管理 |
-| **SensorService** | 传感器服务 (Native) |
+| **SensorService** | 传感器服务（Native） |
 
-#### 5.3.2 核心服务 (Core Services)
+#### 5.3.2 核心服务（Core Services）
 
 | 服务名称 | 功能描述 |
 |---------|----------|
@@ -726,7 +725,7 @@ SystemServer 是 Android 系统的核心进程，运行所有核心系统服务�
 | **WebViewUpdateService** | WebView 更新 |
 | **SchedulingPolicyService** | 调度策略 |
 
-#### 5.3.3 其他服务 (Other Services)
+#### 5.3.3 其他服务（Other Services）
 
 | 服务名称 | 功能描述 |
 |---------|----------|
@@ -734,11 +733,11 @@ SystemServer 是 Android 系统的核心进程，运行所有核心系统服务�
 | **InputManagerService** | 输入设备管理 |
 | **AudioService** | 音频管理 |
 | **ConnectivityService** | 网络连接管理 |
-| **WifiService** | WiFi 管理 |
+| **WifiService** | Wi-Fi 管理 |
 | **BluetoothService** | 蓝牙管理 |
 | **NotificationManagerService** | 通知管理 |
 | **LocationManagerService** | 位置服务 |
-| **CameraService** | 相机服务 (Native) |
+| **CameraService** | 相机服务（Native） |
 | **MediaSessionService** | 媒体会话管理 |
 
 ### 5.4 服务启动日志

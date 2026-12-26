@@ -1,29 +1,40 @@
-# 线程通信机制 —— Handler
+---
+title: Handler 与线程消息循环
+description: 把消息送进队列，观察延迟与同步屏障怎样改变 Looper 的分发顺序。
+date: 2025-12-14T14:43:16+08:00
+tags: [Handler, Looper, 线程]
+---
 
-`Handler` 是线程间通信的机制，其中涉及几个核心概念：`Handler`、`Looper`、`Message` 和 `MessageQueue`。
+# Handler 与线程消息循环 {#线程通信机制-——-handler}
 
-- **Handler**：`Handler` 是消息处理机制的核心类，用于在不同线程之间发送和处理消息。
-- **Looper**：`Looper` 是一个管理消息循环的类，每个线程最多有一个 `Looper`。
-- **Message**：`Message` 是消息载体，封装了需要在线程之间传递的数据。
-- **MessageQueue**：`MessageQueue` 是消息的存储和调度中心，内部以队列的形式存储 `Message` 对象。
+给主线程先发一条延迟 16 毫秒的同步消息，再发一条延迟 32 毫秒的异步消息。只看时间，第一条应该先执行。要是队首多了一道同步屏障呢？
 
-另外，**Runnable** 是一个接口，`Runnable` 最终会被封装进 `Message`，所以 `Runnable` 本质上也是一个 `Message`。
+## 自己排一次队 {#lab}
+
+先直接点「分发下一条」，记下消息编号。重置队列，先插入屏障，再分发。比较两次的结果，最后移除屏障，观察已到期的同步消息什么时候被取走。
+
+<script setup>
+import QueueLab from '../../.vitepress/theme/labs/systems/QueueLab.vue'
+</script>
+
+<QueueLab />
+
+屏障是系统内部的调度机制。它到达队首后，会阻止后面的同步消息，允许队列查找下一条异步消息。异步消息仍然要等到自己的执行时间。
+
+可以对照 [MessageQueue 的取消息逻辑](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-14.0.0_r1/core/java/android/os/MessageQueue.java) 和 [Handler 的异步分发说明](https://developer.android.com/reference/android/os/Handler#createAsync(android.os.Looper))。
 
 ## Handler、MessageQueue、Message 和 Looper 四者的关系
 
-我们可以从 `Thread` 开始梳理它们之间的关系：
-
-① 每个`Thread`只对应一个`Looper`；
-② 每个`Looper`只对应一个`MessageQueue`；
-③ 每个`MessageQueue`中有N个`Message`；
-④ 每个`Message`中最多指定一个`Handler`来处理事件。
-⑤ `Looper` 不断循环地从 `MessageQueue` 中取出一个消息（`Message`），然后交给 `Handler` 去处理，如此循环往复。
+- **Looper** 负责在所属线程上循环取消息。并非每个线程都有 `Looper`。
+- **MessageQueue** 保存待分发的消息，以及每条消息最早可执行的时间。
+- **Message** 保存目标、参数和可选的回调。通过 `post()` 提交的 `Runnable` 会作为消息的回调。
+- **Handler** 将消息送入对应的队列，并在轮到这条消息时分发给回调或 `handleMessage()`。
 
 ### 总结
 
 **Looper 不断获取 `MessageQueue` 中的一个 `Message`，然后由 `Handler` 来处理。**
 
-![](线程通信机制Handler.assets/17343326381095.jpg)
+![消息入队、由 Looper 取出并交给 Handler 的循环](线程通信机制Handler.assets/17343326381095.jpg)
 ## Handler
 
 代码路径： `frameworks/base/core/java/android/os/Handler.java`
@@ -48,17 +59,17 @@ public Handler(Looper looper, Callback callback, boolean async)
 ### Handler 与 Thread 的关系
 
 我们前面提到：
-① 每个`Thread`只对应一个`Looper`；
-② 每个`Looper`只对应一个`MessageQueue`；
-③ 每个`MessageQueue`中有N个`Message`；
-④ 每个`Message`中最多指定一个`Handler`来处理事件。
+① 每个 `Thread` 只对应一个 `Looper`；
+② 每个 `Looper` 只对应一个 `MessageQueue`；
+③ 每个 `MessageQueue` 中有 N 个 `Message`；
+④ 每个 `Message` 中最多指定一个 `Handler` 来处理事件。
 ⑤ `Looper` 不断循环地从 `MessageQueue` 中取出一个消息（`Message`），然后交给 `Handler` 去处理，如此循环往复。
 
-**可以推断出，`Thread`和`Handler`是一对多的关系。**
+**可以推断出，`Thread` 和 `Handler` 是一对多的关系。**
 
 #### 示例：子线程给主线程发送消息
 
-为了更好的理解Handler 与 Thread 的关系，我们以子线程给主线程发送消息为例，讲解消息发送的步骤：
+为了更好的理解 Handler 与 Thread 的关系，我们以子线程给主线程发送消息为例，讲解消息发送的步骤：
 1. **主线程准备 Handler**：主线程中创建一个 `mainHandler` 并绑定到主线程的 `Looper`。
 2. **子线程准备 `threadHandler` 和 `Looper`**：在子线程中调用 `Looper.prepare()` 为子线程创建消息循环，然后创建一个 `threadHandler`。
 3. **子线程发送消息**：子线程通过 `mainHandler.sendMessage()` 向主线程发送消息。此时消息会被发送到主线程的 `MessageQueue` 中
@@ -114,7 +125,7 @@ public void dispatchMessage(@NonNull Message msg)//消息分发
 public void handleMessage(@NonNull Message msg)//消息处理
 ~~~
 
-`Looper`从`MessageQueue`中取出一个`Message`后，首先会调用`Handler.dispatchMessage`进行消息派发:
+`Looper` 从 `MessageQueue` 中取出一个 `Message` 后，首先会调用 `Handler.dispatchMessage` 进行消息派发：
 
 ~~~java
 	//处理消息的
@@ -132,19 +143,19 @@ public void handleMessage(@NonNull Message msg)//消息处理
     }
 ~~~
 
-`dispatchMessage`根据具体的策略来将`Message`分发给相应的责任人。默认情况下**消息处理的优先级**是：
+`dispatchMessage` 根据具体的策略来将 `Message` 分发给相应的责任人。默认情况下**消息处理的优先级**是：
 
-❶ Message.callback(Runnable对象)
+❶ Message.callback（Runnable 对象）
 ❷ Handler. mCallback
 ❸ Handler.handleMessage
 
-由此可见，`Handler`的扩展子类可以通过重载`dispatchMessage`或者`handleMessage`来改变它的默认行为。
+由此可见，`Handler` 的扩展子类可以通过重载 `dispatchMessage` 或者 `handleMessage` 来改变它的默认行为。
 
 #### 功能二：消息发送
 
 `Handler` 提供了多个消息发送方法，分为 **Post 系列** 和 **Send 系列**。它们的主要作用是将消息压入 `MessageQueue` 中，等待后续处理。
 
-1. Post系列：
+1. Post 系列：
 
 `Post` 系列方法用于将 `Runnable` 对象转化为 `Message` 并发送到消息队列。常见的 `Post` 系列函数如下：
 ~~~java
@@ -153,7 +164,7 @@ final boolean postAtTime(Runnable r, long uptimeMillis);
 ...
 ~~~
 
-2.Send系列：
+2.Send 系列：
 
 `Send` 系列方法则直接使用 `Message` 对象作为参数，将其发送到消息队列。常见的 `Send` 系列函数如下：
 ~~~java
@@ -183,7 +194,7 @@ private static Message getPostMessage(Runnable r) {
 
 **发送延迟消息**
 
-之所以把`Message`压入`MessageQueue`中再交给 `Handler` 处理消息而不是直接处理，也是因为想要通过计算发送时间来保证**消息的有序性**。如 `sendMessageDelayed`,这个方法允许**设置消息发送的延迟时间**。其内部会通过当前时间加上延迟时间来计算出消息的具体发送时刻，调用 `sendMessageAtTime` 将其发送到消息队列。
+之所以把 `Message` 压入 `MessageQueue` 中再交给 `Handler` 处理消息而不是直接处理，也是因为想要通过计算发送时间来保证**消息的有序性**。如 `sendMessageDelayed`，这个方法允许**设置消息发送的延迟时间**。其内部会通过当前时间加上延迟时间来计算出消息的具体发送时刻，调用 `sendMessageAtTime` 将其发送到消息队列。
 
 ## MessageQueue
 
@@ -269,7 +280,7 @@ boolean enqueueMessage(Message msg, long when) {
 * **唤醒机制**：如果队列为空并且有新消息插入，或者插入的是异步消息并且队列被阻塞时，系统会唤醒队列。唤醒操作通过 `nativeWake()` 方法触发，它将通知正在等待的线程继续工作。
 
 **队列的阻塞和唤醒**：
-* **阻塞队列**：在队列中没有消息时队列会处于“阻塞”状态（防止 CPU 无谓的空转），此时调用取出消息（如`next()`）的方法的线程会阻塞等待，直到有新的消息被插入。
+* **阻塞队列**：在队列中没有消息时队列会处于“阻塞”状态（防止 CPU 无谓的空转），此时调用取出消息（如 `next()`）的方法的线程会阻塞等待，直到有新的消息被插入。
 * **唤醒队列**：如果队列处于阻塞状态，并且有新的消息被插入，队列会被“唤醒”。
 
 **队列中的同步消息与异步消息的行为**
@@ -284,10 +295,10 @@ boolean enqueueMessage(Message msg, long when) {
 
 `Looper` 类在 Android 中扮演着一个非常重要的角色，它有点类似于一个“发动机”，通过它的驱动，`Handler` 和程序的消息机制得以运作。消息循环的核心正是 `Looper`，它不断地从 `MessageQueue` 中获取消息并派发给相应的 `Handler` 处理。
 
-![](线程通信机制Handler.assets/17343325181392.jpg)
+![Message、Handler、MessageQueue 与 Looper 的引用关系](线程通信机制Handler.assets/17343325181392.jpg)
 ### 构造方法
 
-仔细观察`Looper`的构造方法：
+仔细观察 `Looper` 的构造方法：
 ~~~	
 private Looper(boolean quitAllowed) {
     mQueue = new MessageQueue(quitAllowed);  // 创建一个消息队列
@@ -363,9 +374,9 @@ class LooperThread extends Thread {
 2. 创建处理消息的 `Handler`；
 3. 调用 `Looper.loop()` 启动消息循环。
 
-Looper中有两个比较重要的方法就是`prepare()` 和 `loop()`
+Looper 中有两个比较重要的方法就是 `prepare()` 和 `loop()`
 
-### `prepare()`方法和`prepareMainLooper()`方法
+### `prepare()` 方法和 `prepareMainLooper()` 方法 {#prepare-方法和preparemainlooper-方法}
 
 `Looper.prepare()` 方法用于初始化当前线程的 `Looper` 实例，它内部调用了如下代码：
 ~~~java
@@ -405,13 +416,13 @@ public static @Nullable Looper myLooper() {
 ~~~
 
 要点：
-1. `ThreadLocal`对象是一种特殊的全局变量，因为它的“全局”性只限于自己所在的线程，而外界所有线程（即便是同一进程）一概无法访问到它。每个线程有唯一的`sThreadLocal` 用来存放 `Looper`。
+1. `ThreadLocal` 对象是一种特殊的全局变量，因为它的“全局”性只限于自己所在的线程，而外界所有线程（即便是同一进程）一概无法访问到它。每个线程有唯一的 `sThreadLocal` 用来存放 `Looper`。
 2. `prepareMainLooper()` 方法在主线程中调用，用来初始化主线程的 `Looper`。`prepare()` 参数 `false` 表示该线程不允许退出。
-3. `prepareMainLooper()` 方法中还将主线程中的 `Looper` 赋值给了`sMainLooper`，这也意味着在子线程中可以使用`getMainLooper()`来获取主线程的 `Looper`，但是主线程无法访问子线程的 `Looper`
+3. `prepareMainLooper()` 方法中还将主线程中的 `Looper` 赋值给了 `sMainLooper`，这也意味着在子线程中可以使用 `getMainLooper()` 来获取主线程的 `Looper`，但是主线程无法访问子线程的 `Looper`
 
-### looper()方法
+### looper() 方法
 
-loop() 方法是 Looper 的核心，它开启一个死循环，从消息队列中不断取出消息并派发给相应的 Handler 处理：
+`loop()` 方法是 Looper 的核心，它开启一个死循环，从消息队列中不断取出消息并派发给相应的 Handler 处理：
 ~~~java
 public static void loop() {
     final Looper me = myLooper();
@@ -441,10 +452,10 @@ public static void loop() {
 ~~~
 
 要点：
-1. 开启`Looper.loop()`首先要先获取`Looper`,获取不到则会报错，所以在子线程中必须手动调用 `Looper.prepare()` 和 `Looper.loop()`。 主线程中为啥不用调动呢，那是因为在主线程初始化的时候就已经调用了。
-2. 死循环中，`Message msg = queue.next()` 这个方法从 `Looper` 的 `MessageQueue` 中去获取 `Message`。`queue.next()`是一个阻塞方法，没有消息会等待。当有消息可以获取到的时候就会调用 `msg.target.dispatchMessage(msg)`处理消息。
+1. 开启 `Looper.loop()` 首先要先获取 `Looper`，获取不到则会报错，所以在子线程中必须手动调用 `Looper.prepare()` 和 `Looper.loop()`。主线程中为啥不用调动呢，那是因为在主线程初始化的时候就已经调用了。
+2. 死循环中，`Message msg = queue.next()` 这个方法从 `Looper` 的 `MessageQueue` 中去获取 `Message`。`queue.next()` 是一个阻塞方法，没有消息会等待。当有消息可以获取到的时候就会调用 `msg.target.dispatchMessage(msg)` 处理消息。
 
-### Looper循环的停止
+### Looper 循环的停止 {#looper循环的停止}
 
 Looper 提供了两个方法来停止消息循环：
 ~~~java
@@ -456,7 +467,7 @@ Looper 提供了两个方法来停止消息循环：
         mQueue.quit(true);
     }
 ~~~
-这两个方法都会调动MessageQueue中的 void quit(boolean safe)
+这两个方法都会调动 MessageQueue 中的 void quit(boolean safe)
 ~~~java
 	 void quit(boolean safe) {
         if (!mQuitAllowed) {
@@ -505,9 +516,9 @@ Looper --loop();
 
 源码路径：`frameworks/base/core/java/android/os/Message.java`
 
-`Message`就是一个承载消息的的类，`Message` 只有一个无参的构造方法，除了构造方法为还可以通过静态的 `Obtain()`来获取重用对象。
+`Message` 就是一个承载消息的的类，`Message` 只有一个无参的构造方法，除了构造方法为还可以通过静态的 `Obtain()` 来获取重用对象。
 
-### Message的获取
+### Message 的获取 {#message的获取}
 
 ~~~java
 	public static final Object sPoolSync = new Object();    //同步锁对象 
@@ -552,17 +563,17 @@ Looper --loop();
 
 ## Handler 要点总结
 
-1. Handler的四个核心概念：`Handler`、`Looper`、`Message` 和 `MessageQueue`
+1. Handler 的四个核心概念：`Handler`、`Looper`、`Message` 和 `MessageQueue`
 2. Thread 与 Handler 几个概念之间的对应关系。
 3. 子线程向主线程发送消息的过程
-4. Handler消息处理的优先级
-5. Handler消息发送的两种方式
+4. Handler 消息处理的优先级
+5. Handler 消息发送的两种方式
 6. 消息队列的阻塞和唤醒，同步屏障
-7. Looper的两种主要场景
-8. Looper循环的停止
-9. Message消息的获取
+7. Looper 的两种主要场景
+8. Looper 循环的停止
+9. Message 消息的获取
 
-下面是Handler 的整个流程图：
-![](线程通信机制Handler.assets/17344193814657.jpg)
+下面是 Handler 的整个流程图：
+![从 sendMessage 到 handleMessage 的分发路径](线程通信机制Handler.assets/17344193814657.jpg)
 
 

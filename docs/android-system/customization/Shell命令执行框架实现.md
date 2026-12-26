@@ -1,3 +1,10 @@
+---
+title: Android 系统级 Shell 命令执行框架实现
+description: 对照 JNI、HIDL 和 AIDL 的调用路径，梳理系统服务的分层与职责。
+date: 2025-12-14T14:43:16+08:00
+tags: [JNI, AIDL]
+---
+
 # Android 系统级 Shell 命令执行框架实现
 
 ## 概述
@@ -68,12 +75,12 @@ top -n 1                 # 查看运行中的进程及其用户
 - **权限**：aidl_hwstbcmdservice 对 `/system/bin/toybox` 的 execute 权限没有
 - **结果**：`touch` 看似执行成功（exit code 0），但文件根本没创建
 
-#### shell 权限
+#### Shell 权限
 - **UID**：2000（shell）
 - **GROUPS**：shell log readproc
 - **SELinux 域**：u:r:shell:s0
 
-**重要提示**：`touch /data/local/tmp/test.txt` 以及写入 oemkey 这种操作都需要 root 权限。服务的权限在 init.rc 中通过 `user` 和 `group` 声明。
+**重要提示**：`touch /data/local/tmp/test.txt` 以及写入 oemkey 这种操作都需要 root 权限。服务的权限在 `init.rc` 中通过 `user` 和 `group` 声明。
 
 ---
 
@@ -1339,7 +1346,7 @@ m stbshellcmd
 
 ## 七、踩坑记录
 
-### 7.1 问题1：touch 命令执行成功但文件未创建
+### 7.1 问题 1：touch 命令执行成功但文件未创建 {#_7-1-问题1-touch-命令执行成功但文件未创建}
 
 **现象**：
 - 使用 system 权限执行 `touch /data/local/tmp/test.txt`
@@ -1355,7 +1362,7 @@ m stbshellcmd
 - 添加必要的权限组：`system shell log readproc`
 - 配置正确的 SELinux 策略
 
-### 7.2 问题2：Binder 稳定性域错误
+### 7.2 问题 2：Binder 稳定性域错误 {#_7-2-问题2-binder-稳定性域错误}
 
 **现象**：
 ```
@@ -1370,7 +1377,7 @@ E BpBinder: Cannot do a user transaction on a vendor stability binder
 - 使用 `AServiceManager_getService` 而不是 `AServiceManager_waitForService`
 - 通过 ServiceManager 正确获取服务
 
-### 7.3 问题3：AIDL 接口无法冻结
+### 7.3 问题 3：AIDL 接口无法冻结 {#_7-3-问题3-aidl-接口无法冻结}
 
 **现象**：
 - 执行 `m xxx-freeze-api` 命令失败
@@ -1386,7 +1393,7 @@ E BpBinder: Cannot do a user transaction on a vendor stability binder
   owner: "xxxx.hardware.hwstbcmdservice",
   ```
 
-### 7.4 问题4：JNI 头文件找不到
+### 7.4 问题 4：JNI 头文件找不到 {#_7-4-问题4-jni-头文件找不到}
 
 **现象**：
 - 编译 AIDL 客户端时提示找不到 `IHwstbcmdservice.h`

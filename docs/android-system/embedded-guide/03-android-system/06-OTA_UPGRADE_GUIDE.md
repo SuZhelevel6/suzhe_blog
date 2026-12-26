@@ -1,3 +1,10 @@
+---
+title: OTA 升级指南
+description: 围绕 A/B 分区、升级包和升级过程，整理设备侧的验证要点。
+date: 2025-12-14T17:00:50+08:00
+tags: [OTA, 构建系统]
+---
+
 # OTA 升级指南
 
 > Over-The-Air 升级配置与问题排查
@@ -8,13 +15,9 @@
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [A/B 分区系统](#2-ab-分区系统)
-3. [OTA 包制作](#3-ota-包制作)
-4. [升级测试](#4-升级测试)
-5. [常见问题](#5-常见问题)
+[[toc]]
 
 ---
 
@@ -29,7 +32,7 @@
 
 ### 1.2 Amlogic A/B 系统特点
 
-- 支持无缝升级 (升级过程可正常使用)
+- 支持无缝升级（升级过程可正常使用）
 - 升级失败自动回滚
 - 虚拟 A/B (VAB) 减少存储占用
 
@@ -201,7 +204,7 @@ E update_engine: [ERROR:download_action.cc(227)]
                  Error ErrorCode::kInstallDeviceOpenError (7)
 ```
 
-**原因**: 之前执行过 `adb root` + `adb remount` 调试操作
+**原因**：之前执行过 `adb root` + `adb remount` 调试操作
 
 **解决方案**:
 ```bash
@@ -223,7 +226,7 @@ adb reboot
 
 **排查步骤**:
 
-1. **检查 bootloader 日志** (通过串口)
+1. **检查 bootloader 日志**（通过串口）
 ```
 # 观察 U-Boot 输出
 # 检查 slot 切换是否成功
@@ -338,6 +341,6 @@ adb disable-verity
 
 ---
 
-*文档版本: 1.0*
-*更新日期: 2025-12-12*
-*来源: Amlogics905x 方案合集.md + git log*
+*文档版本：1.0*
+*更新日期：2025-12-12*
+*来源：Amlogics905x 方案合集.md + git log*

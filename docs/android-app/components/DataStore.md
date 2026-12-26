@@ -1,7 +1,7 @@
 ---
 title: 从 SharedPreferences 迁移到 DataStore，旧设置能保住吗？
 description: 用字号、排序和未读筛选演示按键迁移、首次读取、旧键清理和幂等性测试。
-date: 2026-12-25
+date: 2026-12-25T13:01:57+08:00
 tags: [Android, Jetpack, DataStore, 离线阅读清单]
 ---
 
@@ -20,7 +20,9 @@ tags: [Android, Jetpack, DataStore, 离线阅读清单]
 | `unread_only` | `putBoolean` | `false`，展示全部 |
 | `guide_seen` | `putBoolean` | 不迁移 |
 
-下面使用 Preferences DataStore，实验依赖为 `androidx.datastore:datastore-preferences:1.1.4`。这些键无需改名或转换类型，因此可以直接使用现成的偏好迁移函数。若旧版本用字符串保存字号，先设计转换和非法值处理，不能只把新键声明成 `Int`。
+下面使用 Preferences DataStore，实验依赖为 `androidx.datastore:datastore-preferences:1.1.4`。
+
+这些键无需改名或转换类型，因此可以直接使用现成的偏好迁移函数。若旧版本用字符串保存字号，先设计转换和非法值处理，不能只把新键声明成 `Int`。
 
 ## 让迁移发生在第一次读取之前
 
@@ -82,7 +84,11 @@ class ReadingSettings(private val store: DataStore<Preferences>) {
 }
 ```
 
-`DataStore` 来自 `androidx.datastore.core`，流相关扩展来自 `kotlinx.coroutines.flow`。在应用中传入 `ReadingSettings(context.readingStore)` 即可。这里把开关的读和写放在同一个 `edit` 里。如果先在外面读一次，再把取反后的值传进去，两个几乎同时到达的请求可能都读到 `false`，最后只翻转一次。
+`DataStore` 来自 `androidx.datastore.core`，流相关扩展来自 `kotlinx.coroutines.flow`。
+
+在应用中传入 `ReadingSettings(context.readingStore)` 即可。这里把开关的读和写放在同一个 `edit` 里。
+
+如果先在外面读一次，再把取反后的值传进去，两个几乎同时到达的请求可能都读到 `false`，最后只翻转一次。
 
 界面需要决定读取失败时如何展示。下面先提供一次重试，再把持续的 I/O 异常转成明确的错误状态。写入仍然由发起操作的一方单独处理。
 
@@ -148,7 +154,9 @@ fun preservesOldSettings() = runBlocking {
 }
 ```
 
-测试里的 `Files` 使用 `java.nio.file.Files`，需要 API 26 及以上。这里用 Robolectric 的 API 34 环境，`ApplicationProvider` 来自 AndroidX Test。`commit()` 只用于同步准备测试数据。第一次 `readOnce()` 验证搬运，第二次验证数据确实来自新文件。两次之间要等前一个实例关闭，否则测到的就会变成实例冲突。
+测试里的 `Files` 使用 `java.nio.file.Files`，需要 API 26 及以上。这里用 Robolectric 的 API 34 环境，`ApplicationProvider` 来自 AndroidX Test。
+
+`commit()` 只用于同步准备测试数据。第一次 `readOnce()` 验证搬运，第二次验证数据确实来自新文件。两次之间要等前一个实例关闭，否则测到的就会变成实例冲突。
 
 另外两组测试也能帮助定位问题。预先在新文件写入字号 20，旧文件保留 22，迁移后读到 20。换成连续两次抛出 `IOException` 的假数据源，界面收到 `ReadFailed`，这样就能区分读取失败和默认字号。相关约束见 [DataStore 读写契约](https://developer.android.com/reference/kotlin/androidx/datastore/core/DataStore)。
 

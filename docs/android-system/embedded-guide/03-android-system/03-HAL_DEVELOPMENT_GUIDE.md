@@ -1,24 +1,22 @@
+---
+title: HAL 硬件抽象层开发指南
+description: 结合 Android 设备开发实例，梳理硬件抽象层、接口与服务的协作。
+date: 2025-12-14T18:32:00+08:00
+tags: [HAL, HIDL]
+---
+
 # HAL 硬件抽象层开发指南
 
 > **文档信息**
-> - **更新日期**: 2025-12-12
-> - **适用版本**: Android 14 (AOSP)
-> - **实践参考**: Shell 命令执行框架实现
+> - **更新日期**：2025-12-12
+> - **适用版本**：Android 14 (AOSP)
+> - **实践参考**：Shell 命令执行框架实现
 
 ---
 
-## 目录
+## 目录 {.ignore-header .contents-heading}
 
-1. [概述](#1-概述)
-2. [HAL 架构演进](#2-hal-架构演进)
-3. [HIDL 接口开发](#3-hidl-接口开发)
-4. [AIDL HAL 开发](#4-aidl-hal-开发)
-5. [HAL 服务注册与发现](#5-hal-服务注册与发现)
-6. [JNI 桥接层开发](#6-jni-桥接层开发)
-7. [SELinux 权限配置](#7-selinux-权限配置)
-8. [实战案例：Shell 命令执行框架](#8-实战案例shell-命令执行框架)
-9. [调试与问题排查](#9-调试与问题排查)
-10. [最佳实践](#10-最佳实践)
+[[toc]]
 
 ---
 
@@ -541,10 +539,10 @@ char* invokeShellCommand(const char* cmd, int type) {
 
 从 Android 11 开始，Google 推荐使用 AIDL 替代 HIDL 开发新的 HAL。AIDL HAL 具有以下优势：
 
-- **统一接口语言**: Framework 和 HAL 使用同一种接口语言
-- **更好的工具支持**: 与现有 AIDL 工具链集成
-- **版本管理**: 支持接口版本冻结和演进
-- **多语言支持**: C++、Java、Rust
+- **统一接口语言**：Framework 和 HAL 使用同一种接口语言
+- **更好的工具支持**：与现有 AIDL 工具链集成
+- **版本管理**：支持接口版本冻结和演进
+- **多语言支持**：C++、Java、Rust
 
 ### 4.2 AIDL HAL 目录结构
 
@@ -873,7 +871,7 @@ char* HwstbcmdserviceClient::hsInvokeHalClient(char* request, int type) {
 }  // namespace android
 ```
 
-> **重要**: 必须使用 `AServiceManager_getService` 而非 `AServiceManager_waitForService`，否则会触发 Binder 稳定性域限制错误。
+> **重要**：必须使用 `AServiceManager_getService` 而非 `AServiceManager_waitForService`，否则会触发 Binder 稳定性域限制错误。
 
 #### Java 客户端
 
@@ -1571,7 +1569,7 @@ adb shell dmesg | grep avc | audit2allow -p policy
 
 ### 8.1 需求分析
 
-**场景**: System App 需要执行高权限 Shell 命令，如：
+**场景**：System App 需要执行高权限 Shell 命令，如：
 - 系统属性读写（`getprop`/`setprop`）
 - 网络配置修改（`ifconfig`、`ip`）
 - 文件操作（需要 root 权限的目录）
@@ -1637,7 +1635,7 @@ end note
 |------|------|------|------|
 | **方案一** | JNI + HIDL | 进程隔离好，稳定 | 架构复杂 |
 | **方案二** | JNI + AIDL (C++) | 接口标准化，版本管理 | 需处理稳定性域 |
-| **方案三** | AIDL (纯 Java) | 架构简洁，代码少 | 无 JNI 层灵活性 |
+| **方案三** | AIDL（纯 Java） | 架构简洁，代码少 | 无 JNI 层灵活性 |
 
 ### 8.4 完整调用流程
 
@@ -1868,7 +1866,7 @@ adb shell service list | grep hwstbcmdservice
 
 ### 9.2 常见问题与解决方案
 
-#### 问题 1: 服务未启动
+#### 问题 1：服务未启动
 
 **现象**: `getService()` 返回 null
 
@@ -1889,7 +1887,7 @@ adb shell start vendor.hwstbcmdservice-aidl
 ```
 
 **解决方案**:
-- 检查 init.rc 配置
+- 检查 `init.rc` 配置
 - 检查 SELinux 策略
 - 确保可执行文件存在且有正确权限
 
@@ -1905,7 +1903,7 @@ E BpBinder: Cannot do a user transaction on a vendor stability binder
 - 确保 AIDL 接口声明了 `@VintfStability`
 - 检查 `Android.bp` 中的 `stability: "vintf"` 配置
 
-#### 问题 3: 命令执行成功但无效果
+#### 问题 3：命令执行成功但无效果
 
 **现象**: `popen()` 返回成功，但命令实际未执行
 
@@ -1923,7 +1921,7 @@ adb shell cat /proc/$(pidof hwstbcmdservice)/status | grep -E "(Uid|Gid)"
 ```
 
 **解决方案**:
-- 在 init.rc 中设置正确的 `user` 和 `group`
+- 在 `init.rc` 中设置正确的 `user` 和 `group`
 - 添加必要的 SELinux 权限
 - 确保命令路径正确（添加 PATH 环境变量）
 
@@ -2185,7 +2183,7 @@ public class ShellCmdTest {
 
 #### 相关文档
 - [Shell 命令执行框架实现](../../customization/Shell命令执行框架实现.md) - 完整实现细节
-- [Android Init 系统指南](02-ANDROID_INIT_SYSTEM_GUIDE.md) - init.rc 配置
+- [Android Init 系统指南](02-ANDROID_INIT_SYSTEM_GUIDE.md) - `init.rc` 配置
 - [Android 编译系统指南](01-ANDROID_BUILD_SYSTEM_GUIDE.md) - 构建配置
 
 ### B. 术语表
