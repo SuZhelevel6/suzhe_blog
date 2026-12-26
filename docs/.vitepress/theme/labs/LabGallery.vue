@@ -122,6 +122,9 @@ html:has(.lab-popup[open]) {
       transform: translateX(5px);
     }
   }
+  .aether-entry {
+    margin-left: 24px;
+  }
   .lab-gallery {
     margin-bottom: clamp(44px, 5vw, 72px);
     .gallery-title {

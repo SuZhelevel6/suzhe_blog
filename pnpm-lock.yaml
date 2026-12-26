@@ -20,6 +20,9 @@ importers:
       oh-my-live2d:
         specifier: ^0.19.3
         version: 0.19.3
+      three:
+        specifier: 0.180.0
+        version: 0.180.0
       vue:
         specifier: ^3.5.6
         version: 3.5.8(typescript@5.6.2)
@@ -1623,6 +1626,9 @@ packages:
 
   tabbable@6.3.0:
     resolution: {integrity: sha512-EIHvdY5bPLuWForiR/AN2Bxngzpuwn1is4asboytXtpTgsArc+WmSJKVLlhdh71u7jFcryDqB2A8lQvj78MkyQ==}
+
+  three@0.180.0:
+    resolution: {integrity: sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==}
 
   tinyexec@1.6.0:
     resolution: {integrity: sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==}
@@ -3563,6 +3569,8 @@ snapshots:
       copy-anything: 4.0.5
 
   tabbable@6.3.0: {}
+
+  three@0.180.0: {}
 
   tinyexec@1.6.0: {}
 

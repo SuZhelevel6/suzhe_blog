@@ -457,6 +457,17 @@ export const readingOrder: Record<string, Topic[]> = {
   ai: [
     aiNative,
     {
+      title: 'Aether 项目手记',
+      items: [
+        [
+          '/ai/aether-guide',
+          'Aether，换个 AI，接着上次的工作',
+          '一分钟动画、三维架构与四种使用场景，亲手完成一次交接',
+        ],
+        ['/ai/aether', '我给 AI 写了个交接工具，叫 Aether', '回到 ANR 排查现场，分清没有查、查空和查询失败'],
+      ],
+    },
+    {
       title: 'AI 工具',
       folders: ['/resources/ai/'],
       items: [

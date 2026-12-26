@@ -1,0 +1,14 @@
+[
+  { "items": ["A", "B"], "submitted": [], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B"], "submitted": ["A"], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B"], "submitted": ["B"], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B"], "submitted": ["A", "B"], "result": "advanced", "at": "n_check" },
+  { "items": ["A", "B", "C"], "submitted": [], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B", "C"], "submitted": ["A"], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B", "C"], "submitted": ["B"], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B", "C"], "submitted": ["A", "B"], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B", "C"], "submitted": ["C"], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B", "C"], "submitted": ["A", "C"], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B", "C"], "submitted": ["B", "C"], "result": "fanout_invalid", "at": "n_review" },
+  { "items": ["A", "B", "C"], "submitted": ["A", "B", "C"], "result": "advanced", "at": "n_check" }
+]

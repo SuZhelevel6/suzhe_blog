@@ -1,0 +1,229 @@
+.suzhe-site .ae-project {
+  * {
+    box-sizing: border-box;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  dl,
+  dd,
+  pre,
+  figure,
+  blockquote {
+    margin: 0;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button,
+  select,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  svg {
+    display: block;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  :where(a, button, summary, select, input):focus-visible {
+    outline: 3px solid #f3984a;
+    outline-offset: 4px;
+    border-radius: 5px;
+  }
+  ::selection {
+    background: #99efdb;
+    color: #102842;
+  }
+  .wrap {
+    width: min(1240px, 89vw);
+    margin-inline: auto;
+  }
+  .ico {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+  .mast {
+    position: sticky;
+    top: 63px;
+    z-index: 8;
+    background: color-mix(in srgb, var(--bg) 93%, transparent);
+    color: var(--ink);
+    border-block: 1px solid var(--rule);
+    backdrop-filter: blur(18px);
+  }
+  .navline,
+  .navtools,
+  .ctrl,
+  .mast nav,
+  .actions,
+  .btn,
+  .repo-line,
+  .repo-line a,
+  .cover-foot,
+  .by,
+  .cover-foot a {
+    display: flex;
+    align-items: center;
+  }
+  .navline {
+    height: var(--head);
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .mast nav {
+    gap: clamp(18px, 2.55vw, 42px);
+    color: var(--dim);
+    font-weight: 500;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .mast nav a {
+    transition: color 0.18s;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .mast nav a:hover,
+  .mast nav a[aria-current],
+  .ctrl:hover {
+    color: var(--blue);
+  }
+  .ctrl {
+    min-height: 42px;
+    gap: 7px;
+    color: var(--dim);
+    font-size: 13px;
+  }
+  .toc {
+    display: none;
+  }
+  .motion:before {
+    content: '';
+    width: 5px;
+    height: 11px;
+    border-left: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+  }
+  &.paused .motion:before {
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-right: none;
+    border-left: 9px solid var(--blue);
+  }
+  #reading {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: 0 0;
+  }
+  .ink-section {
+    background: var(--dark);
+    color: #f2f7ff;
+    --ink: #f4f7fd;
+    --body: #c3d3e6;
+    --dim: #96abc3;
+    --line: #263b53;
+  }
+  .ink-section a:hover {
+    color: var(--mint);
+  }
+  .btn {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: inline-flex;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    transition:
+      background-color 0.18s,
+      border-color 0.18s,
+      color 0.18s,
+      transform 0.18s;
+    text-align: center;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .btn.primary {
+    background: var(--mint);
+    color: #082232;
+    border-color: transparent;
+  }
+  .btn.primary:hover:not(:disabled) {
+    color: #08182b;
+    background: #96ffdf;
+  }
+  .btn.subtle {
+    color: #e5ebff;
+    border-color: #ffffff42;
+    background: #ffffff04;
+  }
+  .btn.subtle:hover:not(:disabled) {
+    border-color: #79f2d9;
+    color: #97fae5;
+  }
+  .btn.deep {
+    background: #132944;
+    color: white;
+    border-color: transparent;
+  }
+  .btn.deep:hover {
+    background: #255178;
+  }
+  .btn.soft {
+    background: #fff;
+    color: #27405b;
+    border-color: #cbd9e3;
+  }
+  .btn.soft:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+  .actions {
+    gap: 13px;
+    flex-wrap: wrap;
+  }
+}

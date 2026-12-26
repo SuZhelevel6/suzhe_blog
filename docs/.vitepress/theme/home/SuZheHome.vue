@@ -23,7 +23,7 @@ import { picks } from './picks'
 
     <ReadingPicks
       :pages="pages"
-      :entries="[picks.anr, picks.boot]"
+      :entries="[picks.anr, picks.boot, picks.aether]"
       title="精选文章"
       label="Selected writing"
     />

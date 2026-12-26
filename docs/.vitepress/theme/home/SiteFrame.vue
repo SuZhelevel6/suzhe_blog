@@ -193,7 +193,7 @@ onUnmounted(() => {
           >回到顶部<svg class="icon" aria-hidden="true"><use href="#sz-arrow" /></svg
         ></a>
       </div>
-      <small v-if="about || (!reader && section === 'ai')" class="scene-credit">
+      <small v-if="about || page.relativePath === 'ai/index.md'" class="scene-credit">
         动效改编自
         <a v-if="about" href="https://community.spline.design/file/e41b79f5-7a6d-4123-814b-7d2e60ce7c44"
           >AiData Model Interaction · @BigLoong</a

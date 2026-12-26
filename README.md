@@ -49,6 +49,12 @@ python3 -B docs/public/ai-native/evaluation.py
 
 更新检索样本或排名算法后，运行 `python3 -B docs/public/ai-native/retrieval.py --export > docs/.vitepress/theme/labs/library.json`。核对第 2 篇 Q1 在 BM25 下的 336、337、523 字节三个输入。工具回放和评测面板共用 `workflow.ts`，变更后对照脚本核算八项任务的办结数、调用次数和预算。
 
+### Aether 项目手记
+
+- 互动导览由 `docs/ai/aether-guide.md` 引入，分章内容、Three.js 模型、动画与图解在 `docs/.vitepress/theme/aether/`。站点只加载这一页需要的交互代码，不依赖外部服务或 Aether 私有仓库。
+- ANR 实战正文在 `docs/ai/aether.md`，交接实验复用 `theme/labs` 的控件。页面回放合成数据，私有 GitHub 链接仅供获授权的读者访问。
+- 改动后建议从 AI 专栏进入导览，走一遍交接演示，切到实战文章再返回。检查明暗主题、章节定位、站内搜索和浏览器返回后的播放状态。
+
 ## 本地开发与验证
 
 使用 Node.js 24 和 pnpm 11，与 CI 保持一致。
