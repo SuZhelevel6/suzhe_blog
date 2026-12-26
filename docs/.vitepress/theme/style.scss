@@ -1,17 +1,23 @@
-// The full local face takes priority. Published pages also include a small, renamed OFL subset.
-@font-face {
-  font-family: 'SuZhe Text';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/suzhe-text-regular.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'SuZhe Text';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/suzhe-text-bold.woff2') format('woff2');
+@use './interface-font' as interface;
+
+// The last matching unicode range wins. The article-only glyphs are not
+// requested for navigation pages. Installed Maple still takes precedence.
+@each $style, $weight in (regular: 400, bold: 700) {
+  @font-face {
+    font-family: 'SuZhe Text';
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('/fonts/suzhe-extra-#{$style}.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'SuZhe Text';
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('/fonts/suzhe-text-#{$style}.woff2') format('woff2');
+    unicode-range: interface.$range;
+  }
 }
 
 /* Scrollbars also occupy space on narrow desktop viewports. */

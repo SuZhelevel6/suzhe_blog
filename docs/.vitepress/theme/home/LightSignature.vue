@@ -6,20 +6,44 @@ const { isDark } = useData()
 const button = ref<HTMLButtonElement>()
 let scene: ReturnType<typeof import('./scene/index.js').mountScene> | undefined
 
-onMounted(async () => {
-  try {
-    const { mountScene } = await import('./scene/index.js')
-    if (button.value) scene = mountScene(button.value, isDark.value)
-  } catch (error) {
-    console.warn('保留静态签名', error)
-  }
+// Let the pre-rendered signature paint before allocating the mesh and WebGL
+// context. A first click during the download is replayed once the scene exists.
+let loading: Promise<void> | undefined
+let idle: number | undefined
+function start() {
+  loading ??= import('./scene/index.js')
+    .then(({ mountScene }) => {
+      if (button.value) scene = mountScene(button.value, isDark.value)
+    })
+    .catch((error) => console.warn('保留静态签名', error))
+  return loading
+}
+async function illuminate(event: MouseEvent) {
+  if (!scene) await start()
+  scene?.release(event)
+}
+onMounted(() => {
+  if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 900 })
+  else void start()
 })
 watch(isDark, (dark) => scene?.setDark(dark))
-onUnmounted(() => scene?.dispose())
+onUnmounted(() => {
+  if (idle !== undefined) window.cancelIdleCallback(idle)
+  scene?.dispose()
+  scene = undefined
+})
 </script>
 
 <template>
-  <button class="signature" ref="button" type="button" aria-label="点亮 SuZhe 玻璃签名">
+  <button
+    class="signature"
+    ref="button"
+    type="button"
+    aria-label="点亮 SuZhe 玻璃签名"
+    @pointerenter="start"
+    @focus="start"
+    @click="illuminate"
+  >
     <span class="signature-plate" aria-hidden="true">
       <svg class="circuit" viewBox="0 0 1560 660">
         <path

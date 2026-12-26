@@ -43,7 +43,6 @@ export function mountScene(button, isDark) {
     } catch (error) {
       console.warn('使用静态玻璃签名', error)
     }
-    button.classList.toggle('rendered', Boolean(renderer))
     dirty = true
     request()
   }
@@ -55,8 +54,11 @@ export function mountScene(button, isDark) {
     targetX = brand.left + brand.width / 2
     span = Math.max(1, originY - 32)
     const dpr = Math.min(3, Math.max(1.5, window.devicePixelRatio || 1), 2340 / box.width)
-    canvas.width = Math.max(1, Math.round(box.width * dpr))
-    canvas.height = Math.round((canvas.width * 660) / 1560)
+    const width = Math.max(1, Math.round(box.width * dpr))
+    if (canvas.width !== width || canvas.height !== Math.round((width * 660) / 1560)) {
+      canvas.width = width
+      canvas.height = Math.round((width * 660) / 1560)
+    }
     dirty = true
     progress = -1
     request()
@@ -91,6 +93,7 @@ export function mountScene(button, isDark) {
     const energy = reduced.matches ? 0 : clamp((1 - t) * 6)
     if (active || dirty || energy) {
       renderer?.paint(x, y, dark, source, distance, energy)
+      if (renderer) button.classList.add('rendered')
       for (let i = 0; i < sparks.length; i++) {
         const pos = source + (i ? distance : -distance)
         const point =
@@ -151,7 +154,6 @@ export function mountScene(button, isDark) {
     dirty = true
     request()
   }
-  on(button, 'click', release)
   on(button, 'pointermove', pointer)
   on(button, 'pointerleave', reset)
   on(window, 'scroll', request)
@@ -188,6 +190,7 @@ export function mountScene(button, isDark) {
   setup()
   resize()
   return {
+    release,
     setDark(value) {
       dark = Number(value)
       dirty = true

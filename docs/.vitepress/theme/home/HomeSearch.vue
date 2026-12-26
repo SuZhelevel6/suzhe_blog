@@ -42,11 +42,13 @@ const results = computed(() => {
 })
 
 // 复用站内 Pagefind 索引。开发预览、索引未到达或离线时仍可即时搜索页面标题与标签。
-async function fullText(text: string) {
+function loadSearch(): Promise<Pagefind> {
   const url = withBase('/pagefind/pagefind.js')
-  const engine: Pagefind =
-    (window as Window & { __pagefind__?: Pagefind }).__pagefind__ ??
-    (await import(/* @vite-ignore */ url))
+  return import(/* @vite-ignore */ url)
+}
+
+async function fullText(text: string) {
+  const engine = await loadSearch()
   const terms =
     typeof Intl.Segmenter !== 'undefined' && /\p{Ideographic}/u.test(text)
       ? Array.from(
@@ -95,6 +97,7 @@ watch(query, (value, _, onCleanup) => {
 function open() {
   query.value = ''
   dialog.value?.showModal()
+  if (!import.meta.env.DEV) void loadSearch().catch(() => {})
   field.value?.focus()
   matches.value?.scrollTo(0, 0)
 }

@@ -653,7 +653,7 @@ html:has(.suzhe-site dialog[open]) {
   .meta.pinned {
     color: var(--blue);
   }
-  .post-list {
+  .post-list.changed {
     animation: sz-reveal 0.28s ease-out both;
   }
   .post-list > p {

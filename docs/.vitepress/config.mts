@@ -1,10 +1,12 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
 
 // 导入主题的配置
 import { blogTheme } from './blog-theme'
 // 导入导航栏配置
 import { nav } from './configs/nav'
 import { languages } from './configs/languages'
+import { systemLayerHead } from './configs/systemLayer'
+import { inlineEntryStyles } from './configs/entryStyles'
 
 // 站点基础信息
 const siteUrl = 'https://suzhelevel6.github.io/suzhe_blog'
@@ -23,14 +25,15 @@ export default defineConfig({
   description: siteDescription,
   lastUpdated: true,
   appearance: true,
+  buildEnd: inlineEntryStyles,
   scrollOffset: 112,
+  // Index pages link to long code-heavy articles. Fetch only on navigation.
+  router: { prefetchLinks: false },
   markdown: {
     languages,
     languageAlias: { gradle: 'groovy', kotin: 'kotlin' },
   },
   vite: {
-    // The blog supplies its own font stack, including a fallback for visitors.
-    resolve: { alias: [{ find: /^vitepress\/theme$/, replacement: 'vitepress/theme-without-fonts' }] },
     // A production build can run alongside the local preview. Ignore its transient files.
     server: {
       watch: {
@@ -81,9 +84,13 @@ export default defineConfig({
     const canonicalUrl = `${siteUrl}/${pageData.relativePath}`
       .replace(/index\.md$/, '')
       .replace(/\.md$/, '.html')
-    return [
+    const links: HeadConfig[] = [
       ['link', { rel: 'canonical', href: canonicalUrl }]
     ]
+    if (pageData.relativePath === 'android-system/index.md') {
+      links.push(['script', { id: 'sz-initial-layer' }, systemLayerHead])
+    }
+    return links
   },
   themeConfig: {
     // 展示 2,6 级标题在目录中

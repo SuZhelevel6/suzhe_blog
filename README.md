@@ -55,11 +55,17 @@ pnpm preview
 - 在系统专栏里选择「应用」「框架」或「内核」，可复制当前地址分享选中的层级。下方完整目录仍支持主题筛选和搜索。
 - 首页签名加载前使用由同一渲染器生成的静态 WebP。无 WebGL 时仍可点亮笔画，开启减少动态效果时只改变亮度。
 
+### 首屏加载
+
+- 首页与 Android 系统专栏在构建时内联样式。其他页面共用可缓存的 CSS。Pagefind 索引由 `pnpm build` 生成，搜索引擎在第一次打开搜索时加载。
+- 系统专栏在 HTML 里预先生成三组推荐。首屏根据 `?layer=app`、`?layer=framework` 或 `?layer=kernel` 直接显示对应芯片与文章，未指定或无效值默认显示应用。Vue 接管前的点击也会保存到网址。
+- 验证首屏时可在浏览器中拦截外部 JS 请求，直接打开 `/suzhe_blog/android-system/?layer=framework`，确认「框架」、中层芯片、Binder 和启动流程文章同时出现。再切到内核并解除拦截，确认选中状态没有回退。
+
 ### 字体
 
-全站优先使用本机的 Maple Mono Normal NF CN。未安装时使用随站点发布的 SuZhe Text，这是基于该字体 7.900 版本、按本站字符裁剪并重命名的 WOFF2 子集。字体版权和许可证见 [OFL.txt](docs/public/fonts/OFL.txt)。
+全站优先使用本机的 Maple Mono Normal NF CN。未安装时使用随站点发布的 SuZhe Text，这是基于该字体 7.900 版本、按本站字符裁剪并重命名的 WOFF2 子集。界面和文章标题用字优先加载，正文中的其他字由 SuZhe Extra 按需补齐。字体版权和许可证见 [OFL.txt](docs/public/fonts/OFL.txt)。
 
-普通构建不依赖字体工具。未收录的新字会由系统字体补齐。需要更新子集时，准备原始的 `MapleMonoNormal-NF-CN-Regular.ttf` 和 `MapleMonoNormal-NF-CN-Bold.ttf`，在装有 `fonttools` 和 `brotli` 的 Python 环境执行下列命令并提交生成的两个文件。
+普通构建不依赖字体工具。未收录的新字会由系统字体补齐。需要更新子集时，准备原始的 `MapleMonoNormal-NF-CN-Regular.ttf` 和 `MapleMonoNormal-NF-CN-Bold.ttf`，在装有 `fonttools` 和 `brotli` 的 Python 环境执行下列命令并提交生成的四个 WOFF2 文件和 `docs/.vitepress/theme/_interface-font.scss`。
 
 ```sh
 python3 scripts/subset-fonts.py ~/Library/Fonts

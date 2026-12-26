@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { withBase } from 'vitepress'
 import SiteFrame from '../home/SiteFrame.vue'
 import { categories } from '../home/articles'
-import IceCube from '../components/IceCube.vue'
 import SystemLayers from './SystemLayers.vue'
 import TopicList from './TopicList.vue'
+
+const IceCube = defineAsyncComponent(() => import('../components/IceCube.vue'))
 
 const props = defineProps<{ collection: string }>()
 const category = computed(() => categories.find((item) => item.id === props.collection)!)

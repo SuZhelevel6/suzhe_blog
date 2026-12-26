@@ -8,6 +8,7 @@ const pageSize = 6
 const selected = ref(0)
 const tag = ref('')
 const page = ref(1)
+const hasInteracted = ref(false)
 const section = ref<HTMLElement>()
 const tags = computed(() => [
   ...new Set(props.pages.filter(isArticle).flatMap((post) => post.meta.tag || [])),
@@ -38,6 +39,7 @@ function restore() {
 }
 
 function select(index: number, nextPage = 1, nextTag = '') {
+  hasInteracted.value = true
   selected.value = index
   page.value = nextPage
   tag.value = nextTag
@@ -99,7 +101,12 @@ onUnmounted(() => window.removeEventListener('popstate', restore))
     <div v-if="tag" class="tag-filter">
       <button @click="select(0)" :aria-label="'清除标签 ' + tag"># {{ tag }}　×</button>
     </div>
-    <div class="post-list" :key="selected + '-' + page + '-' + tag" aria-live="polite">
+    <div
+      class="post-list"
+      :class="{ changed: hasInteracted }"
+      :key="selected + '-' + page + '-' + tag"
+      aria-live="polite"
+    >
       <a v-for="post in visible" :key="post.route" class="post" :href="pageLink(post.route)">
         <span class="meta" :class="{ pinned: post.meta.top }">{{ category(post) }}</span>
         <span class="post-title">{{ post.meta.title }}</span>

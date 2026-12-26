@@ -21,9 +21,8 @@ const blogTheme = getThemeConfig({
   // 开启RSS支持
   // RSS,
 
-  // 搜索
-  // 默认开启pagefind离线的全文搜索支持（如使用其它的可以设置为false）
-  // search: false,
+  // 保留 Pagefind 索引标记。构建结束时生成索引，访客打开搜索后再加载引擎。
+  search: { manual: true },
 
   // markdown 图表支持（会增加一定的构建耗时）
   // mermaid: true
@@ -153,5 +152,12 @@ const blogTheme = getThemeConfig({
   //   ]
   // },
 })
+
+// The Mermaid plugin also injects a static import into VitePress' app entry.
+// Keep its virtual config and Markdown support, but let the theme lazy-load
+// the component only when a page actually contains a diagram.
+for (const plugin of blogTheme.vite.plugins) {
+  if (plugin.name === 'vite-plugin-mermaid') delete plugin.transform
+}
 
 export { blogTheme }
