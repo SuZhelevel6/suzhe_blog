@@ -15,6 +15,12 @@ tags: [Android, ANR, 性能优化, Perfetto, 离线阅读清单]
 
 这是一份为排查练习构造的案例。下面的线程名、栈和相对时间均为示意，最后用一个不依赖设备速度的实验验证这条关系。
 
+<script setup>
+import AnrTimeline from '../../.vitepress/theme/reader/AnrTimeline.vue'
+</script>
+
+<AnrTimeline />
+
 ## 先确认超时的是谁
 
 ANR 是系统判断应用未能及时响应的结果。掉了几帧、一次长耗时和系统最终记录 ANR 是三件不同的事。先看报告的原因字段，再选要追的线程。

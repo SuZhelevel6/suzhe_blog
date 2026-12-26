@@ -1,161 +1,70 @@
-// Shared screen-space light direction. Only the illuminated surfaces are visible.
-
-const uniforms = `#version 300 es
-precision highp float;
-uniform vec2 viewSize;
-uniform vec2 lamp;
-uniform vec2 frame; // dark theme weight and scroll in screens
-float gauss(float n){return exp(-n*n);}
-`
-const copy = `#version 300 es
-precision highp float;
-in vec2 coord;
-uniform sampler2D image;
-out vec4 pixel;
-void main(){pixel=texture(image,coord);}
-`
-// Fit the lens kernel in screen space. The ray width is constant near a
-// bright centre; its envelope tapers smoothly rather than repeating glints.
-const flare = `#version 300 es
-precision highp float;
-in vec2 coord;
-uniform sampler2D image;
-uniform vec2 span;
-uniform float gain;
-out vec4 pixel;
-float lightAt(vec2 pt,float lod){
-  return textureLod(image,pt,lod).r;
-}
-float ray(vec2 axis){
-  float light=0.;
-  for(int i=1;i<=18;++i){
-    float x=float(i);
-    vec2 stepUV=span*axis*x*1.29;
-    float d=lightAt(coord+stepUV,.65)+lightAt(coord-stepUV,.65);
-    light+=d*(1.-smoothstep(2.,19.,x))/(1.+.13*x);
-  }
-  return light;
-}
-void main(){
-  if(lightAt(coord,5.)<.0002){pixel=vec4(0.);return;}
-  float streak=ray(vec2(0.,1.))+ray(vec2(.8660254,.5))+ray(vec2(-.8660254,.5));
-  float bloom=lightAt(coord,2.6)*.56+lightAt(coord,3.55)*.86+lightAt(coord,4.45)*.58;
-  pixel=vec4(gain*(vec3(1.,.96,.93)*streak*.164+vec3(1.,.94,.97)*bloom),0.);
-}`
-const mesh =
-  uniforms +
-  `
-in vec3 pos;
-in vec3 normal;
-uniform mat3 basis;
-uniform vec3 origin;
-uniform vec4 placement;
+export const vertex = `#version 300 es
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in float distanceAlong;
 out vec3 N;
-out vec3 P;
-out float localY;
+out vec2 P;
+out float travel;
 void main(){
-  vec3 q=basis*(pos-origin)*placement.w;
-  N=basis*normal;
-  localY=clamp((pos.y-29.)/382.,0.,1.);
-  P=vec3(placement.xy+q.xy,q.z);
-  gl_Position=vec4((P.xy/viewSize*2.-1.)*vec2(1.,-1.),-(q.z+placement.z)/1200.,1.);
+  N=normal;
+  travel=distanceAlong;
+  P=pos.xy+vec2(104.,100.);
+  gl_Position=vec4(P/vec2(780.,-330.)+vec2(-1.,1.),-pos.z/256.,1.);
 }`
-const surface =
-  uniforms +
-  `
+
+// The bright shoulder, transmitted circuit traces and glancing reflection are
+// shaded in a single pass. Only the actual glass occupies the drawing buffer.
+export const fragment = `#version 300 es
+precision highp float;
 in vec3 N;
-in vec3 P;
-in float localY;
+in vec2 P;
+in float travel;
+uniform vec2 lamp;
+uniform vec3 pulse;
+uniform float night;
 out vec4 pixel;
-uniform vec3 enamel;
-uniform sampler2D image;
-uniform float wordWidth;
-
-// The core transmits the scene. At a glancing angle more light is
-// reflected, and objects behind the glass disperse and blur a little.
-vec3 transmit(vec2 uv,vec2 bend,float focus) {
-  vec3 color=vec3(0.);
-  for(int i=0;i<5;++i){
-    float distanceScale=1.+(float(i)-2.)*focus;
-    vec2 offset=bend*distanceScale;
-    color+=vec3(texture(image,uv+offset*.961).r,
-                texture(image,uv+offset).g,
-                texture(image,uv+offset*1.042).b);
-  }
-  return color*.20;
+float spot(float x){ return exp(-x*x); }
+float ramp(float x,float start,float width){return clamp(x-start,0.,width);}
+float traces(vec2 p){
+  float x=p.x;
+  float y=329.-ramp(x,182.,56.)+ramp(x,435.,56.)+ramp(x,658.,56.)
+      -ramp(x,951.,56.)-ramp(x,1177.,37.)+ramp(x,1290.,37.);
+  float d=(p.y-y);
+  return spot(d*.29)+.62*spot((d-14.)*.36)+.42*spot((d-28.)*.39)+.25*spot((d-42.)*.44);
 }
 void main(){
-  vec3 V=normalize(vec3((.5*viewSize-P.xy)*.09,800.));
   vec3 n=normalize(N);
-  if(dot(n,V)<0.) n=-n;
-  vec3 R=reflect(-V,n);
-  float facing=clamp(dot(n,V),0.,1.),rim=1.-facing;
-  float night=frame.x;
-  vec2 delta=lamp*viewSize-P.xy;
-  vec3 L=normalize(vec3(delta,.265*wordWidth-.32*P.z));
-  float ndl=max(0.,dot(n,L));
-  float spec=clamp(dot(R,L),0.,1.);
-
-  #ifdef CHARM
-    float light=.45+.48*dot(n,normalize(vec3(-.4,-.65,.92)));
-    vec3 col=enamel*(light+.25*ndl)+vec3(.24,.33,.47)*pow(rim,1.6);
-    col+=.39*gauss((R.y+.26*R.x+.51)*7.)+.13*gauss((R.x-.3)*9.);
-    col=mix(col,vec3(.08,.19,.47),night*.24)+vec3(.79,.9,1.)*pow(spec,24.);
-    pixel=vec4(col,1.);
-  #else
-    // Only reflected light contributes to the six rays. A white background
-    // or light-colored object seen through the lettering cannot trigger one.
-    float direct=pow(spec,86.);
-    float hot=direct*(.85+.15*ndl);
-    float curvature=length(cross(dFdx(n),dFdy(n)));
-    float polish=.42+.58*smoothstep(.16,1.55,curvature*wordWidth*wordWidth*.004);
-    #ifdef GLINT
-      pixel=vec4(vec3(smoothstep(.19,.86,hot)*polish),1.);
-    #else
-      vec2 uv=vec2(P.x/viewSize.x,1.-P.y/viewSize.y);
-      vec3 T=refract(-V,n,1./1.46);
-      float depth=.26+.77*pow(facing,.73);
-      vec2 bend=T.xy*vec2(1.,-1.)*(wordWidth/viewSize)*(.075+.078*rim);
-      vec3 glass=transmit(uv,bend,.009+.042*rim);
-      // Transmission can absorb light but never add blue to a dark backdrop.
-      float height=localY-.067*n.y+.032*n.x;
-      float f=smoothstep(.015,.996,height);
-      vec3 absorption=mix(vec3(.43,.23,.056),vec3(.13,.10,.072),f);
-      vec3 col=glass*exp(-absorption*depth*mix(1.,.34,night));
-
-      // Broad, neutral reflections on the shoulders preserve a clear centre.
-      float fresnel=.039+.87*pow(rim,2.32);
-      vec3 sky=mix(vec3(.49,.67,.89),vec3(.33,.52,.77),night);
-      float top=smoothstep(-.84,.82,-n.y-n.x*.51);
-      vec3 studio=mix(sky*.7,vec3(.925,.963,1.),top);
-      col=mix(col,studio,fresnel);
-      col+=mix(vec3(.068,.073,.082),vec3(.155,.173,.196),night)*top*rim;
-      col-=vec3(.075,.071,.064)*smoothstep(-.18,.86,n.y+n.x*.40)*(.85-.73*night);
-      col-=vec3(.05,.044,.036)*gauss((facing-.36)*4.8)*(.78-.6*ndl);
-      float grazing=pow(1.-facing,1.8)*smoothstep(-.16,.9,dot(n,L));
-      col+=vec3(.23,.256,.30)*grazing;
-      // Catch a little sky on the unlit rim without lifting the front face.
-      float returnLight=night*(1.-top)*pow(rim,1.5);
-      col+=vec3(.118,.145,.188)*returnLight;
-
-      // A soft polish lobe plus isolated sharp peaks, with no outline bands.
-      // Keep the highlights on broad strokes small enough that long, straight
-      // runs do not become bands of white at grazing incidence.
-      float sheen=(.105*pow(spec,8.)+.26*pow(spec,34.)+1.24*hot)*polish;
-      col+=vec3(1.,.984,.974)*sheen;
-      col+=vec3(.051,.056,.062)*ndl*(.25+rim);
-      col+=gauss((R.y+.6*R.x+.63)*3.1)*mix(vec3(.046,.046,.048),vec3(.048,.054,.067),night);
-      pixel=vec4(col,1.);
-    #endif
-  #endif
+  if(n.z<0.) n=-n;
+  vec3 R=reflect(vec3(0.,0.,-1.),n);
+  float h=clamp(.52-.55*n.y-.24*n.x+.19*sin(P.x*.012+P.y*.01),0.,1.);
+  float s=R.y+.34*R.x+.23*R.z+.08*sin(P.x*.012)+dot(lamp,vec2(.12,.21));
+  float polish=.72*spot((s+.73)*7.)+.9*spot((s+.86)*35.)+.36*spot((s-.64)*30.);
+  vec2 delta=lamp*vec2(1.35,1.)-(P-vec2(780.,330.))*.00045;
+  vec2 light=R.xy-delta;
+  float spec=1.5*spot((light.x+.38)*6.)*spot((light.y+.84)*6.)
+            +spot((light.x-.53)*7.)*spot((light.y+.65)*16.);
+  float rim=.61*spot((n.z-.31)*11.)+.58*spot((n.z-.1)*13.);
+  float shade=.75*spot((n.y+.32*n.x-.57)*5.)+.48*spot((n.z-.49)*12.);
+  float y=P.y+n.y*(54.+14.*n.z)+n.x*12.;
+  float arc=.49*spot((y-398.-.12*(P.x-700.))*.08)+.23*spot((y-232.+.07*P.x)*.056);
+  float core=clamp(.35+.47*h+.23*cos(4.1*n.y+n.x*1.2+P.x*.006)-.16*n.y-.72*shade-.38*pow(1.-n.z,2.),0.,1.);
+  float spectral=spot((n.y+.4*n.x-.84)*11.)+.36*spot((n.z-.72)*20.);
+  float hi=polish+rim+spec+arc+(.06+.16*h)*n.z;
+  float v=core*mix(1.,.67,night);
+  vec3 col=vec3(7.,41.,125.)+vec3(v*v*140.,v*147.,v*121.)
+           +hi*vec3(217.,194.,124.)+spectral*vec3(54.,92.,106.)
+           +.4*spot((s+.19)*17.)*vec3(26.,88.,120.);
+  col=col*mix(1.,.91,night)-(1.-core)*shade*23.;
+  vec2 bend=n.xy*(45.+33.*n.z);
+  vec3 lines=vec3(traces(P-.967*bend),traces(P-bend),traces(P-1.034*bend));
+  vec3 inside=mix(vec3(181.,222.,255.)-lines*vec3(138.,107.,76.),vec3(38.,76.,132.)+lines*135.,night);
+  float transmission=(.74+.15*cos(P.x*.018+P.y*.028))*pow(n.z,4.);
+  col=mix(col,inside+hi*45.,transmission)/255.;
+  float gap=abs(travel-pulse.x)-pulse.y;
+  float energy=pulse.z*(.91*spot(gap/61.)+.47*spot((gap+110.)/176.)+.42*spot((gap-26.)/12.));
+  // Keep the reflected edges visible as the wave passes through the glass.
+  vec3 lightColor=vec3(.18+.24*energy,1.15,1.92);
+  vec3 response=1.-exp(-lightColor*energy*(.42+.82*n.z));
+  col+=max(1.-col,vec3(0.))*response;
+  pixel=vec4(col,1.);
 }`
-const variant = (name) =>
-  surface.replace('precision highp float;', '#define ' + name + '\nprecision highp float;')
-export const opticalPasses = {
-  copy,
-  mesh,
-  surface,
-  flare,
-  charms: variant('CHARM'),
-  glint: variant('GLINT'),
-}

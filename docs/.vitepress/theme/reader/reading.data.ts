@@ -24,6 +24,7 @@ export default {
       const heading = source.match(/^#{1,2}[ \t]+(.+)/)?.[1].trim()
       let lines = 0
       const text = source
+        .replace(/<script\b[^>]*>[^]*?<\/script>/g, '')
         .replace(/^`{3}[^\n]*\n([^]*?)^`{3}\s*$/gm, (_, code: string) => {
           lines += code.split('\n').filter((line) => line.trim()).length
           return ''

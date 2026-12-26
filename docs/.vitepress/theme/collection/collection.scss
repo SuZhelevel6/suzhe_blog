@@ -1,9 +1,18 @@
 .suzhe-site .sz-collection {
   --gutter: clamp(22px, 3vw, 44px);
 
-  width: min(1280px, 100% - 2 * var(--side));
+  width: var(--column);
   margin-inline: auto;
-  padding-top: clamp(125px, 15svh, 178px);
+  padding-top: calc(var(--top) + clamp(30px, 4vw, 68px));
+  &.with-layers {
+    padding-top: clamp(54px, 6vw, 98px);
+  }
+  .all-system {
+    font-size: clamp(22px, 2.05vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
+  }
   line-height: 1.55;
 
   .collection-lead,
@@ -20,11 +29,20 @@
   .collection-lead {
     justify-content: space-between;
     margin-bottom: clamp(36px, 4vw, 68px);
+    position: relative;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -300px calc((100% - 100vw) / 2) -80px;
+      z-index: -1;
+      background: var(--cover);
+      mask-image: linear-gradient(black 60%, transparent);
+    }
     gap: 24px;
 
     h1 {
       margin: 14px 0 12px;
-      font-size: clamp(40px, 5.2vw, 80px);
+      font-size: clamp(36px, 4.6vw, 66px);
       font-weight: 700;
       letter-spacing: -0.05em;
       line-height: 1.15;
@@ -56,13 +74,6 @@
     }
   }
 
-  .collection-art {
-    width: clamp(210px, 25vw, 350px);
-    height: clamp(154px, 15vw, 218px);
-    flex: none;
-    object-fit: contain;
-    transform: scale(1.13);
-  }
   .collection-lead .ice-cube {
     flex: none;
     width: clamp(200px, 25vw, 336px);
@@ -71,46 +82,25 @@
     margin: -2.6% 4% -2.6% 0;
   }
 
-  // 两层偏转的光学玻璃，与首页图标保持一致。
   .collection-mark {
     position: relative;
-    isolation: isolate;
     display: grid;
     place-items: center;
     flex: none;
-    width: clamp(90px, 10vw, 145px);
+    width: clamp(104px, 12vw, 170px);
     aspect-ratio: 1;
     margin-right: 7%;
-    transform: rotate(-10deg);
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: 28%;
-    }
-    &::before {
-      transform: rotate(25deg) translate(18%, -7%);
-      background: linear-gradient(140deg, var(--aqua), var(--blue) 55%, var(--azure));
-      box-shadow: 0 12px 50px color-mix(in srgb, var(--azure) 35%, transparent);
-    }
-    &::after {
-      background: linear-gradient(140deg, var(--rim), var(--frost) 64%, var(--rim));
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow:
-        inset 0 1px 2px var(--inset),
-        inset 0 -2px 3px var(--rim),
-        0 15px 45px var(--shadow);
-    }
+    background:
+      repeating-linear-gradient(0deg, var(--edge) 0 1px, transparent 1px 14.28%),
+      repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px 14.28%);
+    mask-image: radial-gradient(black 47%, transparent 72%);
     svg {
-      width: 52%;
-      stroke: var(--ink);
+      width: 58%;
+      stroke: var(--blue);
       stroke-linejoin: round;
       stroke-linecap: round;
-      stroke-width: 2;
-      fill: none;
+      stroke-width: 1.45;
+      fill: var(--sky);
     }
   }
 
@@ -130,17 +120,12 @@
   }
 
   .collection-search,
-  .collection-controls select,
-  .collection-topic,
-  .collection-empty {
-    background: var(--frost);
-    border-radius: 24px;
-    box-shadow:
-      inset 0 0 0 1px var(--rim),
-      0 12px 42px var(--shadow);
+  .collection-controls select {
+    background: var(--soft);
+    border-radius: 12px;
     transition:
-      background-color var(--t),
-      box-shadow 0.3s;
+      background-color 0.2s,
+      box-shadow 0.2s;
   }
 
   .collection-search {
@@ -177,7 +162,7 @@
       text-align: left;
       gap: 6px;
       padding: 8px 16px;
-      border-radius: 14px;
+      border-radius: 9px;
       font-size: 15px;
       transition:
         color 0.22s,
@@ -194,8 +179,9 @@
         transform: scale(0.97);
       }
       &[aria-pressed='true'] {
-        color: var(--reverse);
-        background-color: var(--pill);
+        color: var(--blue);
+        background-color: var(--vp-c-brand-soft);
+        font-weight: 650;
       }
     }
   }
@@ -206,20 +192,21 @@
   }
   .collection-count {
     position: absolute;
-    top: calc(var(--gutter) + 5px);
-    right: var(--gutter);
+    top: 6px;
+    right: 0;
     font-size: 13px;
     color: var(--dim);
     font-variant-numeric: tabular-nums;
   }
   .collection-topic,
   .collection-empty {
-    padding: var(--gutter) var(--gutter) 10px;
+    padding-bottom: 10px;
     + .collection-topic {
-      margin-top: 24px;
+      margin-top: clamp(34px, 4vw, 70px);
     }
     h2 {
-      font-size: clamp(22px, 1.85vw, 30px);
+      font-size: clamp(20px, 1.65vw, 26px);
+      font-weight: 650;
       letter-spacing: -0.035em;
       line-height: 1.35;
       margin-bottom: 22px;
@@ -245,7 +232,7 @@
       background: var(--pill);
       color: var(--reverse);
       padding: 11px 18px;
-      border-radius: 30px;
+      border-radius: 10px;
       transition: transform 0.35s var(--spring);
       &:hover {
         transform: translateY(-2px);
@@ -300,7 +287,7 @@
       }
     }
     .collection-title {
-      font-size: clamp(16px, 1.26vw, 19px);
+      font-size: clamp(16px, 1.2vw, 18px);
       font-weight: 550;
       letter-spacing: -0.02em;
     }
@@ -431,7 +418,7 @@
     .collection-lead {
       position: relative;
       h1 {
-        font-size: clamp(32px, 8vw, 42px);
+        font-size: clamp(26px, 7.5vw, 42px);
         margin: 10px 0;
       }
       p {
@@ -446,20 +433,12 @@
       right: 0;
       margin-right: 6%;
     }
-    .collection-art {
-      position: absolute;
-      right: 0;
-      top: 0;
-      width: 29%;
-      height: 86px;
-    }
     .collection-lead .ice-cube {
       width: 38%;
       margin: 0 -3% 0 -4%;
     }
     .collection-topic,
     .collection-empty {
-      border-radius: 20px;
       &:first-of-type h2 {
         padding-right: 0;
       }
@@ -470,7 +449,7 @@
     }
     .collection-count {
       position: static;
-      margin: 0 0 10px 8px;
+      margin: 14px 0 10px;
       font-size: 12px;
     }
     .collection-search {
@@ -486,9 +465,6 @@
     .collection-mark {
       width: 42px;
       top: 23px;
-    }
-    .collection-art {
-      width: 25%;
     }
     .collection-body:not(.one-topic) .collection-controls {
       grid-template-columns: 1fr;

@@ -52,16 +52,3 @@ export const shape = (x, y, z) => [
   (y - 172) * 1.073 + 224 - (x - 585) * 0.024,
   z,
 ]
-
-// Use the same silhouette for the static fallback.
-export function signaturePath() {
-  const point = (x, y) => shape(x, y, 0).slice(0, 2).map(Math.round).join(' ')
-  return strokes
-    .map(([first, ...curves]) => {
-      const commands = curves.map(
-        ([a, b, c, d, e, f]) => 'C' + point(a, b) + ' ' + point(c, d) + ' ' + point(e, f),
-      )
-      return 'M' + point(...first) + commands.join('')
-    })
-    .join('')
-}

@@ -116,9 +116,7 @@ onMounted(async () => {
   for (const node of nodes) {
     if (node.matches('.ignore-header') || !node.offsetHeight) continue
     const clone = node.cloneNode(true) as HTMLElement
-    clone
-      .querySelectorAll('.header-anchor, .VPBadge, .footnote-ref')
-      .forEach((item) => item.remove())
+    clone.querySelectorAll('.header-anchor, .VPBadge, .footnote-ref').forEach((item) => item.remove())
     const title = clone.textContent?.trim()
     if (!title) continue
     const rank = Number(node.tagName[1])
@@ -154,19 +152,20 @@ onBeforeUnmount(() => {
     :style="{ transform: 'scaleX(' + percent / 100 + ')' }"
   />
   <template v-if="headings.length">
-    <button
-      v-if="mobile"
-      class="reader-show"
-      type="button"
-      aria-haspopup="dialog"
-      aria-label="打开文章目录"
-      @click="toggle"
-    >
-      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-        <path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11" />
-      </svg>
-      目录 <span>{{ percent }}%</span>
-    </button>
+    <Teleport v-if="mobile" to="#reader-tools">
+      <button
+        class="reader-show"
+        title="打开文章目录"
+        type="button"
+        aria-haspopup="dialog"
+        aria-label="打开文章目录"
+        @click="toggle"
+      >
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+          <path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11" />
+        </svg>
+      </button>
+    </Teleport>
     <component
       :is="mobile ? 'dialog' : 'aside'"
       ref="panel"

@@ -15,6 +15,8 @@ interface Stats {
 function countWords(content: string): number {
   // 移除 frontmatter
   content = content.replace(/^---[\s\S]*?---/, '')
+  // 忽略交互示例的组件引入
+  content = content.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
   // 移除 HTML 标签
   content = content.replace(/<[^>]+>/g, '')
   // 移除代码块

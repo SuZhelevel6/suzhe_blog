@@ -9,10 +9,13 @@ const selected = ref(0)
 const tag = ref('')
 const page = ref(1)
 const section = ref<HTMLElement>()
-const tags = computed(() => [...new Set(props.pages.flatMap((post) => post.meta.tag || []))])
+const tags = computed(() => [
+  ...new Set(props.pages.filter(isArticle).flatMap((post) => post.meta.tag || [])),
+])
 
 const results = computed(() => {
-  if (tag.value) return props.pages.filter((post) => post.meta.tag?.includes(tag.value))
+  if (tag.value)
+    return props.pages.filter(isArticle).filter((post) => post.meta.tag?.includes(tag.value))
   const id = filters[selected.value].id
   return props.pages.filter(isArticle).filter(({ route }) => !id || categoryId(route) === id)
 })
@@ -76,7 +79,7 @@ onUnmounted(() => window.removeEventListener('popstate', restore))
 <template>
   <section id="writing" ref="section" aria-label="博客文章">
     <div class="listtop">
-      <h2>博客文章</h2>
+      <h2>全部文章</h2>
       <div class="filters" role="group" aria-label="文章分类" :style="{ '--count': filters.length }">
         <span
           v-show="!tag"
@@ -103,7 +106,7 @@ onUnmounted(() => window.removeEventListener('popstate', restore))
         <time v-if="post.meta.date" :datetime="post.meta.date.slice(0, 10).replaceAll('/', '-')">{{
           post.meta.date.slice(0, 10)
         }}</time>
-        <svg class="icon" aria-hidden="true"><use href="#sz-up-right" /></svg>
+        <svg class="icon" aria-hidden="true"><use href="#sz-arrow" /></svg>
       </a>
       <p v-if="!visible.length">没有符合条件的文章。</p>
     </div>

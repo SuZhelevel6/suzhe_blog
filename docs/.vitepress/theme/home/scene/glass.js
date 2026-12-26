@@ -1,373 +1,72 @@
-import { createGeometry, createStaticSignature, lettering, rotate, smooth } from './geometry.js'
-import { opticalPasses } from './optics.js'
-import { createGlacier, full, linkProgram, pixelRatioFor } from './glacier.js'
+import { vertex, fragment } from './optics.js'
 
-// Track every allocation immediately, even when a later pass fails to link.
-function createRenderer(canvas, gl) {
-  const PI = Math.PI
-  const resources = []
-  function keep(handle, remove) {
-    if (!handle) throw new Error('Unable to allocate WebGL resource')
-    resources.push(() => remove.call(gl, handle))
-    return handle
-  }
-  function dispose() {
-    if (!gl.isContextLost()) {
-      gl.bindVertexArray(null)
-      gl.useProgram(null)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-      gl.bindRenderbuffer(gl.RENDERBUFFER, null)
-      gl.bindTexture(gl.TEXTURE_2D, null)
-      gl.bindBuffer(gl.ARRAY_BUFFER, null)
-      for (const free of resources.reverse()) free()
-    }
-    resources.length = 0
-  }
-
-  function program(vertex, fragment) {
-    const prg = keep(linkProgram(gl, vertex, fragment), gl.deleteProgram)
-    const info = { prg }
-    for (const key of [
-      'viewSize',
-      'frame',
-      'lamp',
-      'origin',
-      'placement',
-      'basis',
-      'enamel',
-      'wordWidth',
-      'span',
-      'gain',
-    ])
-      info[key] = gl.getUniformLocation(prg, key)
-    return info
-  }
-
-  function createTarget(minFilter) {
-    const framebuffer = keep(gl.createFramebuffer(), gl.deleteFramebuffer)
-    const depth = keep(gl.createRenderbuffer(), gl.deleteRenderbuffer)
-    const texture = keep(gl.createTexture(), gl.deleteTexture)
-    gl.bindTexture(gl.TEXTURE_2D, texture)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, minFilter)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
-    gl.bindRenderbuffer(gl.RENDERBUFFER, depth)
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    return { framebuffer, depth, texture }
-  }
-
-  function resizeTarget(target, width, height, internalFormat, format) {
-    gl.bindTexture(gl.TEXTURE_2D, target.texture)
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      internalFormat,
-      width,
-      height,
-      0,
-      format,
-      gl.UNSIGNED_BYTE,
-      null,
-    )
-    gl.bindRenderbuffer(gl.RENDERBUFFER, target.depth)
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer)
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-      throw new Error('Unable to render glass texture')
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-  }
-
-  let back, object, word, composite, highlights, streaks, vao, plate, mask, pieces, accents
-  function setup() {
-    const { mesh, surface, charms, copy } = opticalPasses
-    back = createGlacier(gl)
-    resources.push(back.dispose)
-    object = program(mesh, charms)
-    word = program(mesh, surface)
-    composite = program(full, copy)
-    highlights = program(mesh, opticalPasses.glint)
-    streaks = program(full, opticalPasses.flare)
-
-    const geometry = createGeometry()
-    pieces = geometry.pieces
-    accents = geometry.accents
-    vao = keep(gl.createVertexArray(), gl.deleteVertexArray)
-    gl.bindVertexArray(vao)
-    gl.bindBuffer(gl.ARRAY_BUFFER, keep(gl.createBuffer(), gl.deleteBuffer))
-    gl.bufferData(gl.ARRAY_BUFFER, geometry.vertices, gl.STATIC_DRAW)
-
-    for (let k = 0; k < 2; k++) {
-      gl.enableVertexAttribArray(k)
-      gl.vertexAttribPointer(k, 3, gl.FLOAT, false, 24, k * 12)
-    }
-
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, keep(gl.createBuffer(), gl.deleteBuffer))
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geometry.indices, gl.STATIC_DRAW)
-    gl.bindVertexArray(null)
-    plate = createTarget(gl.LINEAR)
-    mask = createTarget(gl.LINEAR_MIPMAP_LINEAR)
-  }
-
-  let W0, H0, pixelRatio, mw, mh
-  let iceTime = -Infinity,
-    iceNight,
-    iceStrength
-  function resize(width, height, dpr) {
-    if (W0 === width && H0 === height && dpr === pixelRatio) return
-    W0 = width
-    H0 = height
-    pixelRatio = dpr
-    iceTime = -Infinity
-    // Only the glint mask is downsampled. Refraction and final composition
-    // share the same device-pixel grid, including the finest ice edges.
-    const ratio = pixelRatioFor(W0, H0, dpr)
-    const maskScale = Math.min(1.45, Math.sqrt(1120000 / (W0 * H0)))
-    const pixels = (value) => Math.max(1, Math.round(value))
-    canvas.width = pixels(W0 * ratio)
-    canvas.height = pixels(H0 * ratio)
-    mw = pixels(W0 * maskScale)
-    mh = pixels(H0 * maskScale)
-    resizeTarget(plate, canvas.width, canvas.height, gl.RGBA, gl.RGBA)
-    resizeTarget(mask, mw, mh, gl.R8, gl.RED)
-  }
-  function draw(prg, obj, basis, x, y, z, scale) {
-    gl.uniform3fv(prg.origin, obj.origin)
-    gl.uniformMatrix3fv(prg.basis, false, basis)
-    gl.uniform4f(prg.placement, x, y, z, scale)
-    if (obj.color) gl.uniform3fv(prg.enamel, obj.color)
-    gl.drawElements(gl.TRIANGLES, obj.count, gl.UNSIGNED_INT, obj.first * 4)
-  }
-  const drops = []
-  let spawned = 0
-  function release(u, v, t) {
-    if (drops.length >= 6) drops.shift()
-    drops.push({ u, v, t, type: spawned++ % 3 })
-  }
-  function rain(t, p, still) {
-    if (still || p > 0.52 || !drops.length) return
-    const base = Math.max(16, Math.min(W0 * 0.029, H0 * 0.047, 41)) * (1 - smooth(0.13, 0.51, p))
-    function tumble(kind, x, y, angle, size, phase) {
-      draw(
-        object,
-        accents[kind],
-        rotate(0.44 + 0.82 * Math.sin(angle), phase + angle * 0.87, angle * 0.68 + phase),
-        x,
-        y,
-        0,
-        size,
-      )
-    }
-    for (let i = drops.length - 1; i >= 0; i--) {
-      const a = drops[i],
-        s = t - a.t
-      if (s > 3.2) {
-        drops.splice(i, 1)
-        continue
-      }
-      const y = a.v * H0 + H0 * (0.32 * s * s - 0.22 * s - p * 0.7)
-      tumble(
-        a.type,
-        a.u * W0 + Math.sin(s * 2.4 + a.type * PI) * s * 50,
-        y,
-        s * 3.6,
-        base * 1.36 * smooth(0, 0.15, s),
-        a.type,
-      )
-    }
-  }
-  function drawGlints(scene, transforms, use) {
-    const { width, p, centerY, still } = scene
-    const gain = 1 - smooth(0.18, 0.43, p)
-    if (!gain || still) return
-    // Isolate actual specular peaks in a one-channel target. Occluded strokes
-    // write depth as usual so their highlights cannot shine through the front.
-    gl.bindTexture(gl.TEXTURE_2D, null)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, mask.framebuffer)
-    gl.viewport(0, 0, mw, mh)
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    use(highlights)
-    for (const args of transforms) draw(highlights, ...args)
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    gl.disable(gl.DEPTH_TEST)
-    gl.bindVertexArray(null)
-    gl.bindTexture(gl.TEXTURE_2D, mask.texture)
-    gl.generateMipmap(gl.TEXTURE_2D)
-    gl.viewport(0, 0, canvas.width, canvas.height)
-    const size = Math.max(0.36, Math.min(1.5, width / 820))
-    gl.useProgram(streaks.prg)
-    gl.uniform2f(streaks.span, size / W0, size / H0)
-    gl.uniform1f(streaks.gain, gain)
-    gl.enable(gl.SCISSOR_TEST)
-    const ratio = canvas.height / H0
-    const extent = width * (0.235 + p * 0.35) + 44
-    gl.scissor(
-      0,
-      Math.floor((H0 - centerY - extent) * ratio),
-      canvas.width,
-      Math.ceil(extent * 2 * ratio),
-    )
-    gl.enable(gl.BLEND)
-    gl.blendFunc(gl.ONE, gl.ONE)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
-    gl.disable(gl.BLEND)
-    gl.disable(gl.SCISSOR_TEST)
-  }
-  function paint(scene) {
-    const { lamp, t, p, still, night, scroll } = scene
-    function use(program) {
-      gl.useProgram(program.prg)
-      gl.uniform2f(program.viewSize, W0, H0)
-      gl.uniform2fv(program.lamp, lamp)
-      gl.uniform1f(program.wordWidth, scene.width)
-      gl.uniform2f(program.frame, night, scroll)
-    }
-    // A moving pointer can redraw the signature at 120 Hz. Reuse the
-    // refraction texture between the much slower changes in the ice.
-    const strength = 0.84 - 0.32 * smooth(0.1, 0.84, p)
-    if (
-      Math.abs(t - iceTime) >= 0.03 ||
-      iceNight !== night ||
-      iceStrength !== strength ||
-      drops.length
-    ) {
-      iceTime = t
-      iceNight = night
-      iceStrength = strength
-      gl.bindFramebuffer(gl.FRAMEBUFFER, plate.framebuffer)
-      gl.bindTexture(gl.TEXTURE_2D, null)
-      gl.viewport(0, 0, canvas.width, canvas.height)
-      gl.disable(gl.DEPTH_TEST)
-      gl.bindVertexArray(null)
-      back.draw(t, night, strength)
-      if (drops.length) {
-        gl.enable(gl.DEPTH_TEST)
-        gl.clear(gl.DEPTH_BUFFER_BIT)
-        gl.bindVertexArray(vao)
-        use(object)
-        rain(t, p, still)
-      }
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    gl.bindTexture(gl.TEXTURE_2D, plate.texture)
-    gl.viewport(0, 0, canvas.width, canvas.height)
-    gl.disable(gl.DEPTH_TEST)
-    gl.bindVertexArray(null)
-    gl.useProgram(composite.prg)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
-    gl.clear(gl.DEPTH_BUFFER_BIT)
-    gl.enable(gl.DEPTH_TEST)
-    const transforms = lettering(scene, pieces, W0, H0)
-    if (!transforms.length) return
-    gl.bindVertexArray(vao)
-    use(word)
-    for (const args of transforms) draw(word, ...args)
-    drawGlints(scene, transforms, use)
-  }
-
+function linkProgram(gl, vertex, fragment) {
+  const prg = gl.createProgram()
+  if (!prg) throw new Error('Unable to allocate WebGL program')
   try {
-    setup()
-    return { resize, paint, release, dispose }
-  } catch (error) {
-    dispose()
-    throw error
+    function attach(type, code) {
+      const shader = gl.createShader(type)
+      if (!shader) throw new Error('Unable to allocate WebGL shader')
+      try {
+        gl.shaderSource(shader, code)
+        gl.compileShader(shader)
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+          throw new Error(gl.getShaderInfoLog(shader))
+        gl.attachShader(prg, shader)
+      } finally {
+        gl.deleteShader(shader)
+      }
+    }
+    attach(gl.VERTEX_SHADER, vertex)
+    attach(gl.FRAGMENT_SHADER, fragment)
+    gl.linkProgram(prg)
+
+    if (!gl.getProgramParameter(prg, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(prg))
+    return prg
+  } catch (err) {
+    gl.deleteProgram(prg)
+    throw err
   }
 }
 
-// A lost context cannot release its old handles. Drop the renderer, keep
-// the same signature as SVG, and recreate the GPU passes once it recovers.
-export function createSignature(canvas, invalidate) {
-  let renderer, fallback
-  const originalHidden = canvas.hidden
-  const originalWidth = canvas.width
-  const originalHeight = canvas.height
-
-  function flat(error) {
-    if (error) console.warn('SuZhe: using a static signature.', error)
-    renderer?.dispose()
-    renderer = undefined
-    fallback ??= createStaticSignature(canvas)
-    canvas.hidden = true
-  }
-
-  function start() {
-    try {
-      const gl = canvas.getContext('webgl2', {
-        alpha: false,
-        depth: true,
-        antialias: true,
-        powerPreference: 'low-power',
-      })
-      if (!gl || gl.isContextLost()) return flat()
-      renderer = createRenderer(canvas, gl)
-      fallback?.remove()
-      fallback = undefined
-      canvas.hidden = false
-    } catch (error) {
-      flat(error)
-    }
-  }
-
-  function lost(event) {
-    event.preventDefault()
-    flat()
-    invalidate()
-  }
-
-  function restored() {
-    start()
-    invalidate()
-  }
-
+export function createRenderer(canvas, mesh) {
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
+  if (!gl || gl.isContextLost()) return
+  const program = linkProgram(gl, vertex, fragment)
+  const positions = gl.createBuffer()
+  const indices = gl.createBuffer()
   function dispose() {
-    canvas.removeEventListener('webglcontextlost', lost)
-    canvas.removeEventListener('webglcontextrestored', restored)
-    renderer?.dispose()
-    renderer = undefined
-    fallback?.remove()
-    fallback = undefined
-    canvas.hidden = originalHidden
-    canvas.width = originalWidth
-    canvas.height = originalHeight
+    gl.deleteBuffer(positions)
+    gl.deleteBuffer(indices)
+    gl.useProgram(null)
+    gl.deleteProgram(program)
   }
-
-  canvas.addEventListener('webglcontextlost', lost)
-  canvas.addEventListener('webglcontextrestored', restored)
-  start()
+  if (!positions || !indices) {
+    dispose()
+    return
+  }
+  gl.useProgram(program)
+  gl.bindBuffer(gl.ARRAY_BUFFER, positions)
+  gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW)
+  for (const i of [0, 1, 2]) {
+    gl.enableVertexAttribArray(i)
+    gl.vertexAttribPointer(i, i === 2 ? 1 : 3, gl.FLOAT, false, 28, i * 12)
+  }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW)
+  gl.enable(gl.DEPTH_TEST)
+  const lamp = gl.getUniformLocation(program, 'lamp')
+  const night = gl.getUniformLocation(program, 'night')
+  const pulse = gl.getUniformLocation(program, 'pulse')
   return {
-    get available() {
-      return !!renderer
-    },
-    resize(width, height, dpr) {
-      try {
-        renderer?.resize(width, height, dpr)
-      } catch (error) {
-        flat(error)
-      }
-    },
-    release(x, y, t) {
-      renderer?.release(x, y, t)
-    },
-    paint(scene) {
-      if (renderer) {
-        try {
-          return renderer.paint(scene)
-        } catch (error) {
-          flat(error)
-          invalidate()
-        }
-      }
-      if (fallback) {
-        fallback.style.width = scene.width + 'px'
-        fallback.style.transform =
-          'translate(' + scene.centerX + 'px,' + scene.centerY + 'px) translate(-50%,-50%)'
-      }
-    },
     dispose,
+    paint(x, y, dark, start, distance, energy) {
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      gl.uniform2f(lamp, x, y)
+      gl.uniform1f(night, dark)
+      gl.uniform3f(pulse, start, distance, energy)
+      gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0)
+    },
   }
 }

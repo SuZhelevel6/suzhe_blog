@@ -1,6 +1,7 @@
 .suzhe-about {
   main {
     overflow-x: clip;
+    background: radial-gradient(ellipse 52% 350px at 50% 370px, var(--halo), transparent), linear-gradient(var(--sky),var(--bg) 750px);
   }
 
   .about-body {
@@ -32,7 +33,7 @@
     box-shadow: 0 0 0 4px var(--vp-c-brand-soft);
   }
   .greeting h1 {
-    font-size: clamp(56px, 6.8vw, 102px);
+    font-size: clamp(46px, 5.1vw, 80px);
     line-height: 1.102;
     font-weight: 710;
     letter-spacing: -0.063em;
@@ -43,7 +44,7 @@
   }
   .motto {
     margin: clamp(18px, 2.6svh, 30px) 0 0;
-    font: 500 clamp(17px, 1.56vw, 23px) / 1.7 'Songti SC', 'Noto Serif CJK SC', serif;
+    font: 400 clamp(16px, 1.35vw, 20px) / 1.8 var(--sz-font);
     letter-spacing: 0.04em;
     color: color-mix(in srgb, var(--ink) 73%, var(--blue));
     span {
@@ -55,7 +56,7 @@
     span:first-child::before,
     span:last-child::after {
       position: absolute;
-      font: 1.7em/1 Georgia, serif;
+      font: 1.35em/1 var(--sz-font);
       color: var(--blue);
       opacity: 0.65;
     }
@@ -301,7 +302,7 @@
   }
   @media (max-width: 740px) {
     .introduction {
-      padding-block: 125px 47px;
+      padding-block: 95px 42px;
     }
     .eyebrow {
       font-size: clamp(10px, 2.1vw, 12px);
@@ -313,12 +314,12 @@
       height: 5px;
     }
     .greeting h1 {
-      font-size: clamp(32px, 11vw, 62px);
+      font-size: clamp(29px, 9.1vw, 54px);
       margin-top: 14px;
       line-height: 1.17;
     }
     .motto {
-      font-size: clamp(13px, 4vw, 17px);
+      font-size: clamp(12px, 3.27vw, 17px);
       letter-spacing: 0.02em;
     }
     .bio p,

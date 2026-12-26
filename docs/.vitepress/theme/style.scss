@@ -1,3 +1,19 @@
+// The full local face takes priority. Published pages also include a small, renamed OFL subset.
+@font-face {
+  font-family: 'SuZhe Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/suzhe-text-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'SuZhe Text';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/suzhe-text-bold.woff2') format('woff2');
+}
+
 /* Scrollbars also occupy space on narrow desktop viewports. */
 body:has(.suzhe-site) {
   min-width: 0;
@@ -8,10 +24,12 @@ html[theme='el-blue'] {
   --vp-c-brand-2: #2a67dc;
   --vp-c-brand-3: #3273e4;
   --vp-c-brand-soft: rgba(63, 124, 220, 0.11);
-  --vp-c-bg: #fbfcff;
+  --vp-c-bg: #fcfcfa;
   --vp-c-bg-alt: #f2f6fc;
   --vp-c-bg-soft: #edf3fb;
-  --vp-font-family-mono: 'Maple Mono Normal NF CN', ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --sz-font: 'Maple Mono Normal NF CN', 'SuZhe Text', 'PingFang SC', 'Microsoft YaHei', monospace;
+  --vp-font-family-base: var(--sz-font);
+  --vp-font-family-mono: var(--sz-font);
 }
 html.dark,
 html.dark[theme='el-blue'] {
@@ -19,7 +37,7 @@ html.dark[theme='el-blue'] {
   --vp-c-brand-2: #7eacff;
   --vp-c-brand-3: #3676de;
   --vp-c-brand-soft: rgba(125, 173, 255, 0.14);
-  --vp-c-bg: #0b101d;
+  --vp-c-bg: #0c1520;
   --vp-c-bg-alt: #080d18;
   --vp-c-bg-soft: #151e30;
   --vp-c-bg-elv: #141c2b;

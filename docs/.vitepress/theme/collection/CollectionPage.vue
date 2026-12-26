@@ -4,14 +4,14 @@ import { withBase } from 'vitepress'
 import SiteFrame from '../home/SiteFrame.vue'
 import { categories } from '../home/articles'
 import IceCube from '../components/IceCube.vue'
-import chip from '../home/chip.svg'
+import SystemLayers from './SystemLayers.vue'
 import TopicList from './TopicList.vue'
 
 const props = defineProps<{ collection: string }>()
 const category = computed(() => categories.find((item) => item.id === props.collection)!)
 const others = computed(() => categories.filter((item) => item.id !== props.collection))
 
-// 栏目标识沿用首页的线性图标。
+// 栏目标识与其他栏目导航共用。
 const glyphs: Record<string, string> = {
   'android-system':
     'M9 9h22v22H9zM15 15h10v10H15zM14 4v5m6-5v5m6-5v5M14 31v5m6-5v5m6-5v5M4 14h5m-5 6h5m-5 6h5m22-12h5m-5 6h5m-5 6h5',
@@ -25,8 +25,10 @@ const glyphs: Record<string, string> = {
 
 <template>
   <SiteFrame v-slot="{ pages }">
-    <div class="sz-collection">
-      <div class="collection-lead">
+    <SystemLayers v-if="collection === 'android-system'" :pages="pages" />
+    <div class="sz-collection" :class="{ 'with-layers': collection === 'android-system' }">
+      <h2 v-if="collection === 'android-system'" class="all-system">全部系统文章</h2>
+      <div v-else class="collection-lead">
         <div>
           <a :href="withBase('/#areas')" class="collection-back">
             <svg aria-hidden="true" class="icon"><use href="#sz-arrow" /></svg>技术领域
@@ -35,7 +37,6 @@ const glyphs: Record<string, string> = {
           <p>{{ category.description }}</p>
         </div>
         <IceCube v-if="collection === 'ai'" />
-        <img v-else-if="collection === 'android-system'" class="collection-art" :src="chip" alt="" />
         <div v-else class="collection-mark" aria-hidden="true">
           <svg viewBox="0 0 40 40"><path :d="glyphs[collection]" /></svg>
         </div>

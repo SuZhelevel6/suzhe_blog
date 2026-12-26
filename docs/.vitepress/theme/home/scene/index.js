@@ -1,216 +1,207 @@
-import { createSignature } from './glass.js'
-import { smooth } from './geometry.js'
+import { createGeometry } from './geometry.js'
+import { createRenderer } from './glass.js'
 
-const restAngle = -1.28
-const emptyScene = { setDark() {}, dispose() {} }
+const clamp = (x) => Math.min(1, Math.max(0, x))
+const ease = (x) => x * x * (3 - 2 * x)
 
-/**
- * Mount only after Vue has created the homepage. All coordinates used by
- * the shader, including the landing point on the first card, are CSS pixels.
- * @param {HTMLElement} host
- * @param {boolean} isDark
- */
-export function mountScene(host, isDark) {
-  const doc = host?.ownerDocument
-  const win = doc?.defaultView
-  if (!win) return emptyScene
-  const find = (selector) => host.querySelector(selector)
-  const canvas = find('#glass')
-  const hero = find('.hero')
-  const word = find('.signature')
-  const text = find('.statement')
-  const line = find('.byline')
-  const down = find('.down')
-  const beam = find('.refraction')
-  const heading = find('.primary h2')
-  if (!canvas || !hero || !word || !text || !line || !down || !beam || !heading) return emptyScene
-
-  const reduced = win.matchMedia('(prefers-reduced-motion: reduce)')
-  const unsubscribers = []
-  function listen(target, type, callback, options) {
-    target.addEventListener(type, callback, options)
-    unsubscribers.push(() => target.removeEventListener(type, callback, options))
-  }
-
-  let disposed = false,
+export function mountScene(button, isDark) {
+  const host = button.closest('.suzhe-site')
+  const hero = button.closest('.hero')
+  const plate = button.querySelector('.signature-plate')
+  const canvas = button.querySelector('canvas')
+  const period = hero.querySelector('.period')
+  const label = button.querySelector('.tap-label')
+  const logo = host.querySelector('.bar .brand img')
+  const sparks = [...button.querySelectorAll('.spark')]
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const mesh = createGeometry()
+  const abort = new AbortController()
+  const on = (target, type, callback) =>
+    target.addEventListener(type, callback, { signal: abort.signal, passive: true })
+  let renderer,
     id = 0,
-    layoutDirty = true
-  let width, height, span, heroTop, cardX, cardY, cardWidth, wordX, wordY, wordWidth
-  let targetAngle = restAngle,
-    angle = restAngle
-  let night = Number(isDark),
-    mix = night
-  let last = win.performance.now(),
-    painted = -Infinity,
-    progress = -1,
-    elapsed = 0
-
+    last = 0,
+    shown = true,
+    dirty = true,
+    progress = -1
+  let x = 0,
+    y = 0,
+    tx = 0,
+    ty = 0,
+    dark = Number(isDark)
+  let started = -Infinity,
+    source = 0,
+    reach = 0
+  let originX, originY, targetX, span
+  const duration = 940
   function request() {
-    if (!disposed && !id && !doc.hidden) id = win.requestAnimationFrame(frame)
+    if (!id && !document.hidden && !abort.signal.aborted) id = requestAnimationFrame(frame)
   }
-  function invalidate() {
-    layoutDirty = true
+  function setup() {
+    try {
+      renderer = createRenderer(canvas, mesh)
+    } catch (error) {
+      console.warn('使用静态玻璃签名', error)
+    }
+    button.classList.toggle('rendered', Boolean(renderer))
+    dirty = true
     request()
   }
-  const signature = createSignature(canvas, invalidate)
-
-  function measure(scrollY) {
-    width = canvas.parentElement.clientWidth || win.innerWidth || 1
-    height = canvas.parentElement.clientHeight || win.innerHeight || 1
-    span = Math.max(hero.offsetHeight - 105, 1)
-    heroTop = hero.getBoundingClientRect().top + scrollY
-    const card = heading.getBoundingClientRect()
-    cardX = card.left
-    cardY = card.top + scrollY + card.height * 0.53
-    cardWidth = card.width
-    const glyphs = word.getBoundingClientRect()
-    wordX = glyphs.left + glyphs.width / 2
-    wordY = glyphs.top + scrollY + glyphs.height / 2
-    wordWidth = glyphs.width
-    signature.resize(width, height, win.devicePixelRatio || 1)
-    layoutDirty = false
+  function resize() {
+    const box = button.getBoundingClientRect()
+    originX = box.left + box.width / 2
+    originY = box.top + window.scrollY + box.height / 2
+    const brand = logo.getBoundingClientRect()
+    targetX = brand.left + brand.width / 2
+    span = Math.max(1, originY - 32)
+    const dpr = Math.min(3, Math.max(1.5, window.devicePixelRatio || 1), 2340 / box.width)
+    canvas.width = Math.max(1, Math.round(box.width * dpr))
+    canvas.height = Math.round((canvas.width * 660) / 1560)
+    dirty = true
+    progress = -1
+    request()
   }
-
-  function position(p, still, touch, x, y) {
-    const opacity = String(1 - smooth(0.025, 0.308, p))
-    text.style.opacity = line.style.opacity = down.style.opacity = opacity
-    text.style.transform = still ? 'none' : 'translateY(' + p * span * 0.53 + 'px)'
-    down.style.visibility = p > 0.308 ? 'hidden' : 'visible'
-    const light = still ? 0 : smooth(0.51, 0.66, p) * (1 - smooth(0.79, 0.96, p))
-    beam.style.opacity = String(light)
-    beam.style.transform =
-      'translate(-50%,-50%) translate3d(' + x + 'px,' + y + 'px,0) scaleX(' + (1.1 + touch * 0.2) + ')'
-    heading.style.setProperty('--ray-x', 10 + touch * 80 + '%')
-    heading.style.setProperty('--ray-opacity', String(light))
+  function position() {
+    const top = Math.max(0, window.scrollY)
+    const p = reduced.matches ? 0 : clamp(top / span)
+    if (p === progress) return
+    progress = p
+    // First compress in place, then carry the last glint to the S in the masthead.
+    const shift = ease(clamp((p - 0.38) / 0.62))
+    const scale = 1 - 0.96 * ease(p)
+    const dx = (targetX - originX) * shift
+    const dy = (32 - originY + top) * shift
+    plate.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + scale + ')'
+    plate.style.opacity = String(1 - ease(clamp((p - 0.75) / 0.25)))
+    label.style.opacity = String(1 - ease(clamp(p * 4)))
+    logo.style.filter = p > 0.77 && p < 1 ? 'drop-shadow(0 0 6px var(--aqua))' : ''
   }
-
   function frame(now) {
     id = 0
-    if (disposed || doc.hidden) return
-    const dt = Math.max(0, Math.min(70, now - last))
+    if (document.hidden) return
+    position()
+    if (!shown) return
+    const k = reduced.matches ? 1 : 1 - Math.exp(-Math.min(64, now - last) / 95)
     last = now
-    const top = Math.max(win.scrollY, 0)
-    const resized = layoutDirty
-    if (resized) measure(top)
-    const p = Math.max(0, Math.min(1, (top - heroTop) / span))
-    const moving = resized || progress !== p
-    progress = p
-    const still = reduced.matches || !signature.available
-    const animate = !still && p < 0.73
-    if (animate) elapsed += dt * 0.001
-
-    // Follow the pointer's direction on a ring, preserving the key light's
-    // distance. Interpolate across the -pi/pi seam along the shorter arc.
-    const delta = Math.atan2(Math.sin(targetAngle - angle), Math.cos(targetAngle - angle))
-    angle = still ? restAngle : angle + delta * (1 - Math.exp(-dt / 131))
-    const changing = mix !== night
-    if (changing) {
-      mix += (night - mix) * (still ? 1 : 1 - Math.exp(-dt / 209))
-      if (Math.abs(night - mix) < 0.001) mix = night
+    const active = Math.abs(tx - x) + Math.abs(ty - y) > 0.001
+    x = active ? x + (tx - x) * k : tx
+    y = active ? y + (ty - y) * k : ty
+    const t = clamp((now - started) / duration)
+    const distance = t * (1.37 - 0.37 * t) * reach
+    const energy = reduced.matches ? 0 : clamp((1 - t) * 6)
+    if (active || dirty || energy) {
+      renderer?.paint(x, y, dark, source, distance, energy)
+      for (let i = 0; i < sparks.length; i++) {
+        const pos = source + (i ? distance : -distance)
+        const point =
+          energy && pos >= 0 && pos <= mesh.length && mesh.trail.find((a) => a.length >= pos)
+        const el = sparks[i]
+        el.style.opacity = point ? String(energy) : '0'
+        if (point) {
+          el.style.left = ((point.x + 100) / 1560) * 100 + '%'
+          el.style.top = ((point.y + 91) / 660) * 100 + '%'
+        }
+      }
     }
-
-    const touch = smooth(0.6, 0.92, p)
-    const homeX = cardX + touch * cardWidth
-    const homeY = cardY - top
-    if (moving) position(p, still, touch, homeX, homeY)
-
-    // Idle animation runs at about 30 fps. Scroll and pointer input use the
-    // display cadence. Below the hero the backdrop only needs theme/size updates.
-    const pointerActive = animate && Math.abs(delta) > 0.001
-    if (moving || changing || pointerActive || (animate && now - painted >= 31)) {
-      const radius = wordWidth * 0.79
-      const lamp = [
-        (wordX + Math.cos(angle) * radius) / width,
-        (wordY + Math.sin(angle) * radius) / height,
-      ]
-      signature.paint({
-        lamp,
-        p,
-        t: still ? 0 : elapsed,
-        night: mix,
-        scroll: top / height,
-        still,
-        centerX: wordX,
-        centerY: wordY - top + (still ? 0 : span * 0.47 * p),
-        width: wordWidth,
-        homeX,
-        homeY,
-      })
-      painted = now
-    }
-    if (animate || night !== mix) request()
+    // One final frame clears the pulse and snaps the light back to rest.
+    dirty = Boolean(active || energy)
+    if (dirty) request()
   }
-
-  function resetLight() {
-    targetAngle = restAngle
-    request()
-  }
-
   function pointer(event) {
-    if (reduced.matches || !signature.available || progress > 0.73 || event.pointerType === 'touch')
-      return
-    const x = event.clientX - wordX,
-      y = event.clientY - wordY
-    if (x * x + y * y > 36) targetAngle = Math.atan2(y, x)
+    if (event.pointerType === 'touch' || reduced.matches || progress > 0.1) return
+    const box = button.getBoundingClientRect()
+    tx = (event.clientX - box.left) / box.width - 0.5
+    ty = (event.clientY - box.top) / box.height - 0.5
     request()
   }
-
+  function reset() {
+    tx = ty = 0
+    request()
+  }
   function release(event) {
-    if (reduced.matches || !signature.available || progress < 0 || progress > 0.12) return
-    if (event.target.closest?.('a,button,input,select,textarea') || win.getSelection()?.toString())
-      return
-    signature.release(event.clientX / width, event.clientY / height, elapsed)
-    request()
-  }
-
-  function stop() {
-    if (id) win.cancelAnimationFrame(id)
-    id = 0
-  }
-  function visibility() {
-    if (doc.hidden) stop()
-    else {
-      last = win.performance.now()
-      invalidate()
+    const rect = plate.getBoundingClientRect()
+    const u = event.detail ? (event.clientX - rect.left) / rect.width : 0.5
+    const v = event.detail ? (event.clientY - rect.top) / rect.height : 0.5
+    let best = Infinity
+    for (const pt of mesh.trail) {
+      const d = (pt.x + 104 - u * 1560) ** 2 + (pt.y + 100 - v * 660) ** 2
+      if (d < best) {
+        source = pt.length
+        best = d
+      }
     }
-  }
-  function setDark(dark) {
-    if (disposed) return
-    night = Number(dark)
+    reach = Math.max(source, mesh.length - source) + 45
+    started = performance.now()
+    period.getAnimations().forEach((a) => a.cancel())
+    period.animate(
+      reduced.matches
+        ? [{ color: 'var(--aqua)' }, { color: 'var(--blue)' }]
+        : [
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.18)', textShadow: '0 0 .26em #47c4ff' },
+            { transform: 'scale(1)' },
+          ],
+      { duration: 320, delay: reduced.matches ? 0 : duration * 0.78 },
+    )
+    if (reduced.matches) {
+      const fallback = button.querySelector('.pen-ink')
+      fallback.getAnimations().forEach((a) => a.cancel())
+      fallback.animate([{ filter: 'brightness(1.45)' }, { filter: 'none' }], { duration: 350 })
+    }
+    dirty = true
     request()
   }
-
-  listen(win, 'scroll', request, { passive: true })
-  listen(win, 'resize', invalidate, { passive: true })
-  listen(doc, 'visibilitychange', visibility)
-  listen(reduced, 'change', () => {
-    targetAngle = restAngle
-    invalidate()
+  on(button, 'click', release)
+  on(button, 'pointermove', pointer)
+  on(button, 'pointerleave', reset)
+  on(window, 'scroll', request)
+  on(window, 'resize', resize)
+  on(reduced, 'change', () => {
+    started = -Infinity
+    dirty = true
+    reset()
   })
-  listen(host, 'pointermove', pointer, { passive: true })
-  listen(host, 'pointerleave', resetLight)
-  listen(hero, 'click', release)
-  if (win.ResizeObserver) {
-    const observer = new win.ResizeObserver(invalidate)
-    for (const element of [hero, word, heading]) observer.observe(element)
-    unsubscribers.push(() => observer.disconnect())
+  on(document, 'visibilitychange', () => {
+    cancelAnimationFrame(id)
+    id = 0
+    reset()
+  })
+  canvas.addEventListener(
+    'webglcontextlost',
+    (event) => {
+      event.preventDefault()
+      renderer = undefined
+      button.classList.remove('rendered')
+    },
+    { signal: abort.signal },
+  )
+  on(canvas, 'webglcontextrestored', setup)
+  const observer = new ResizeObserver(resize)
+  observer.observe(button)
+  observer.observe(hero)
+  const visible = new IntersectionObserver(([entry]) => {
+    shown = entry.isIntersecting
+    dirty = true
+    request()
+  })
+  visible.observe(hero)
+  setup()
+  resize()
+  return {
+    setDark(value) {
+      dark = Number(value)
+      dirty = true
+      // Render before the browser captures the new theme for its transition.
+      cancelAnimationFrame(id)
+      frame(performance.now())
+    },
+    dispose() {
+      abort.abort()
+      cancelAnimationFrame(id)
+      observer.disconnect()
+      visible.disconnect()
+      logo.style.filter = ''
+      renderer?.dispose()
+    },
   }
-  doc.fonts?.ready.then(invalidate)
-  request()
-
-  function dispose() {
-    if (disposed) return
-    disposed = true
-    stop()
-    for (const unsubscribe of unsubscribers) unsubscribe()
-    signature.dispose()
-    for (const element of [text, line, down, beam]) element.style.removeProperty('opacity')
-    text.style.removeProperty('transform')
-    down.style.removeProperty('visibility')
-    beam.style.removeProperty('transform')
-    heading.style.removeProperty('--ray-x')
-    heading.style.removeProperty('--ray-opacity')
-  }
-
-  return { setDark, dispose }
 }

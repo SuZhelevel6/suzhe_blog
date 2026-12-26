@@ -49,6 +49,22 @@ pnpm build
 pnpm preview
 ```
 
+## 首页和专栏
+
+- 首页精选和 Android 分层导览的文章在 `docs/.vitepress/theme/home/picks.ts` 中指定。只有文章索引里可见的条目才会显示。
+- 在系统专栏里选择「应用」「框架」或「内核」，可复制当前地址分享选中的层级。下方完整目录仍支持主题筛选和搜索。
+- 首页签名加载前使用由同一渲染器生成的静态 WebP。无 WebGL 时仍可点亮笔画，开启减少动态效果时只改变亮度。
+
+### 字体
+
+全站优先使用本机的 Maple Mono Normal NF CN。未安装时使用随站点发布的 SuZhe Text，这是基于该字体 7.900 版本、按本站字符裁剪并重命名的 WOFF2 子集。字体版权和许可证见 [OFL.txt](docs/public/fonts/OFL.txt)。
+
+普通构建不依赖字体工具。未收录的新字会由系统字体补齐。需要更新子集时，准备原始的 `MapleMonoNormal-NF-CN-Regular.ttf` 和 `MapleMonoNormal-NF-CN-Bold.ttf`，在装有 `fonttools` 和 `brotli` 的 Python 环境执行下列命令并提交生成的两个文件。
+
+```sh
+python3 scripts/subset-fonts.py ~/Library/Fonts
+```
+
 ## GitHub Pages
 
 站点基路径为 `/suzhe_blog/`。使用 VitePress 的 `withBase` 生成站内链接。[部署工作流](.github/workflows/deploy.yml) 在推送到 `main` 后构建并发布站点。

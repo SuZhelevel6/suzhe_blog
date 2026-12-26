@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { useSceneCanvas } from '../components/useSceneCanvas'
 
+let targetX = 0,
+  targetY = 0,
+  glanceX = 0,
+  glanceY = 0
+function glance(event: PointerEvent) {
+  const rect = canvas.value!.getBoundingClientRect()
+  targetX = (event.clientX - rect.left) / rect.width - 0.5
+  targetY = (event.clientY - rect.top) / rect.height - 0.5
+}
+function rest() {
+  targetX = targetY = 0
+}
 const pi = Math.PI
 const rings = Array.from({ length: 20 }, (_, index) => ({
   radius: 77 + index * 22,
@@ -52,6 +64,7 @@ function face(ctx: CanvasRenderingContext2D, time: number, dark: boolean, scale:
   ctx.stroke()
   ctx.fillStyle = '#08183c'
   const blink = 1 - 0.92 * Math.pow(Math.max(0, Math.cos(time * 1.54 - 2.8)), 110)
+  ctx.translate(glanceX * 21, glanceY * 12)
   for (const x of [-12, 12]) {
     const h = 20 * blink
     ctx.beginPath()
@@ -61,7 +74,10 @@ function face(ctx: CanvasRenderingContext2D, time: number, dark: boolean, scale:
   ctx.restore()
 }
 
-const { canvas } = useSceneCanvas(({ ctx, width, height, time, dark }) => {
+const { canvas } = useSceneCanvas(({ ctx, width, height, time, dark, dt, still }) => {
+  const speed = 1 - Math.exp(-dt * 10)
+  glanceX = still ? 0 : glanceX + (targetX - glanceX) * speed
+  glanceY = still ? 0 : glanceY + (targetY - glanceY) * speed
   const scale = width / 1100
   const tilt = (height / width) * 0.87
   const wave = time * 1.9
@@ -144,7 +160,7 @@ const { canvas } = useSceneCanvas(({ ctx, width, height, time, dark }) => {
 </script>
 
 <template>
-  <canvas ref="canvas" class="ripples" aria-hidden="true" />
+  <canvas ref="canvas" class="ripples" aria-hidden="true" @pointermove="glance" @pointerleave="rest" />
 </template>
 
 <style scoped>
@@ -152,8 +168,7 @@ const { canvas } = useSceneCanvas(({ ctx, width, height, time, dark }) => {
   display: block;
   width: min(56vw, 680px, 80svh);
   aspect-ratio: 2.9;
-  opacity: .9;
-  pointer-events: none;
+  opacity: 0.9;
   max-width: none;
   margin-block: 10px 14px;
 }

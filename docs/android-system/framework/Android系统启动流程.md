@@ -6,6 +6,12 @@ Android系统启动与很多内容都有关联，比如应用进程启动流程�
 
 init进程是Android系统中用户空间的第一个进程，进程号为1，是Android系统启动流程中一个关键的步骤，作为第一个进程，它被赋予了很多极其重要的工作职责，比如创建 Zygote（孵化器）和属性服务等。init 进程是由多个源文件共同组成的，这些文件位于源码目录`system/core/init`中。 
 
+<script setup>
+import ProcessPath from '../../.vitepress/theme/reader/ProcessPath.vue'
+</script>
+
+<ProcessPath kind="boot" />
+
 ![img](Android系统启动流程.assets/17271419171305.png)
 
 ##  1. init进程启动过程

@@ -1,36 +1,7 @@
 .suzhe-site {
   --ease-out: cubic-bezier(0.2, 0.78, 0.28, 1);
   --spring: cubic-bezier(0.21, 1.25, 0.29, 1);
-  --mono: 'Maple Mono Normal NF CN', 'SFMono-Regular', Consolas, monospace;
-  // Also visible while WebGL starts, or if hardware acceleration is unavailable.
-  .field {
-    --ice:
-      radial-gradient(ellipse 80% 80% at 8% -15%, #98cffc, #c6e5ff 55%, transparent 56%),
-      radial-gradient(ellipse 65% 85% at 108% 116%, #86edec, #b1dafa 69%, transparent 70%),
-      linear-gradient(145deg, #d0eeff, #effaff 54%, #d3dbff);
-    background: var(--ice);
-  }
-  html.dark & .field {
-    --ice:
-      radial-gradient(ellipse 80% 80% at 8% -15%, #0c457c, #152d5a 55%, transparent 56%),
-      radial-gradient(ellipse 65% 85% at 108% 116%, #105a77, #143b6e 69%, transparent 70%),
-      linear-gradient(145deg, #0f2441, #0b1429 54%, #1c214b);
-  }
-  &.suzhe-reader .field {
-    background: var(--vp-c-bg);
-    transition: background-color var(--t);
-  }
-  &.suzhe-reader .field:before {
-    content: '';
-    display: block;
-    height: 335px;
-    background: var(--ice);
-    mask-image: linear-gradient(black, transparent);
-    opacity: .24;
-  }
-  html.dark &.suzhe-reader .field:before {
-    opacity: .32;
-  }
+  --mono: var(--sz-font);
   .nav-sections {
     position: relative;
   }
@@ -69,9 +40,6 @@
     font-size: 14px;
     font-weight: 520;
   }
-  .short-label {
-    display: none;
-  }
   .sections-trigger .icon {
     width: 14px;
     height: 14px;
@@ -89,7 +57,7 @@
     left: -22px;
     min-width: 215px;
     border: 1px solid var(--rim);
-    border-radius: 23px;
+    border-radius: 16px;
     background: color-mix(in srgb, var(--panel) 66%, var(--mist));
     box-shadow:
       inset 0 1px 1px var(--inset),
@@ -107,7 +75,7 @@
       font-weight: 500;
       gap: 18px;
       padding: 13px 14px;
-      border-radius: 15px;
+      border-radius: 10px;
       transition:
         background-color 0.22s,
         color 0.22s,
@@ -166,39 +134,6 @@
     transform: scale(0.99);
   }
 
-  @media (min-width: 1001px) {
-    .primary img {
-      right: -7%;
-      bottom: 0;
-      width: 69%;
-    }
-  }
-  .categories .ai-entry {
-    background: linear-gradient(110deg, var(--frost), color-mix(in srgb, var(--aqua) 12%, var(--frost)));
-    min-height: clamp(148px, 12.3vw, 220px);
-    overflow: hidden;
-    h3 {
-      display: flex;
-      gap: 11px;
-      align-items: center;
-      font-size: clamp(22px, 2.2vw, 36px);
-    }
-    .icon {
-      margin-left: 0;
-    }
-    .ice-cube {
-      width: 41%;
-      height: 100%;
-      position: absolute;
-      right: 2%;
-    }
-  }
-  .categories a:active {
-    transform: scale(0.985);
-  }
-  .categories .ai-entry div {
-    z-index: 1;
-  }
   .site-search[open] {
     animation: dialog-in 0.34s var(--spring);
   }
@@ -225,51 +160,13 @@
     color: var(--blue);
     font-weight: 650;
   }
-  @media (max-width: 950px) {
-    .categories .ai-entry .ice-cube {
-      width: 39%;
-      right: 1%;
-    }
-  }
-  @media (max-width: 790px) {
-    .categories {
-      grid-template-rows: auto;
-    }
-    .categories .ai-entry {
-      min-height: 134px;
-    }
-    .categories .ai-entry .ice-cube {
-      right: 4%;
-      width: min(38%, 144px);
-    }
-  }
   @media (max-width: 650px) {
-    .wide-label {
-      display: none;
-    }
-    .short-label {
-      display: inline;
-    }
-    header nav {
-      gap: clamp(12px, 4.1vw, 18px);
-    }
     .sections-trigger {
       font-size: 13px;
-      gap: 2px;
+      gap: 1px;
     }
     #sections-panel {
-      left: -40px;
-    }
-    .tools {
-      margin-left: 8px;
-    }
-    .categories .ai-entry {
-      min-height: 125px;
-    }
-  }
-  @media (max-width: 360px) {
-    #sections-panel {
-      left: -24px;
+      left: -50px;
     }
   }
 }

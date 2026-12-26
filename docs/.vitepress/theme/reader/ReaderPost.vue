@@ -86,7 +86,9 @@ onUnmounted(() => clearTimeout(reset))
             <a :href="withBase('/android-system/embedded-guide/')">嵌入式 Android</a>
           </template>
         </nav>
-        <h1 class="reader-title" data-pagefind-meta="title">{{ title }}</h1>
+        <h1 class="reader-title" data-pagefind-meta="title">
+          <span v-for="(part, i) in title.match(/[^，]+，?/g) || [title]" :key="i">{{ part }}</span>
+        </h1>
         <div class="reader-byline" data-pagefind-ignore="all">
           <a :href="withBase('/AboutMe.html')">
             <img :src="withBase('/touxiang.jpg')" alt="" width="30" height="30" />{{ author }}

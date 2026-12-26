@@ -29,12 +29,7 @@ const figures = [
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: clamp(22px, 3.1vw, 41px) 0;
-  background: var(--frost);
-  box-shadow:
-    inset 0 1px 0 var(--inset),
-    inset 0 0 0 1px var(--rim),
-    0 12px 48px var(--shadow);
-  border-radius: 26px;
+  border-block: 1px solid var(--rule);
 }
 .figures div {
   display: flex;
@@ -61,7 +56,6 @@ dd {
   .figures {
     grid-template-columns: 1fr 1fr;
     row-gap: 25px;
-    border-radius: 20px;
   }
   .figures div:nth-child(3) {
     border-left: none;

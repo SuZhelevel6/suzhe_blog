@@ -13,6 +13,12 @@
    - 服务端、客户端和 ServiceManager 均运行在 **用户空间**，彼此之间无法直接交互。
    - **Binder 驱动**位于 **内核空间**，是整个通信机制的核心。
 
+<script setup>
+import ProcessPath from '../../.vitepress/theme/reader/ProcessPath.vue'
+</script>
+
+<ProcessPath kind="binder" />
+
 ### 内存映射（mmap）
 Binder 通过 **内存映射（mmap）** 技术实现高效的进程间通信。其核心原理是多个进程将其虚拟内存区域映射到同一个共享对象，通过对共享对象的操作实现数据同步：
 

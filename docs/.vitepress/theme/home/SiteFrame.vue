@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { data as stats } from '../../../stats.data'
 import HomeSearch from './HomeSearch.vue'
-import GlacierField from '../components/GlacierField.vue'
 import { articles, categories, categoryId, isArticle } from './articles'
 
 defineProps<{ about?: boolean; reader?: boolean }>()
@@ -21,7 +20,6 @@ function dismiss() {
   trigger.value?.focus()
 }
 
-const host = ref<HTMLElement>()
 const search = ref<InstanceType<typeof HomeSearch>>()
 const compact = ref(false)
 const pages = computed(() => articles(theme.value.blog.pagesData))
@@ -32,8 +30,20 @@ const monthly = computed(
   () => pages.value.filter((post) => isArticle(post) && post.meta.date?.startsWith(month.value)).length,
 )
 
+function toggleTheme() {
+  const change = () => {
+    isDark.value = !isDark.value
+    return nextTick()
+  }
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    change()
+    return
+  }
+  document.startViewTransition(change)
+}
+
 function syncHeader() {
-  compact.value = window.scrollY > (window.innerHeight - 105) * 0.14
+  compact.value = window.scrollY > 40
 }
 
 onMounted(() => {
@@ -51,16 +61,19 @@ onUnmounted(() => {
   window.removeEventListener('scroll', syncHeader)
   window.removeEventListener('resize', syncHeader)
 })
-defineExpose({ host })
 </script>
 
 <template>
   <div
-    ref="host"
     class="suzhe-site"
     :class="{ compact, 'suzhe-home': home, 'suzhe-about': about, 'suzhe-reader': reader }"
   >
-    <svg data-pagefind-ignore="all" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      data-pagefind-ignore="all"
+      aria-hidden="true"
+      class="symbols"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <defs>
         <symbol id="sz-up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" /></symbol>
         <symbol id="sz-arrow" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8" /></symbol>
@@ -79,11 +92,6 @@ defineExpose({ host })
         </symbol>
       </defs>
     </svg>
-    <div class="field" aria-hidden="true" data-pagefind-ignore="all">
-      <slot name="backdrop">
-        <GlacierField v-if="!reader" />
-      </slot>
-    </div>
     <a data-pagefind-ignore="all" class="skip vp-raw" :href="home ? '#writing' : '#top'">{{
       home ? '跳到文章列表' : '跳到正文'
     }}</a>
@@ -94,18 +102,28 @@ defineExpose({ host })
           :class="{ 'vp-raw': home }"
           :href="home ? '#top' : withBase('/')"
           aria-label="苏柘，返回首页"
-          ><img :src="withBase('/logo.svg')" width="30" height="30" alt="" /><span>SuZhe Blog</span></a
+          ><img :src="withBase('/logo.svg')" width="30" height="30" alt="" /><span
+            >SuZhe<span class="brand-suffix"> Blog</span></span
+          ></a
         >
         <nav aria-label="主导航">
+          <a
+            class="home-link"
+            :class="{ 'vp-raw': home }"
+            :href="home ? '#top' : withBase('/')"
+            :aria-current="home ? 'page' : undefined"
+            >首页</a
+          >
           <div ref="menu" class="nav-sections" @keydown.esc.stop="dismiss">
             <button
               class="sections-trigger"
               ref="trigger"
               :aria-expanded="expanded"
               aria-controls="sections-panel"
+              :aria-current="categories.some((item) => item.id === section) ? 'location' : undefined"
               @click="expanded = !expanded"
             >
-              <span class="wide-label">技术领域</span><span class="short-label">分类</span>
+              <span>专栏</span>
               <svg viewBox="0 0 16 16" aria-hidden="true" class="icon"><path d="m4 6 4 4 4-4" /></svg>
             </button>
             <Transition name="sections">
@@ -125,22 +143,17 @@ defineExpose({ host })
               </div>
             </Transition>
           </div>
-          <a
-            aria-label="AI 专栏"
-            :href="withBase('/ai/')"
-            :aria-current="section === 'ai' ? 'location' : undefined"
-            >AI<span class="wide-label"> 专栏</span></a
-          >
           <a :class="{ 'vp-raw': home }" :href="home ? '#writing' : withBase('/#writing')">文章</a>
           <a :href="withBase('/AboutMe.html')" :aria-current="about ? 'page' : undefined">关于</a>
         </nav>
         <div class="tools">
+          <div v-if="reader" id="reader-tools"></div>
           <button @click="search?.open()" aria-label="搜索文章" aria-haspopup="dialog" title="搜索文章">
             <svg class="icon"><use href="#sz-find" /></svg>
           </button>
           <button
             id="light"
-            @click="isDark = !isDark"
+            @click="toggleTheme"
             :aria-pressed="isDark"
             aria-label="切换深浅主题"
             title="切换深浅主题"
@@ -180,7 +193,7 @@ defineExpose({ host })
           >回到顶部<svg class="icon" aria-hidden="true"><use href="#sz-arrow" /></svg
         ></a>
       </div>
-      <small v-if="home || about || (!reader && section === 'ai')" class="scene-credit">
+      <small v-if="about || (!reader && section === 'ai')" class="scene-credit">
         动效改编自
         <a v-if="about" href="https://community.spline.design/file/e41b79f5-7a6d-4123-814b-7d2e60ce7c44"
           >AiData Model Interaction · @BigLoong</a
@@ -188,8 +201,8 @@ defineExpose({ host })
         <a v-else href="https://community.spline.design/file/02cb429e-740b-43c8-a4e6-97ee6de7f9f8"
           >Interactive AI website · @sanketnkhairnar21</a
         >
-        · <a href="https://spline.design/">Made with Spline</a>
-        · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        · <a href="https://spline.design/">Made with Spline</a> ·
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
       </small>
     </footer>
     <HomeSearch data-pagefind-ignore="all" ref="search" :pages="pages" />

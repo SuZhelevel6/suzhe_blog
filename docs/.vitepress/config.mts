@@ -22,13 +22,25 @@ export default defineConfig({
   title: "SuZhe Blog",
   description: siteDescription,
   lastUpdated: true,
-  appearance: { disableTransition: false },
+  appearance: true,
   scrollOffset: 112,
   markdown: {
     languages,
     languageAlias: { gradle: 'groovy', kotin: 'kotlin' },
   },
   vite: {
+    // The blog supplies its own font stack, including a fallback for visitors.
+    resolve: { alias: [{ find: /^vitepress\/theme$/, replacement: 'vitepress/theme-without-fonts' }] },
+    // A production build can run alongside the local preview. Ignore its transient files.
+    server: {
+      watch: {
+        ignored: [
+          '**/.vitepress/.temp/**',
+          '**/.vitepress/dist/**',
+          '**/.vitepress/config.mts.timestamp-*.mjs',
+        ],
+      },
+    },
     css: { preprocessorOptions: { scss: { api: 'modern' } } },
   },
 
@@ -58,8 +70,8 @@ export default defineConfig({
     ['meta', { name: 'twitter:description', content: siteDescription }],
 
     // 移动端优化
-    ['meta', { name: 'theme-color', content: '#050b17', media: '(prefers-color-scheme: dark)' }],
-    ['meta', { name: 'theme-color', content: '#daeaff', media: '(prefers-color-scheme: light)' }],
+    ['meta', { name: 'theme-color', content: '#0a1423', media: '(prefers-color-scheme: dark)' }],
+    ['meta', { name: 'theme-color', content: '#f4f8fc', media: '(prefers-color-scheme: light)' }],
     ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
     ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'default' }],
   ],

@@ -15,7 +15,6 @@ const blocks = Array.from({ length: 64 }, (_, i) => {
 let pitch = -0.43
 let yaw = -0.51
 let drag: { id: number; x: number; y: number; pitch: number; yaw: number } | undefined
-let dragged = false
 let frost: CanvasPattern | null | undefined
 
 // One tile of ground-glass grain, reused across the whole rotating cluster.
@@ -100,10 +99,7 @@ const { canvas, redraw } = useSceneCanvas(({ ctx, width, height, time, dt, dark,
       ctx.lineWidth = 0.027
       ctx.strokeStyle = shine
       ctx.stroke()
-      const reflection = Math.pow(
-        Math.max(0, 0.61 * nx - 0.71 * ny + 0.35 * Math.abs(m[face + 2])),
-        10,
-      )
+      const reflection = Math.pow(Math.max(0, 0.61 * nx - 0.71 * ny + 0.35 * Math.abs(m[face + 2])), 10)
       if (reflection > 0.05) {
         ctx.fillStyle = `rgba(255,255,255,${reflection * 0.58})`
         ctx.fill()
@@ -124,7 +120,6 @@ const { canvas, redraw } = useSceneCanvas(({ ctx, width, height, time, dt, dark,
 function start(event: PointerEvent) {
   if (!event.isPrimary || event.button !== 0) return
   drag = { id: event.pointerId, x: event.clientX, y: event.clientY, pitch, yaw }
-  dragged = false
   canvas.value?.setPointerCapture(event.pointerId)
 }
 
@@ -132,8 +127,7 @@ function move(event: PointerEvent) {
   if (event.pointerId !== drag?.id) return
   const dx = event.clientX - drag.x
   const dy = event.clientY - drag.y
-  if (!dragged && Math.hypot(dx, dy) < 5) return
-  dragged = true
+  if (Math.hypot(dx, dy) < 2) return
   const scale = Math.PI / canvas.value!.clientWidth
   pitch = drag.pitch - dy * scale
   yaw = drag.yaw + dx * scale
@@ -142,15 +136,6 @@ function move(event: PointerEvent) {
 
 function finish(event: PointerEvent) {
   if (event.pointerId === drag?.id) drag = undefined
-}
-
-function click(event: MouseEvent) {
-  // A simple tap on the homepage still opens the AI column.
-  if (dragged) {
-    event.preventDefault()
-    event.stopPropagation()
-    dragged = false
-  }
 }
 </script>
 
@@ -164,7 +149,6 @@ function click(event: MouseEvent) {
     @lostpointercapture="finish"
     @pointercancel="finish"
     @pointerup="finish"
-    @click="click"
   />
 </template>
 
