@@ -468,6 +468,12 @@ export const readingOrder: Record<string, Topic[]> = {
       ],
     },
     {
+      title: '随笔',
+      items: [
+        ['/ai/our-value', '', '我和同事两个写代码的，怎么聊着聊着就觉得小孩子不用学编程了？'],
+      ],
+    },
+    {
       title: 'AI 工具',
       folders: ['/resources/ai/'],
       items: [
