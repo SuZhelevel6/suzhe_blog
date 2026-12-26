@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 346" role="img" aria-labelledby="title desc">
+  <title id="title">同一条后台 SQL，两种主线程等待</title>
+  <desc id="desc">上半部分主线程在等 Binder，后台查询独立进行。下半部分主线程向后台请求结果，直到查询释放它依赖的锁。需要采样与时间线才能区分两种情况。</desc>
+  <defs>
+    <pattern id="stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V9" stroke="#c7daf9" stroke-width="5"/></pattern>
+  </defs>
+  <rect width="640" height="346" fill="#f2f6fc"/>
+  <g font-family="system-ui,sans-serif" font-size="18" fill="#213b5e">
+    <g stroke="#c9d7ea" stroke-dasharray="3 4"><path d="M122 48v275M239 48v275M356 48v275M473 48v275M590 48v275"/></g>
+    <path d="M32 172H608" stroke="#c9d7ea"/>
+    <g font-size="21" font-weight="600">
+      <text x="30" y="36">A　同时发生，彼此独立</text>
+      <text x="30" y="206">B　主线程在等后台释放锁</text>
+    </g>
+    <g text-anchor="end">
+      <text x="100" y="82">main</text><text x="100" y="134">worker</text>
+      <text x="100" y="252">main</text><text x="100" y="304">worker</text>
+    </g>
+    <g fill="url(#stripe)" stroke="#97b8ed">
+      <rect x="160" y="56" width="428" height="38" rx="7"/>
+      <rect x="160" y="226" width="390" height="38" rx="7"/>
+    </g>
+    <g fill="#265bba">
+      <rect x="122" y="108" width="428" height="38" rx="7"/>
+      <rect x="122" y="278" width="428" height="38" rx="7"/>
+    </g>
+    <g text-anchor="middle" font-weight="550">
+      <text x="374" y="82">等待 Binder 返回</text>
+      <text x="355" y="252">等待锁 L</text>
+      <g fill="white"><text x="336" y="134">SQL · 5,800 ms</text><text x="336" y="304">持有 L，执行 SQL · 5,800 ms</text></g>
+    </g>
+    <path d="M550 297H580Q588 297 588 289V253Q588 245 580 245H557m8-6-8 6 8 6" stroke="#20756b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

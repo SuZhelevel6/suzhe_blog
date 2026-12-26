@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 334" role="img" aria-labelledby="title desc">
+  <title id="title">撤回一条证据，哪些内容要跟着消失？</title>
+  <desc id="desc">日志第 1 行支持输入超时，仍可见。第 2 行曾支持同步等待假设，撤回时关联假设和审批资格失效。旧案回执不依赖这行栈，仍可见。</desc>
+  <rect width="640" height="334" fill="#f2f6fc"/>
+  <g font-family="system-ui,sans-serif" fill="#20395a" font-size="19" text-anchor="middle">
+    <g fill="#436184" font-size="18"><text x="128" y="43">可回查的来源</text><text x="373" y="43">依赖的内容</text><text x="554" y="43">撤回后</text></g>
+    <g stroke="#8dadd5" stroke-width="1.4" fill="#fff">
+      <rect x="32" y="62" width="192" height="52" rx="9"/><rect x="278" y="62" width="190" height="52" rx="9"/>
+      <rect x="32" y="250" width="192" height="52" rx="9"/><rect x="278" y="250" width="190" height="52" rx="9"/>
+    </g>
+    <g fill="#fff1e4" stroke="#d59a68" stroke-width="1.4">
+      <rect x="32" y="148" width="192" height="65" rx="9"/>
+      <rect x="278" y="128" width="190" height="46" rx="9"/>
+      <rect x="278" y="187" width="190" height="46" rx="9"/>
+    </g>
+    <g stroke="#6384af" stroke-width="2" fill="none">
+      <path d="M224 88h54m-9-6 8 6-8 6M224 276h54m-9-6 8 6-8 6"/>
+      <path stroke="#c67839" d="M224 180h27v-29h27m-9-6 8 6-8 6m-18 23v30h27m-9-6 8 6-8 6"/>
+    </g>
+    <text x="128" y="95">第 1 行 · 事件</text><text x="373" y="95">输入分发超时</text>
+    <text x="128" y="174">第 2 行 · 栈</text><text x="128" y="199" font-size="16" fill="#9e490f">时窗不符，撤回</text>
+    <text x="373" y="158">同步等待假设</text><text x="373" y="217">本版草稿审批</text>
+    <text x="128" y="283">历史查询回执</text><text x="373" y="283">同版本查空</text>
+    <g font-weight="600">
+      <g fill="#0e6c5c"><text x="554" y="95">保留</text><text x="554" y="283">保留</text></g>
+      <g fill="#9e490f"><text x="554" y="158">撤下</text><text x="554" y="217">停用</text></g>
+    </g>
+  </g>
+</svg>

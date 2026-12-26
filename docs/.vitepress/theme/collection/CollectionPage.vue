@@ -36,12 +36,14 @@ const glyphs: Record<string, string> = {
           </a>
           <h1>{{ category.title }}</h1>
           <p>{{ category.description }}</p>
+          <slot name="intro" />
         </div>
         <IceCube v-if="collection === 'ai'" />
         <div v-else class="collection-mark" aria-hidden="true">
           <svg viewBox="0 0 40 40"><path :d="glyphs[collection]" /></svg>
         </div>
       </div>
+      <slot />
       <TopicList :key="collection" :collection="collection" :pages="pages" />
       <div class="collection-others" role="navigation" aria-label="其他栏目" data-pagefind-ignore="all">
         <h2>其他栏目</h2>

@@ -1,0 +1,248 @@
+{
+  "blocks": {
+    "runbook@2:L1-2": {
+      "ref": "runbook@2:L1-2",
+      "title": "Input dispatching timed out",
+      "text": "If the main stack is missing, request the incident stack using CAP-27.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "runbook@2:L3-4": {
+      "ref": "runbook@2:L3-4",
+      "title": "Late snapshot nativePollOnce",
+      "text": "For a late idle stack, collect the scheduling timeline with WIN-42.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "runbook@2:L5-6": {
+      "ref": "runbook@2:L5-6",
+      "title": "Monitor contention",
+      "text": "For a blocked main thread, inspect the lock holder with OWN-16.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "runbook@2:L7-8": {
+      "ref": "runbook@2:L7-8",
+      "title": "Sync BinderProxy.transact",
+      "text": "For synchronous IPC, follow the remote reply with IPC-31.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "runbook@2:L9-10": {
+      "ref": "runbook@2:L9-10",
+      "title": "Slow fsync",
+      "text": "For disk write latency on the main thread, use IO-08.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "runbook@2:L11-12": {
+      "ref": "runbook@2:L11-12",
+      "title": "Main thread CPU",
+      "text": "For sustained running during layout or sort, capture CPU samples with HOT-19.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "ops@2:L1-2": {
+      "ref": "ops@2:L1-2",
+      "title": "Input dispatching timed out focus",
+      "text": "For a confirmed absent focused window, inspect window state with FOC-05.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "ops@2:L3-4": {
+      "ref": "ops@2:L3-4",
+      "title": "Binder pool",
+      "text": "For background binder pool saturation, record queue depth with QUE-03.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "ops@2:L5-6": {
+      "ref": "ops@2:L5-6",
+      "title": "Trace upload",
+      "text": "For a failed timeline upload, retry the export with NET-41.",
+      "kind": "guide",
+      "version": 2,
+      "scope": "alpha"
+    },
+    "retro@1:L1-2": {
+      "ref": "retro@1:L1-2",
+      "title": "Input dispatching timed out missing stack",
+      "text": "Release 1 repeated input dispatching timed out. A database query led to DB-01.",
+      "kind": "history",
+      "version": 1,
+      "scope": "alpha"
+    },
+    "retro@1:L3-4": {
+      "ref": "retro@1:L3-4",
+      "title": "Slow fsync disk write",
+      "text": "A release 1 backup stalled a worker. That team used ARC-12.",
+      "kind": "history",
+      "version": 1,
+      "scope": "alpha"
+    }
+  },
+  "items": [
+    {
+      "query": "Input dispatching timed out missing stack",
+      "lines": [
+        "Input dispatching timed out"
+      ],
+      "top": [
+        [
+          "retro@1:L1-2",
+          "runbook@2:L1-2",
+          "ops@2:L1-2"
+        ],
+        [
+          "runbook@2:L1-2",
+          "retro@1:L1-2",
+          "ops@2:L1-2"
+        ],
+        [
+          "retro@1:L1-2",
+          "runbook@2:L1-2",
+          "ops@2:L1-2"
+        ],
+        [
+          "runbook@2:L1-2",
+          "ops@2:L1-2",
+          "runbook@2:L3-4"
+        ]
+      ]
+    },
+    {
+      "query": "nativePollOnce late snapshot",
+      "lines": [
+        "Input dispatching timed out",
+        "late main stack nativePollOnce"
+      ],
+      "top": [
+        [
+          "runbook@2:L3-4"
+        ],
+        [
+          "ops@2:L5-6",
+          "runbook@2:L3-4",
+          "runbook@2:L1-2"
+        ],
+        [
+          "runbook@2:L3-4",
+          "ops@2:L5-6",
+          "runbook@2:L1-2"
+        ],
+        [
+          "runbook@2:L3-4",
+          "ops@2:L5-6",
+          "runbook@2:L1-2"
+        ]
+      ]
+    },
+    {
+      "query": "mutex owned by another task",
+      "lines": [
+        "Input dispatching timed out",
+        "main blocked on L 6100ms",
+        "worker owns L during wait"
+      ],
+      "top": [
+        [],
+        [
+          "runbook@2:L5-6"
+        ],
+        [
+          "runbook@2:L5-6"
+        ],
+        [
+          "runbook@2:L5-6"
+        ]
+      ]
+    },
+    {
+      "query": "BinderProxy.transact sync IPC",
+      "lines": [
+        "Input dispatching timed out",
+        "main sync Binder IPC to maps 5900ms"
+      ],
+      "top": [
+        [
+          "runbook@2:L7-8"
+        ],
+        [
+          "ops@2:L3-4",
+          "runbook@2:L7-8"
+        ],
+        [
+          "runbook@2:L7-8",
+          "ops@2:L3-4"
+        ],
+        [
+          "runbook@2:L7-8",
+          "ops@2:L3-4"
+        ]
+      ]
+    },
+    {
+      "query": "fsync disk write",
+      "lines": [
+        "Input dispatching timed out",
+        "main fsync settings 6200ms"
+      ],
+      "top": [
+        [
+          "runbook@2:L9-10",
+          "retro@1:L3-4"
+        ],
+        [
+          "retro@1:L3-4",
+          "runbook@2:L9-10",
+          "retro@1:L1-2"
+        ],
+        [
+          "retro@1:L3-4",
+          "runbook@2:L9-10",
+          "retro@1:L1-2"
+        ],
+        [
+          "runbook@2:L9-10",
+          "retro@1:L3-4",
+          "retro@1:L1-2"
+        ]
+      ]
+    },
+    {
+      "query": "main running sort CPU",
+      "lines": [
+        "Input dispatching timed out",
+        "main running sort CPU 5700ms"
+      ],
+      "top": [
+        [
+          "runbook@2:L11-12",
+          "runbook@2:L9-10",
+          "runbook@2:L5-6"
+        ],
+        [
+          "runbook@2:L11-12"
+        ],
+        [
+          "runbook@2:L11-12",
+          "runbook@2:L9-10",
+          "runbook@2:L5-6"
+        ],
+        [
+          "runbook@2:L11-12",
+          "runbook@2:L9-10",
+          "runbook@2:L5-6"
+        ]
+      ]
+    }
+  ]
+}

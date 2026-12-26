@@ -21,7 +21,7 @@ export const categories = [
     description: '系统原理、系统定制与驱动开发',
   },
   { id: 'android-app', name: '应用', title: 'Android 应用', description: '应用组件、Jetpack 与架构实践' },
-  { id: 'ai', name: 'AI', title: 'AI 专栏', description: 'AI 编程工具、智能体与开发实践' },
+  { id: 'ai', name: 'AI', title: 'AI 专栏', description: 'AI Native 实战、智能体与编程工具' },
   {
     id: 'tech-notes',
     name: '杂谈',

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { pageLink, type BlogEntry } from '../home/articles'
 import { topicsFor } from './topics'
+import { aiNative } from './readingOrder'
 
 const props = defineProps<{ collection: string; pages: BlogEntry[] }>()
 const topic = ref('')
@@ -95,6 +96,11 @@ onMounted(() => {
       </p>
       <section v-for="group in results" :key="group.title" class="collection-topic">
         <h2>{{ group.title }}</h2>
+        <div v-if="group.title === aiNative.title && !keyword.trim()" class="collection-guide">
+          <p>
+            从一条 Android ANR 日志出发，搭一个能查证、能纠错的智能诊断助手。按顺序读完六篇，或从感兴趣的问题开始。
+          </p>
+        </div>
         <div v-if="group.title === '嵌入式 Android 开发指南'" class="collection-guide">
           <p>
             Amlogic S905X5M (S7D) Android 14 平台系统性学习资料，涵盖从 Bootloader

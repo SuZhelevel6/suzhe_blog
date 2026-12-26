@@ -5,6 +5,19 @@ interface Topic {
   items: [route: string, label: string, summary: string][]
 }
 
+export const aiNative: Topic = {
+  title: 'AI Native 实战',
+  folders: ['/ai/native/'],
+  items: [
+    ['/ai/native/01-model', '大模型与第一张诊断卡', '从一条慢 SQL 认识词元、注意力、采样和证据'],
+    ['/ai/native/02-retrieval', 'RAG 与上下文工程', '多给一个字节，正确规程为什么反而消失了？'],
+    ['/ai/native/03-agent', '从函数调用到 Agent', '同一道取证任务，四种架构会走哪条路？'],
+    ['/ai/native/04-reliability', '让 Agent 从中断处恢复', '工单提交后丢了回执，怎样避免重复建单？'],
+    ['/ai/native/05-android', 'Android 上的 AI 原生交互', '断网后撤回一条证据，让旧报告无法覆盖纠正'],
+    ['/ai/native/06-evaluation', '评测、灰度与回滚', '逐案核对办结、代价和风险，决定哪一版能上线'],
+  ],
+}
+
 export const readingOrder: Record<string, Topic[]> = {
   'android-app': [
     {
@@ -442,6 +455,7 @@ export const readingOrder: Record<string, Topic[]> = {
     },
   ],
   ai: [
+    aiNative,
     {
       title: 'AI 工具',
       folders: ['/resources/ai/'],

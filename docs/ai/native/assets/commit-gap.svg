@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">两次提交之间丢失了回执</title>
+  <desc id="desc">任务服务记录写入意图，工单服务按键 K 提交工单一，回执在返回途中丢失。任务重启后按原键查证，再记为完成。</desc>
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#89baf3" opacity=".22"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 9 5 0 9" fill="none" stroke="#86ccff" stroke-width="1.5"/></marker>
+  </defs>
+  <path fill="#10233c" d="M0 0h640v420H0z"/>
+  <path fill="url(#grid)" d="M0 0h640v420H0z"/>
+  <g fill="#f1f7ff" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19">
+    <g font-weight="600" font-size="22"><text x="110" y="42">任务服务</text><text x="530" y="42">工单服务</text></g>
+    <path d="M110 62v330M530 62v330" stroke="#95b2dc" stroke-dasharray="5 7" opacity=".7"/>
+    <g fill="#19395c" stroke="#789dce"><rect x="25" y="67" width="170" height="44" rx="10"/><rect x="448" y="137" width="164" height="44" rx="10"/></g>
+    <text x="110" y="96">保存意图 K</text><text x="530" y="166">提交工单 1</text>
+    <g stroke="#86ccff" fill="none" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M110 122H526"/><path d="M110 296H526"/><path d="M530 346H114"/>
+    </g>
+    <g fill="#bfe5ff"><text x="320" y="109">创建（K，草稿 2）</text><text x="320" y="283">按 K 查询</text><text x="320" y="334">工单 1，草稿 2</text></g>
+    <path d="M530 194H347" fill="none" stroke="#ffb473" stroke-width="2.5" stroke-dasharray="8 4"/>
+    <path d="m313 187 14 14m0-14-14 14" stroke="#ffb473" stroke-linecap="round" stroke-width="3"/>
+    <text x="226" y="200" fill="#ffd4ad">回执丢失</text>
+    <path fill="#ffc06e" opacity=".12" d="M0 216H640V255H0Z"/>
+    <text x="320" y="242" fill="#ffe0b4">进程重启 · 本地仍为 UNKNOWN</text>
+    <rect x="25" y="359" width="170" height="42" rx="10" fill="#164350" stroke="#62cdbe"/>
+    <text x="110" y="387" fill="#a4ffdf">核对后完成</text>
+  </g>
+</svg>

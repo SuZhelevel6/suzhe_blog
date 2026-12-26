@@ -33,6 +33,22 @@ tags: [AI, 编程工具]
 - 两篇旧 AI 文章保留在 `docs/resources/ai/`，在 AI 专栏中展示，原链接继续有效。
 - 栏目内手工编排的阅读顺序和摘要在 `docs/.vitepress/theme/collection/readingOrder.ts`。新文章可以先发布，之后再调整分组或顺序。
 
+### AI Native 实战和互动实验
+
+六篇正文在 `docs/ai/native/`。每篇主实验的标题使用固定的 `{#lab}` 锚点。专栏的实验入口和文章共用 `docs/.vitepress/theme/labs/` 下的 Vue 组件。调整阅读顺序时，同步检查 `aiNative.items` 和 `LabGallery.vue` 的入口顺序。
+
+演示只使用合成数据，浏览器不调用模型。配套源码放在 `docs/public/ai-native/`。用 Python 3.10 或更新版本可以复现大部分实验。可选的 SDK 回放和 Kotlin 示例的环境见第 1、5 篇。
+
+```sh
+python3 -B docs/public/ai-native/model.py
+python3 -B docs/public/ai-native/retrieval.py bm25 337
+python3 -B docs/public/ai-native/workflow.py
+python3 -B docs/public/ai-native/ticket.py
+python3 -B docs/public/ai-native/evaluation.py
+```
+
+更新检索样本或排名算法后，运行 `python3 -B docs/public/ai-native/retrieval.py --export > docs/.vitepress/theme/labs/library.json`。核对第 2 篇 Q1 在 BM25 下的 336、337、523 字节三个输入。工具回放和评测面板共用 `workflow.ts`，变更后对照脚本核算八项任务的办结数、调用次数和预算。
+
 ## 本地开发与验证
 
 使用 Node.js 24 和 pnpm 11，与 CI 保持一致。

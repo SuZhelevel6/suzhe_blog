@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { categories, categoryId, pageLink, type BlogEntry } from '../home/articles'
+import { aiNative } from '../collection/readingOrder'
 import { topicsFor } from '../collection/topics'
 import { data as reading } from './reading.data'
 import ReaderOutline from './ReaderOutline.vue'
@@ -11,6 +12,7 @@ const props = defineProps<{ pages: BlogEntry[] }>()
 const { page, frontmatter, theme } = useData()
 const route = computed(() => '/' + page.value.relativePath.replace(/\.md$/, ''))
 const group = computed(() => categories.find((item) => item.id === categoryId(route.value)))
+const chapter = computed(() => aiNative.items.findIndex(([path]) => path === route.value) + 1)
 const article = computed(() => props.pages.find((item) => item.route === route.value))
 const info = computed(() => reading[page.value.relativePath])
 const author = computed(() => frontmatter.value.author || theme.value.blog.author || '苏柘')
@@ -78,6 +80,12 @@ onUnmounted(() => clearTimeout(reset))
           <template v-if="group">
             <span aria-hidden="true">/</span>
             <a :href="withBase('/' + group.id + '/')">{{ group.title }}</a>
+          </template>
+          <template v-if="chapter">
+            <span aria-hidden="true">/</span>
+            <a :href="withBase('/ai/?topic=' + encodeURIComponent(aiNative.title) + '#collection-list')">
+              {{ aiNative.title }} · 第 {{ chapter }} 篇
+            </a>
           </template>
           <template
             v-if="route.startsWith('/android-system/embedded-guide/') && !route.endsWith('/index')"
