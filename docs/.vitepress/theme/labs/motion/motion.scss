@@ -1,0 +1,252 @@
+.suzhe-site .vp-doc .ai-lab.motion-lab {
+  --night: #0d1826;
+  --gold: #fbc86d;
+  --red: #ff6961;
+  --silk: #e6f2ff;
+  overflow-wrap: anywhere;
+  container-name: lab motion;
+  > figcaption {
+    margin-bottom: 5px;
+  }
+  .motion-task {
+    color: var(--dim);
+    margin: 0 0 15px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  @media (min-height: 600px) {
+    .hold-shot {
+      position: sticky;
+      top: 90px;
+      z-index: 3;
+      background: var(--paper);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+    .hold-shot .motion-stage {
+      width: min(100%, 69svh);
+      margin-inline: auto;
+    }
+    .hold-shot:has(.motion-hint) {
+      position: static;
+    }
+    @container motion (max-width: 620px) {
+      .hold-shot {
+        top: 72px;
+      }
+    }
+  }
+  .motion-stage {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--stage-aspect, 16 / 9);
+    border-radius: 12px;
+    background-color: var(--night);
+    color: var(--silk);
+  }
+  .motion-stage canvas,
+  .motion-stage > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  .motion-buttons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .motion-buttons button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    min-width: 44px;
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .motion-buttons button.lab-main {
+    background: var(--blue);
+    color: var(--bg);
+    padding-inline: 16px;
+  }
+  .motion-buttons button:not(.lab-main):hover {
+    color: var(--blue);
+    background: var(--wash);
+  }
+  .motion-buttons svg {
+    fill: currentColor;
+    width: 17px;
+    height: 17px;
+  }
+  .motion-stamp {
+    margin-inline-start: auto;
+    font: 13px/1.5 var(--sz-font);
+    color: var(--dim);
+    white-space: nowrap;
+    b {
+      color: var(--blue);
+      font-weight: 650;
+    }
+  }
+  .motion-transport {
+    margin: 10px 0 14px;
+    input[type='range'] {
+      display: block;
+      height: 32px;
+      margin-block: 2px;
+    }
+  }
+  .motion-status {
+    padding: 10px 13px;
+    line-height: 1.65;
+    background: var(--panel);
+    color: var(--dim);
+    border-radius: 10px;
+    font-size: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 18px;
+    align-items: center;
+    b {
+      color: var(--ink);
+    }
+  }
+  .motion-code {
+    font: 13px/1.75 var(--sz-font);
+    padding: 12px 14px;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 12px 0 0;
+    background: var(--panel);
+    color: var(--ink);
+    user-select: text;
+  }
+  .motion-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .motion-group label {
+    min-width: 0;
+  }
+  .lab-range {
+    grid-template-columns: minmax(4em, max-content) minmax(56px, 1fr) auto;
+    min-width: 0;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .lab-range output {
+    min-width: 4.2em;
+  }
+  .motion-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .motion-tabs button {
+    padding-inline: 13px;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+  }
+  .motion-tabs button[aria-pressed='true'] {
+    color: var(--blue);
+    border-color: currentColor;
+    background: var(--wash);
+  }
+  .motion-tabs button:hover {
+    color: var(--blue);
+  }
+  .motion-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-block: 8px;
+  }
+  .motion-hint {
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.6;
+    margin-top: 7px;
+  }
+  .lab-options {
+    min-width: 0;
+  }
+  .lab-check {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .lab-note {
+    font-size: 13px;
+  }
+  .motion-label {
+    font-size: 13px;
+    color: var(--dim);
+    font-weight: 500;
+  }
+  button {
+    cursor: pointer;
+    &:disabled {
+      cursor: default;
+    }
+  }
+  @container motion (max-width:570px) {
+    .motion-group {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .motion-tabs button {
+      font-size: 13px;
+      padding-inline: 10px;
+    }
+    .lab-options button {
+      font-size: 13px;
+      padding-inline: 4px;
+    }
+    .motion-code {
+      padding: 10px;
+      font-size: 12px;
+    }
+    .motion-stamp {
+      font-size: 12px;
+    }
+    .lab-range {
+      gap: 6px;
+    }
+  }
+  @container motion (max-width:370px) {
+    figcaption .lab-title {
+      font-size: 15px;
+      text-wrap: balance;
+    }
+    .motion-buttons {
+      justify-content: center;
+    }
+    .motion-stamp {
+      margin: 3px auto 0;
+      text-align: center;
+      flex: 1 0 100%;
+    }
+    .motion-task {
+      font-size: 13px;
+    }
+    .motion-tabs button {
+      flex: 1 1 42%;
+    }
+    .lab-options.four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .motion-buttons button.lab-main {
+      min-width: 42%;
+    }
+  }
+}
+
+.suzhe-site .lab-popup .vp-doc .ai-lab.motion-lab .hold-shot {
+  top: 0;
+}

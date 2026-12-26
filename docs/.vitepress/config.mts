@@ -67,6 +67,8 @@ export default defineConfig({
           '**/.vitepress/.temp/**',
           '**/.vitepress/dist/**',
           '**/.vitepress/config.mts.timestamp-*.mjs',
+          // Data loaders also create short-lived modules that are gone before a theme reload.
+          '**/*.data.ts.timestamp-*.mjs',
         ],
       },
     },

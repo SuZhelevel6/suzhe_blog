@@ -16,9 +16,10 @@ export function relevance(query: string, { route, meta }: BlogEntry) {
   if (title === query) return 110
   if (title.startsWith(query)) return 100
   if (title.includes(query)) {
-    // "RAG" is a word in "RAG 检索", but only a substring of "Fragment".
-    const token = title.split(/[^a-z0-9_]+/).includes(query)
-    if (token || /\p{Script=Han}/u.test(query)) return 90
+    // Match entire phrases as well as single words. "Vibe Motion" spans two
+    // words, whereas "RAG" is still just a substring of "Fragment".
+    const words = ' ' + title.replace(/[^a-z0-9_]+/g, ' ') + ' '
+    if (words.includes(' ' + query + ' ') || /\p{Script=Han}/u.test(query)) return 90
     return 46
   }
   if (query.includes(' ') && query.split(' ').every((word) => title.includes(word))) return 85

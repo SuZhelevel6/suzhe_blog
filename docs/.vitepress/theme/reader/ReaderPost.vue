@@ -37,6 +37,7 @@ const book = computed(() =>
   chapters.value.length ? props.pages.find((p) => p.route === bookRoute.value) : undefined,
 )
 const isBookIndex = computed(() => book.value?.route === route.value)
+const introFirst = computed(() => isBookIndex.value && frontmatter.value.chaptersAfterIntro)
 const totals = computed(() => {
   if (!isBookIndex.value) return info.value
   const parts = [info.value, ...chapters.value.map((c) => reading[c.route.slice(1) + '.md'])]
@@ -175,8 +176,19 @@ onUnmounted(() => clearTimeout(reset))
           <button type="button" @click="resume">继续上次阅读 · {{ last.percent }}% →</button>
           <button type="button" @click="dismiss" aria-label="清除阅读进度">×</button>
         </div>
-        <BookContents v-if="book" :book="book" :chapters="chapters" :current="route" />
+        <BookContents
+          v-if="book && !introFirst"
+          :book="book"
+          :chapters="chapters"
+          :current="route"
+        />
         <Content class="vp-doc" />
+        <BookContents
+          v-if="book && introFirst"
+          :book="book"
+          :chapters="chapters"
+          :current="route"
+        />
         <p v-if="!info" class="reader-unpublished">这篇笔记还在整理中。</p>
         <div v-if="article?.meta.tag?.length" class="reader-tags" data-pagefind-ignore="all">
           <a

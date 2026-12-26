@@ -20,7 +20,7 @@ test('搜索优先匹配标题，正文结果可以直达小节', async ({ page 
   await page.goto('./')
   await byName(page, '搜索文章').click()
   const query = page.getByRole('searchbox')
-  for (const term of ['Room', 'ANR', 'StateFlow', 'Binder']) {
+  for (const term of ['Room', 'ANR', 'StateFlow', 'Binder', 'Vibe Motion']) {
     await query.fill(term)
     await expect(page.locator('.matches .search-entry strong').first()).toContainText(term)
     await expect(page.locator('.matches .search-section').first()).toBeVisible()

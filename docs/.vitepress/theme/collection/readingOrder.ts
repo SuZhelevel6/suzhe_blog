@@ -528,6 +528,16 @@ export const readingOrder: Record<string, Topic[]> = {
   ai: [
     aiNative,
     {
+      title: 'AI 视频创作',
+      items: [
+        [
+          '/ai/vibe-motion',
+          '用 Vibe Motion 做一条 16 秒的动画',
+          '从一段音乐到《差一点点》，跟着红尾巴拆镜头、调曲线、逐帧验片',
+        ],
+      ],
+    },
+    {
       title: 'Aether 项目手记',
       items: [
         [

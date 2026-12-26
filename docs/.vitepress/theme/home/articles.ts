@@ -30,7 +30,7 @@ export const categories = [
     title: 'Android 应用',
     description: '应用组件、Jetpack 与架构实践',
   },
-  { id: 'ai', name: 'AI', title: 'AI 专栏', description: 'AI Native 实战、智能体与编程工具' },
+  { id: 'ai', name: 'AI', title: 'AI 专栏', description: 'AI Native 实战、AI 视频创作与编程工具' },
   {
     id: 'tech-notes',
     name: '杂谈',

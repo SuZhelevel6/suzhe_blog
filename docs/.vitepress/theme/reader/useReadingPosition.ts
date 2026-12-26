@@ -103,8 +103,17 @@ export function useReadingPosition(article: Ref<HTMLElement | undefined>, route:
   }
   onMounted(() => {
     const place = savedPlaces().find(([path]) => path === route)?.[1]
-    if (place && place.percent < 100 && !location.hash && !history.state?.scrollPosition)
+    if (place && place.percent < 100 && !location.hash && !history.state?.scrollPosition) {
+      // On reload Chrome may restore scrollY before hydration. Inserting the resume
+      // bar then shifts the scroll anchor and immediately clears the saved place.
+      // Only normalise this initial reload, never a history traversal or a deep link.
+      const nav = performance.getEntriesByType('navigation')[0] as
+        | PerformanceNavigationTiming
+        | undefined
+      if (nav?.type === 'reload' && new URL(nav.name).pathname === location.pathname && scrollY)
+        window.scrollTo({ top: 0, behavior: 'instant' })
       last.value = place
+    }
     headings = Array.from(
       article.value?.querySelectorAll<HTMLElement>('.vp-doc :is(h2,h3,h4,h5,h6)[id]') || [],
     ).filter((h) => h.offsetHeight > 0)

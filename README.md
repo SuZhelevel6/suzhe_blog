@@ -65,6 +65,16 @@ python3 -B docs/public/ai-native/evaluation.py
 
 更新检索样本或排名算法后，运行 `python3 -B docs/public/ai-native/retrieval.py --export > docs/.vitepress/theme/labs/library.json`。核对第 2 篇 Q1 在 BM25 下的 336、337、523 字节三个输入。工具回放和评测面板共用 `workflow.ts`，变更后对照脚本核算八项任务的办结数、调用次数和预算。
 
+### AI 视频创作
+
+《差一点点》从 `docs/ai/vibe-motion.md` 进入。七章在 `docs/ai/video/` 下。总览页用 `chaptersAfterIntro: true` 将成片放在全书目录前。分章共用博客已有的导航、进度、检索和分享图生成逻辑。
+
+- `theme/labs/motion/` 包含正文和弹窗共用的六个实验，以及起音图、调用关系、采样记录、快门对照和验收清单。独立入口的格式是 `/suzhe_blog/labs/?lab=motion-camera`。实验 ID 和章节锚点在 `theme/labs/experiments.ts`。浏览器录制是无声预览，支持的封装取决于浏览器。
+- `Viewport.vue` 在可见且有 WebGL 2 时才加载 `renderer.ts`。静止时不循环绘制。禁用 WebGL 或上下文丢失时使用 Canvas 2D 示意。交付清单只在本地保存勾选状态。片尾配置通过 JSON 手动复制和导回。
+- `docs/public/ai-video/first.py` 是正文直接引用的最小例程，在空目录用 Python、Pillow 和带 libx264 的 FFmpeg 运行。`mouse.webp` 可选。请勿把输出写回博客素材目录。
+- `almost.mp4` 是去掉原配乐的拟音版，原配乐和私人参考图不入库。`score.json` 只含原曲的分析数值。四段历史对比将三版画面按相同帧号横向拼接，各栏 448 × 252。`shutter.*` 是固定终版动作后补渲的四组对照，和历史版本分开。
+- `probe.bin` 是 16 帧 × 10 个采样 × 80 个小端 float32，帧序和 `slices.webp` 一一对应。每条保留相机头和编号 0、75、541 三份矩阵。更新资源时一并检查 `FrameProbe.vue`、`project.ts`、`tests/motion.test.mjs` 与正文的实测值。不要加入原始缓存或工程压缩包。
+
 ### Aether 项目手记
 
 - 互动导览由 `docs/ai/aether-guide.md` 引入，分章内容、Three.js 模型、动画与图解在 `docs/.vitepress/theme/aether/`。站点只加载这一页需要的交互代码，不依赖外部服务或 Aether 私有仓库。

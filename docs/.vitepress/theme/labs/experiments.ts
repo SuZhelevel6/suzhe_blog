@@ -93,6 +93,70 @@ export const nativeExperiments = [
     () => import('./EvaluationLab.vue'),
   ),
 ]
+export const motionTopic = 'AI 视频创作'
+export const motionExperiments = [
+  lab(
+    motionTopic,
+    'motion-timeline',
+    '时间轴',
+    '把落爪调晚几帧，还踩得准吗？',
+    13,
+    '/ai/video/02-score',
+    () => import('./motion/TimelineLab.vue'),
+    'timeline',
+  ),
+  lab(
+    motionTopic,
+    'motion-layers',
+    '三维拆层',
+    '站到摄像机外，它能拍到哪里？',
+    14,
+    '/ai/video/03-render',
+    () => import('./motion/LayersLab.vue'),
+    'layers',
+  ),
+  lab(
+    motionTopic,
+    'motion-easing',
+    '缓动曲线',
+    '同样两秒，哪颗珠子会冲过终点？',
+    15,
+    '/ai/video/04-motion',
+    () => import('./motion/EasingLab.vue'),
+    'easing',
+  ),
+  lab(
+    motionTopic,
+    'motion-camera',
+    '镜头构图',
+    '往前走和缩小视场角，看起来一样吗？',
+    16,
+    '/ai/video/05-camera',
+    () => import('./motion/CameraLab.vue'),
+    'camera',
+  ),
+  lab(
+    motionTopic,
+    'motion-compare',
+    '逐帧对比',
+    '同一只发条鼠，哪一版更容易看清？',
+    17,
+    '/ai/video/06-review',
+    () => import('./motion/CompareLab.vue'),
+    'compare',
+  ),
+  lab(
+    motionTopic,
+    'motion-studio',
+    '动态片尾',
+    '怎样给自己的片尾留出阅读时间？',
+    18,
+    '/ai/video/07-studio',
+    () => import('./motion/StudioLab.vue'),
+    'studio',
+  ),
+]
+
 export const experiments = [
   lab(
     android,
@@ -227,4 +291,5 @@ export const experiments = [
     () => import('./WilsonLab.vue'),
     '小样本全对-离放心交付还有多远',
   ),
+  ...motionExperiments,
 ]

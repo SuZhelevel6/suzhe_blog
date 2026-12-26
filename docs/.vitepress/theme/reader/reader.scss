@@ -563,7 +563,11 @@ html:has(.suzhe-site .sz-reader) {
   .outline-title {
     color: var(--ink);
     margin-bottom: 12px;
+    @media (min-width: 981px) and (max-width: 1200px) {
+      gap: 4px;
+    }
     strong {
+      white-space: nowrap;
       font-size: 15px;
       font-weight: 620;
     }

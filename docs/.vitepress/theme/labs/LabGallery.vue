@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
-import { experiments, nativeExperiments } from './experiments'
+import { experiments, motionExperiments, motionTopic, nativeExperiments } from './experiments'
 import LabBadge from './LabBadge.vue'
 
 const props = defineProps<{ full?: boolean }>()
 const topics = ['全部', ...new Set(experiments.map((e) => e.topic))]
-const filter = ref('全部')
+const filter = ref(props.full ? '全部' : 'AI Native')
 const entries = computed(() =>
   !props.full
-    ? nativeExperiments
+    ? filter.value === motionTopic
+      ? motionExperiments
+      : nativeExperiments
     : experiments.filter((item) => filter.value === '全部' || item.topic === filter.value),
 )
 
@@ -79,7 +81,17 @@ onBeforeUnmount(() => dialog.value?.close())
     </div>
     <div v-else class="gallery-title">
       <h2 id="lab-gallery-heading">互动实验室</h2>
-      <span>本地演示 · 无需密钥</span>
+      <div class="lab-series" role="group" aria-label="AI 实验分类">
+        <button
+          v-for="name in ['AI Native', motionTopic]"
+          :key="name"
+          type="button"
+          :aria-pressed="filter === name"
+          @click="filter = name"
+        >
+          {{ name }}
+        </button>
+      </div>
       <a :href="withBase('/labs/')" class="see-labs">全部实验 →</a>
     </div>
     <div class="lab-grid-links">
@@ -162,11 +174,41 @@ html:has(.lab-popup[open]) {
       transform: translateX(5px);
     }
   }
-  .aether-entry {
-    margin-left: 24px;
+  .ai-entries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    margin-top: 16px;
+    .start-native {
+      margin-top: 0;
+    }
   }
   .lab-gallery {
     margin-bottom: clamp(44px, 5vw, 72px);
+    .lab-series {
+      display: flex;
+      gap: 5px;
+      button {
+        min-height: 44px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        color: var(--dim);
+        font-weight: 550;
+        &[aria-pressed='true'],
+        &:hover {
+          color: var(--blue);
+          background: var(--wash);
+        }
+      }
+      @media (max-width: 600px) {
+        width: 100%;
+        order: 3;
+        button {
+          flex: 1;
+        }
+      }
+    }
     .gallery-title {
       display: flex;
       align-items: baseline;

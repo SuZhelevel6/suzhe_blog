@@ -121,6 +121,57 @@ defineProps<{ index: number }>()
         />
       </g>
     </g>
+    <g v-else-if="index === 13">
+      <path d="M7 13h110M7 33h110M7 51h110" class="thin" />
+      <path v-for="i of 11" :key="i" :d="'M' + (i * 10 + 2) + ' 13v6'" class="thin" />
+      <rect class="mist" x="11" y="26" width="72" height="12" rx="3" />
+      <rect class="mist" x="42" y="45" width="68" height="12" rx="3" />
+      <path class="solid" d="m44 26 6 6-6 6-6-6z M86 45l6 6-6 6-6-6z" />
+      <g class="lens">
+        <path d="M66 10v52" />
+        <path d="M60 6h12l-6 10z" class="solid" />
+      </g>
+    </g>
+    <g v-else-if="index === 14">
+      <path d="M13 43 62 24l49 19-49 19z" class="mist" />
+      <path d="M13 33 62 14l49 19-49 19z" class="paper" />
+      <g class="message">
+        <path d="M13 23 62 4l49 19-49 19z" class="glass" />
+        <ellipse cx="62" cy="23" rx="14" ry="6" class="solid" />
+      </g>
+    </g>
+    <g v-else-if="index === 15">
+      <path d="M15 7v51h96M15 58l94-46M35 58v-48M74 58v-48" class="thin" />
+      <path d="M15 58C58 58 44 12 109 12" class="draw" stroke-width="3" />
+      <path d="M15 58h43M109 12H44" stroke-dasharray="3 3" />
+      <circle cx="58" cy="58" r="4" class="solid" />
+      <circle cx="44" cy="12" r="4" class="solid" />
+    </g>
+    <g v-else-if="index === 16">
+      <rect x="18" y="8" width="88" height="54" rx="6" class="mist" />
+      <path d="M47 8v54M77 8v54M18 26h88M18 44h88" class="thin" />
+      <g class="lens">
+        <circle cx="68" cy="38" r="16" class="paper" />
+        <circle cx="68" cy="38" r="10" class="solid" />
+        <circle cx="65" cy="35" r="4" class="paper" />
+      </g>
+    </g>
+    <g v-else-if="index === 17">
+      <rect x="13" y="11" width="98" height="48" rx="6" class="paper" />
+      <path d="M13 17q0-6 6-6h43v48H19q-6 0-6-6Z" class="mist" />
+      <path d="m21 51 19-22 17 18 17-21 29 25z" class="glass" />
+      <g class="message">
+        <path d="M62 5v60" />
+        <circle cx="62" cy="35" r="10" class="paper" />
+        <path d="m59 32-3 3 3 3m6-6 3 3-3 3" />
+      </g>
+    </g>
+    <g v-else-if="index === 18">
+      <rect x="18" y="12" width="88" height="46" rx="5" class="mist" />
+      <path d="M38 25v-3h28v3m-14-3v25m-6 0h12" stroke-width="3" />
+      <path class="draw" d="M76 22v26" stroke-dasharray="3 4" />
+      <path d="m90 44 2 20 5-7 8-2z" class="solid message" />
+    </g>
     <g v-else>
       <path d="M11 7v52h103M11 43h103M11 25h103" class="thin" />
       <path d="M14 50 39 31 62 43 83 23 109 12" class="draw" stroke-width="2.5" />

@@ -45,6 +45,17 @@ export const learningPaths: { title: string; steps: [string, string, string?][] 
     ],
   },
   {
+    title: '跟着一条红尾巴学动画',
+    steps: [
+      ['/ai/vibe-motion', '看完 16 秒短片'],
+      ['/ai/video/01-first-cut', '生成自己的第一个 MP4', 'first-run'],
+      ['/ai/video/02-score', '把落爪挪晚几帧', 'timeline'],
+      ['/ai/video/04-motion', '给身体留一点惯性', 'easing'],
+      ['/ai/video/06-review', '对照三个版本验片', 'compare'],
+      ['/ai/video/07-studio', '做一张自己的动态片尾', 'studio'],
+    ],
+  },
+  {
     title: '电视上的节目从哪里来',
     steps: [
       ['/android-system/customization/DVBTuner驱动运作机制分析', '认识调谐器'],
