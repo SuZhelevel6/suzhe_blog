@@ -1,4 +1,4 @@
-import { aiNative, readingOrder } from './readingOrder'
+import { anrCases, readingOrder } from './readingOrder'
 
 const embedded = '/android-system/embedded-guide/'
 const framework = '/android-system/framework/'
@@ -40,7 +40,7 @@ export const learningPaths: { title: string; steps: [string, string, string?][] 
     title: '把 ANR 交给诊断助手',
     steps: [
       ['/android-app/performance/ANR原理与实战', '手动定位等待关系'],
-      ...aiNative.items.map(([path, name]): [string, string] => [path, name]),
+      ...anrCases.items.map(([path, name]): [string, string] => [path, name]),
       ['/ai/aether', '交接排查进度'],
     ],
   },

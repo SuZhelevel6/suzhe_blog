@@ -23,9 +23,16 @@ const current = computed(() => entries.value[selected.value] || entries.value[0]
 function syncUrl() {
   if (!props.full) return
   const url = new URL(location.href)
+  if (filter.value === '全部') url.searchParams.delete('topic')
+  else url.searchParams.set('topic', filter.value)
   if (active.value) url.searchParams.set('lab', current.value.id)
   else url.searchParams.delete('lab')
   history.replaceState(history.state, '', url)
+}
+function filterBy(topic: string) {
+  filter.value = topic
+  selected.value = 0
+  syncUrl()
 }
 function select(index: number) {
   selected.value = index
@@ -40,9 +47,13 @@ function close() {
   syncUrl()
 }
 onMounted(() => {
-  const key = new URLSearchParams(location.search).get('lab')
+  if (!props.full) return
+  const params = new URLSearchParams(location.search)
+  const topic = params.get('topic')
+  if (topic && topics.includes(topic)) filter.value = topic
+  const key = params.get('lab')
   const match = entries.value.findIndex((item) => item.id === key)
-  if (props.full && match >= 0 && dialog.value?.showModal) select(match)
+  if (match >= 0 && dialog.value?.showModal) select(match)
 })
 
 function open(event: MouseEvent, index: number) {
@@ -73,7 +84,7 @@ onBeforeUnmount(() => dialog.value?.close())
         v-for="topic of topics"
         :key="topic"
         :aria-pressed="filter === topic"
-        @click="filter = topic"
+        @click="filterBy(topic)"
       >
         {{ topic }}
       </button>
@@ -97,7 +108,7 @@ onBeforeUnmount(() => dialog.value?.close())
     <div class="lab-grid-links">
       <a
         v-for="(entry, i) in entries"
-        :key="entry.title"
+        :key="entry.id"
         :href="entry.article"
         class="vp-raw"
         aria-haspopup="dialog"

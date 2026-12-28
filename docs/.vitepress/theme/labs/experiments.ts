@@ -1,5 +1,6 @@
 import { defineAsyncComponent, type Component } from 'vue'
-import { aiNative } from '../collection/readingOrder'
+import { anrCases } from '../collection/readingOrder'
+import { chapters } from '../native/course'
 import { pageLink } from '../home/articles'
 import { picks } from '../home/picks'
 
@@ -37,59 +38,99 @@ const android = 'Android'
 const dev = '项目实践'
 const fundamentals = 'AI 原理'
 
-export const nativeExperiments = [
+// 以教材章号关联目录，弹窗与正文使用相同实验。只在打开时加载实验组件。
+function chapterLab(
+  number: number,
+  title: string,
+  badge: number,
+  load: () => Promise<{ default: Component }>,
+) {
+  const chapter = chapters.find((c) => c.id === number)!
+  const id = number === 1 ? 'model-dependency' : 'native-' + String(number).padStart(2, '0')
+  return lab(ai, id, title, chapter.experiment, badge, chapter.route, load)
+}
+
+const bookExperiments = [
+  chapterLab(1, '模型移除', 19, () => import('../native/DependencyLab.vue')),
+  chapterLab(2, '复核成本', 5, () => import('../native/labs/DelegationLab.vue')),
+  chapterLab(3, '请求追踪', 6, () => import('../native/labs/RequestLab.vue')),
+  chapterLab(4, '因果掩码', 2, () => import('../native/labs/MaskLab.vue')),
+  chapterLab(5, '梯度下降', 5, () => import('../native/labs/LossLab.vue')),
+  chapterLab(6, '温度与采样', 0, () => import('../native/labs/DecoderLab.vue')),
+  chapterLab(7, '表格采样', 17, () => import('../native/labs/ResolutionLab.vue')),
+  chapterLab(8, 'JSON 校验', 19, () => import('../native/labs/SchemaLab.vue')),
+  chapterLab(9, '上下文预算', 12, () => import('../native/labs/BudgetLab.vue')),
+  chapterLab(10, '会话记忆', 7, () => import('../native/labs/MemoryLab.vue')),
+  chapterLab(11, '检索与融合', 1, () => import('../native/labs/EvidenceLab.vue')),
+  chapterLab(12, '工具回执', 6, () => import('../native/labs/CallingLab.vue')),
+  chapterLab(13, '并行调度', 9, () => import('../native/labs/ScheduleLab.vue')),
+  chapterLab(14, '决策循环', 2, () => import('../native/labs/DecisionLab.vue')),
+  chapterLab(15, '任务交接', 6, () => import('../native/labs/TeamLab.vue')),
+  chapterLab(16, '离线撤回', 4, () => import('../native/labs/RevisionLab.vue')),
+  chapterLab(17, '访问隔离', 1, () => import('../native/labs/ScopeLab.vue')),
+  chapterLab(18, '工单对账', 3, () => import('../native/labs/DeliveryLab.vue')),
+  chapterLab(19, '显存预算', 0, () => import('../native/labs/CapacityLab.vue')),
+  chapterLab(20, '配对评测', 19, () => import('../native/labs/PairedLab.vue')),
+  chapterLab(21, '灰度发布', 5, () => import('../native/labs/GateLab.vue')),
+  chapterLab(22, '综合项目', 9, () => import('../native/labs/CapstoneLab.vue')),
+]
+
+// 专栏入口每编各选一项。完整列表按全书顺序展示。
+export const nativeExperiments = [1, 4, 11, 14, 18, 22].map((number) => bookExperiments[number - 1])
+
+const caseExperiments = [
   lab(
-    ai,
+    'ANR 案例',
     'sampling',
     '模型采样',
     '调低温度，答案就一定对吗？',
     0,
-    aiNative.items[0][0],
+    anrCases.items[0][0],
     () => import('./SamplingLab.vue'),
   ),
   lab(
-    ai,
+    'ANR 案例',
     'retrieval',
     'RAG 检索',
     '多给一个字节，哪条规程消失了？',
     1,
-    aiNative.items[1][0],
+    anrCases.items[1][0],
     () => import('./RetrievalLab.vue'),
   ),
   lab(
-    ai,
+    'ANR 案例',
     'agent',
     'Agent 选路',
     '同一份任务，谁来决定下一步？',
     2,
-    aiNative.items[2][0],
+    anrCases.items[2][0],
     () => import('./AgentLab.vue'),
   ),
   lab(
-    ai,
+    'ANR 案例',
     'recovery',
     '断线恢复',
     '工单已提交，还能安全重试吗？',
     3,
-    aiNative.items[3][0],
+    anrCases.items[3][0],
     () => import('./RecoveryLab.vue'),
   ),
   lab(
-    ai,
+    'ANR 案例',
     'phone',
     '手机诊断',
     '怎样撤回一条已经发出的证据？',
     4,
-    aiNative.items[4][0],
+    anrCases.items[4][0],
     () => import('./PhoneLab.vue'),
   ),
   lab(
-    ai,
+    'ANR 案例',
     'evaluation',
     '上线评测',
     '哪一版助手值得推向更多用户？',
     5,
-    aiNative.items[5][0],
+    anrCases.items[5][0],
     () => import('./EvaluationLab.vue'),
   ),
 ]
@@ -212,7 +253,8 @@ export const experiments = [
     picks.anr.route,
     () => import('../reader/AnrTimeline.vue'),
   ),
-  ...nativeExperiments,
+  ...bookExperiments,
+  ...caseExperiments,
   lab(
     dev,
     'packet',
@@ -247,7 +289,7 @@ export const experiments = [
     '注意力',
     '相距很远的两行日志怎样发生联系？',
     2,
-    aiNative.items[0][0],
+    anrCases.items[0][0],
     () => import('./AttentionLab.vue'),
     '注意力怎样把相隔很远的两行联系起来',
   ),
@@ -257,7 +299,7 @@ export const experiments = [
     '排名融合',
     '两种检索各有结果，怎样合成一份？',
     0,
-    aiNative.items[1][0],
+    anrCases.items[1][0],
     () => import('./RankFusion.vue'),
     '两份排行榜怎样合成一份',
   ),
@@ -267,7 +309,7 @@ export const experiments = [
     '工具回执',
     '回执带错了编号，还能交给模型吗？',
     8,
-    aiNative.items[2][0],
+    anrCases.items[2][0],
     () => import('./ToolExchange.vue'),
     '把请求和回执配对',
   ),
@@ -277,7 +319,7 @@ export const experiments = [
     '恢复游标',
     '已经收到第九条消息，就能跳过前八条吗？',
     3,
-    aiNative.items[4][0],
+    anrCases.items[4][0],
     () => import('./CursorLab.vue'),
     '已经听说过-9-可以从-9-继续吗',
   ),
@@ -287,7 +329,7 @@ export const experiments = [
     '小样本评估',
     '测试全部通过，风险还剩多少？',
     5,
-    aiNative.items[5][0],
+    anrCases.items[5][0],
     () => import('./WilsonLab.vue'),
     '小样本全对-离放心交付还有多远',
   ),

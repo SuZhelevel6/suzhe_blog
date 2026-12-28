@@ -172,6 +172,12 @@ defineProps<{ index: number }>()
       <path class="draw" d="M76 22v26" stroke-dasharray="3 4" />
       <path d="m90 44 2 20 5-7 8-2z" class="solid message" />
     </g>
+    <g v-else-if="index === 19">
+      <rect x="8" y="12" width="48" height="46" rx="6" class="paper" />
+      <rect x="68" y="12" width="48" height="46" rx="6" class="mist" />
+      <path d="M18 24h26m-26 9h16m44-9h26m-26 9h16" />
+      <path d="m26 45 4 4 7-8m51 1 8 8m-8 0 8-8" stroke-width="2.6" />
+    </g>
     <g v-else>
       <path d="M11 7v52h103M11 43h103M11 25h103" class="thin" />
       <path d="M14 50 39 31 62 43 83 23 109 12" class="draw" stroke-width="2.5" />

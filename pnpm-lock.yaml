@@ -42,6 +42,9 @@ importers:
       '@types/three':
         specifier: 0.180.0
         version: 0.180.0
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       fontkit:
         specifier: 2.0.4
         version: 2.0.4

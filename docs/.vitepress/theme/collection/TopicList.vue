@@ -65,7 +65,12 @@ onMounted(() => {
     <div class="collection-controls" data-pagefind-ignore="all">
       <label class="collection-search">
         <svg class="icon" aria-hidden="true"><use href="#sz-find" /></svg>
-        <input v-model="keyword" type="search" aria-label="在本栏目中搜索" placeholder="搜索本栏目" />
+        <input
+          v-model="keyword"
+          type="search"
+          aria-label="在本栏目中搜索"
+          placeholder="搜索本栏目"
+        />
       </label>
       <template v-if="groups.length > 1">
         <div class="collection-topics" role="group" aria-label="按主题筛选">
@@ -97,9 +102,12 @@ onMounted(() => {
       <section v-for="group in results" :key="group.title" class="collection-topic">
         <h2>{{ group.title }}</h2>
         <div v-if="group.title === aiNative.title && !keyword.trim()" class="collection-guide">
-          <p>
-            从一条 Android ANR 日志出发，搭一个能查证、能纠错的智能诊断助手。按顺序读完六篇，或从感兴趣的问题开始。
-          </p>
+          <p>按章节系统学习 AI 原生应用开发，结合交互实验和自测检验理解。</p>
+          <a :href="pageLink('/ai/native/01-introduction')">
+            第 1 章 · AI 原生应用的定义与边界<svg class="icon" aria-hidden="true">
+              <use href="#sz-up-right" />
+            </svg>
+          </a>
         </div>
         <div v-if="group.title === '嵌入式 Android 开发指南'" class="collection-guide">
           <p>

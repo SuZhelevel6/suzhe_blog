@@ -72,6 +72,11 @@ html:has(.suzhe-site .sz-reader) {
       white-space: nowrap;
     }
   }
+  .reader-title.course-title {
+    font-family: var(--body-font);
+    font-size: clamp(26px, 3.1vw, 40px);
+    line-height: 1.36;
+  }
   @media (max-width: 640px) {
     .reader-byline .word-total {
       display: none;

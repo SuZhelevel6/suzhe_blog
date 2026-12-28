@@ -2,7 +2,7 @@
 layout: false
 sidebar: false
 title: AI 专栏
-description: 从一条 ANR 日志出发构建 AI 原生诊断助手，跟着《差一点点》学习 AI 视频创作。含互动实验与 Aether 项目手记。
+description: 通过《AI Native 实战》的知识图谱和章节学习 AI 原生应用开发，跟着《差一点点》学习 AI 视频创作。含互动实验与 Aether 项目手记。
 tags:
  - AI
 ---
@@ -18,7 +18,7 @@ import { aiNative } from '../.vitepress/theme/collection/readingOrder'
   <template #intro>
     <div class="ai-entries">
     <a class="start-native" :href="pageLink(aiNative.items[0][0])">
-      从第一篇读起
+      AI Native 实战 · 全书图谱
       <svg class="icon" aria-hidden="true"><use href="#sz-arrow" /></svg>
     </a>
     <a class="start-native" :href="pageLink('/ai/vibe-motion')">

@@ -11,6 +11,7 @@ export interface BlogEntry {
     description?: string
     book?: string
     chapter?: number
+    knowledgeMap?: boolean
     draft?: boolean
     publish?: boolean
     hidden?: boolean

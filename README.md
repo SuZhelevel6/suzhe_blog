@@ -49,11 +49,25 @@ tags: [AI, 编程工具]
 
 ### AI Native 实战和互动实验
 
-六篇正文在 `docs/ai/native/`。每篇主实验的标题使用固定的 `{#lab}` 锚点。专栏的实验入口和文章共用 `docs/.vitepress/theme/labs/` 下的 Vue 组件。调整阅读顺序时，同步检查 `aiNative.items` 和 `labs/experiments.ts` 的入口顺序。
+《AI Native 实战》共 6 编、22 章、111 节，每章配有实验、独立的 Python 示例、术语索引和自测。可访问[全书图谱](https://suzhelevel6.github.io/suzhe_blog/ai/native/guide.html)、[章节目录](https://suzhelevel6.github.io/suzhe_blog/ai/native/guide.html#chapters)、[中英文术语](https://suzhelevel6.github.io/suzhe_blog/ai/native/guide.html#terms)和[全书实验](https://suzhelevel6.github.io/suzhe_blog/labs/?topic=AI+Native)。
+
+- 总览在 `docs/ai/native/guide.md`，使用 `knowledgeMap: true`。在 `docs/.vitepress/theme/native/course.ts` 中维护章节路径、目标、目录、概念关系与直接先修章。后续章节由先修关系推导。
+- 正文使用 `book: /ai/native/guide` 和 `chapter`。小节标题使用 `## 1.1 标题 {#section-1}` 的形式，主实验使用 `{#lab}`。`native/glossary.data.ts` 从各章「术语索引」到「自测」之间的三列表格读取词条和锚点。
+- 在 `theme/labs/experiments.ts` 的 `bookExperiments` 中登记每章实验。第 1 章保留 `?lab=model-dependency`，第 2 至 22 章使用 `?lab=native-02` 到 `?lab=native-22`。文章和实验室弹窗共用实现。
+- [全书示例代码](https://suzhelevel6.github.io/suzhe_blog/ai-native/ai-native-examples.zip)由 `.vitepress/configs/courseExamples.ts` 从 Python 代码块和 `docs/public/ai-native/` 下的项目源文件生成。开发服务器按需返回 ZIP，生产构建直接写入站点，不提交生成的压缩包。
+- `node --test tests/native*.test.mjs` 校验章节、示例和关键计算。安装 Python 3.9 或以上版本即可运行离线练习。只有可选的 `local_model.py` 需另行配置本机 Ollama 和支持结构化输出的模型。
+
+```sh
+python3 docs/public/ai-native/workshop.py check
+python3 docs/public/ai-native/workshop.py compare
+python3 docs/public/ai-native/workshop.py prompt AN1
+```
+
+原六篇 ANR 诊断助手文章保留在 `docs/ai/native/` 的原地址。案例阅读顺序由 `theme/collection/readingOrder.ts` 中的 `anrCases.items` 管理。调整顺序时同步检查实验入口。
 
 统一实验室入口位于 `docs/labs/index.md`。实验登记在 `theme/labs/experiments.ts`，按需加载各自的 Vue 组件，文章和弹窗共用同一份实现。分享时可用 `/suzhe_blog/labs/?lab=boot` 直接打开指定实验。Android、协程和 TS 包演示在 `theme/labs/systems/` 下，模拟数据只在本地计算。
 
-演示只使用合成数据，浏览器不调用模型。配套源码放在 `docs/public/ai-native/`。用 Python 3.10 或更新版本可以复现大部分实验。可选的 SDK 回放和 Kotlin 示例的环境见第 1、5 篇。
+AI Native 演示只使用合成数据，浏览器不调用模型。ANR 案例配套源码放在 `docs/public/ai-native/`。用 Python 3.10 或更新版本可以复现大部分实验。可选的 SDK 回放和 Kotlin 示例的环境见案例集第 1、5 篇。
 
 ```sh
 python3 -B docs/public/ai-native/model.py
@@ -63,7 +77,7 @@ python3 -B docs/public/ai-native/ticket.py
 python3 -B docs/public/ai-native/evaluation.py
 ```
 
-更新检索样本或排名算法后，运行 `python3 -B docs/public/ai-native/retrieval.py --export > docs/.vitepress/theme/labs/library.json`。核对第 2 篇 Q1 在 BM25 下的 336、337、523 字节三个输入。工具回放和评测面板共用 `workflow.ts`，变更后对照脚本核算八项任务的办结数、调用次数和预算。
+更新检索样本或排名算法后，运行 `python3 -B docs/public/ai-native/retrieval.py --export > docs/.vitepress/theme/labs/library.json`。核对案例集第 2 篇 Q1 在 BM25 下的 336、337、523 字节三个输入。工具回放和评测面板共用 `workflow.ts`，变更后对照脚本核算八项任务的办结数、调用次数和预算。
 
 ### AI 视频创作
 

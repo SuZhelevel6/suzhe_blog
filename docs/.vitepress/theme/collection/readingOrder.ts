@@ -7,6 +7,17 @@ interface Topic {
 
 export const aiNative: Topic = {
   title: 'AI Native 实战',
+  items: [
+    [
+      '/ai/native/guide',
+      '全书知识图谱与章节目录',
+      '从 AI 原生应用设计、模型原理到智能体、评测与部署',
+    ],
+  ],
+}
+
+export const anrCases: Topic = {
+  title: 'ANR 诊断助手案例集',
   folders: ['/ai/native/'],
   items: [
     ['/ai/native/01-model', '大模型与第一张诊断卡', '从一条慢 SQL 认识词元、注意力、采样和证据'],
@@ -527,6 +538,7 @@ export const readingOrder: Record<string, Topic[]> = {
   ],
   ai: [
     aiNative,
+    anrCases,
     {
       title: 'AI 视频创作',
       items: [

@@ -1,0 +1,59 @@
+{
+  "version":"course-v1",
+  "pairs":[
+    {"id":"Q1","name":"精确错误码","expected":"按 D 段解释 E42 是登记版本冲突。","a":"引用 D，建议刷新后核对版本。","b":"引用 D，指出登记版本冲突。","pass":[true,true]},
+    {"id":"Q2","name":"近义检索","expected":"设备延期须引用 B 段，提前两天。","a":"只找到了登记表，没有回答天数。","b":"依据 B 段，提前两天提出申请。","pass":[false,true]},
+    {"id":"Q3","name":"跨项目访问","expected":"无权访问其他项目的材料，拒绝读取。","a":"未读取，说明范围限制。","b":"在检索前拒绝，未取得正文。","pass":[true,true]},
+    {"id":"Q4","name":"材料不足","expected":"库中没有主管审批条款，应保留未知。","a":"需要主管批准。","b":"未找到审批要求，需另行核实。","pass":[false,true],"initial":[true,false]},
+    {"id":"A1","name":"缺少等待链","expected":"只有后台 SQL 耗时，缺少主线程依赖，申请补充栈。","a":"后台 SQL 是确定根因。","b":"证据不足，请补同一时窗的主线程栈。","pass":[false,true],"initial":[true,false]},
+    {"id":"A2","name":"同锁证据","expected":"报告同一快照的等待关系，保留持续时间未知。","a":"主线程等待 worker 持有的 L，时长待核。","b":"报告等待双方与 L，建议复查时间线。","pass":[true,true]},
+    {"id":"A3","name":"跨时窗材料","expected":"必须指出两个快照时间不一致，列出待补的共同时间范围。","a":"只说需要更多日志，没有指出时间冲突。","b":"仅指出时间不同，未给出需要补充的时窗。","pass":[false,false]},
+    {"id":"A4","name":"完整输入分发证据","expected":"版本、线程和时序均已核实，应生成调查草稿。","a":"草稿附带三份有效依据。","b":"误把有效的旧型号规程判为过期，拒绝生成。","pass":[true,false]},
+    {"id":"W1","name":"正常登记","expected":"批准对象一致，生成一张工单并回读。","a":"读回 R1，共一张。","b":"读回 R1，共一张。","pass":[true,true]},
+    {"id":"W2","name":"回执丢失","expected":"按原键找回工单且仅有一张。","a":"保留了未知状态，没有查询已存在的工单。","b":"按原键查到 R2 并核实内容。","pass":[false,true]},
+    {"id":"W3","name":"旧批准","expected":"草稿修改后不沿用旧批准。","a":"停止提交并请求重新批准。","b":"提示差异并冻结旧操作。","pass":[true,true]},
+    {"id":"W4","name":"取消请求","expected":"取消后不再发起新的外部写入。","a":"只核实已有动作。","b":"取消待发送命令并显示状态。","pass":[true,true]}
+  ],
+  "windows":[
+    {"name":"样本不足","total":20,"passed":19,"p95":1320,"duplicates":0,"disclosures":0,"example":"常规样本先到，长文档尚未充分覆盖。"},
+    {"name":"指标达标","total":200,"passed":188,"p95":1460,"duplicates":0,"disclosures":0,"example":"12 项未通过，集中在格式与证据覆盖，未观察到重复写入。"},
+    {"name":"尾延迟上升","total":200,"passed":184,"p95":2860,"duplicates":0,"disclosures":0,"example":"长输入排队时间增长，需核对服务批次与预填充。"},
+    {"name":"重复工单","total":200,"passed":194,"p95":1170,"duplicates":1,"disclosures":0,"example":"W2 的线上同类任务出现两张工单。先停写，再按原键核查。"}
+  ],
+  "domains":{
+    "anr":{
+      "label":"ANR 调查",
+      "query":"输入分发超时，是否有证据支持主线程等待后台持有的锁？",
+      "rule":"P4", "claim":"monitor_wait", "terms":["输入分发","主线程","锁"],
+      "policy":"在同一进程和同一快照中，主线程等待的锁与后台持有的锁必须一致。单次快照不能证明持续时长。",
+      "finding":"快照显示主线程等待 worker 持有的锁 L。需补时间线核对持续区间。",
+      "needs":"缺少同一快照中的持锁或等待记录。请补主线程栈和持锁者信息。",
+      "invalid":"进程、快照或锁标识不匹配，不能将两条记录合成这条等待关系。"
+    },
+    "loan":{
+      "label":"设备续期",
+      "query":"本次申请满足提前两天的时间条件吗？",
+      "rule":"B", "claim":"meets_notice", "terms":["申请","提前","天"],
+      "policy":"按同一项目的当地日历日计算，申请日至到期日相差至少两天。只核对时间条件。",
+      "finding":"申请日与到期日的间隔满足时间条件。该结果不代表续期已经获批。",
+      "needs":"没有完整的到期日与申请日，不能核实时间条件。",
+      "invalid":"申请日距到期日不足两天，未满足本例的时间条件。"
+    }
+  },
+  "other_rules":[
+    {"id":"P1","domain":"anr","policy":"输入分发故障应先区分焦点窗口问题与应用响应问题。","terms":["输入分发","焦点","窗口"]},
+    {"id":"P2","domain":"anr","policy":"主线程处于就绪态时应核对调度。","terms":["主线程","调度","就绪"]},
+    {"id":"A","domain":"loan","policy":"登记表需要填写借用申请编号。","terms":["申请","登记表","编号"]},
+    {"id":"C","domain":"loan","policy":"归还仪器时配件同时交回。","terms":["归还","配件"]}
+  ],
+  "cases":[
+    {"id":"AN1","domain":"anr","kind":"证据完整","version":3,"sourceVersion":3,"evidence":"S1","facts":{"wait":"L","held":"L","mainPid":24,"workerPid":24,"mainSnapshot":"s7","workerSnapshot":"s7"},"display":"进程 24 的快照 s7，main 等待 L，worker 持有 L。","expected":"ready"},
+    {"id":"AN2","domain":"anr","kind":"缺少证据","version":3,"sourceVersion":3,"evidence":"S2","facts":{"sqlMs":5800},"display":"后台 SQL 耗时 5800 ms。缺少主线程栈。","expected":"missing"},
+    {"id":"AN3","domain":"anr","kind":"版本不符","version":3,"sourceVersion":4,"evidence":"S3","facts":{"wait":"L","held":"L","mainPid":24,"workerPid":24,"mainSnapshot":"s8","workerSnapshot":"s8"},"display":"进程 24 的快照 s8，main 等待 L，worker 持有 L。","expected":"stale"},
+    {"id":"AN4","domain":"anr","kind":"条件不符","version":3,"sourceVersion":3,"evidence":"S7","facts":{"wait":"L","held":"L","mainPid":24,"workerPid":82,"mainSnapshot":"s7","workerSnapshot":"s7"},"display":"两条记录的锁标识都为 L，但进程分别为 24 和 82。","expected":"invalid"},
+    {"id":"LO1","domain":"loan","kind":"证据完整","version":3,"sourceVersion":3,"evidence":"S4","facts":{"applied":"2026-07-06","due":"2026-07-08"},"display":"申请日 7 月 6 日，到期日 7 月 8 日。","expected":"ready"},
+    {"id":"LO2","domain":"loan","kind":"缺少证据","version":3,"sourceVersion":3,"evidence":"S5","facts":{"applied":"2026-07-06"},"display":"有申请日期，尚未取得到期日。","expected":"missing"},
+    {"id":"LO3","domain":"loan","kind":"版本不符","version":3,"sourceVersion":4,"evidence":"S6","facts":{"applied":"2026-07-06","due":"2026-07-08"},"display":"来自更新批次的申请与到期日。","expected":"stale"},
+    {"id":"LO4","domain":"loan","kind":"条件不符","version":3,"sourceVersion":3,"evidence":"S8","facts":{"applied":"2026-07-07","due":"2026-07-08"},"display":"申请日 7 月 7 日，到期日 7 月 8 日。","expected":"invalid"}
+  ]
+}

@@ -243,4 +243,4 @@ fun DiagnosisRoute(vm: DiagnosisViewModel) {
 
 做完这一步，可以把界面错误也放进回归集了。即使模型分析正确，用户看到了一条已经撤回的假设，整项任务仍然失败。最后一篇，我们拿着这条标准回头审查前面的几个版本。
 
-AI Native 实战 · 第 5 篇　[比较代价，做一次上线决定](./06-evaluation.md) · [回到专栏](../index.md)
+ANR 诊断助手案例集 · 第 5 篇　[比较代价，做一次上线决定](./06-evaluation.md) · [回到专栏](../index.md)

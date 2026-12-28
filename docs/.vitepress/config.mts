@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
+import { exampleArchive, examplePath, writeExamples } from './configs/courseExamples'
 import { configureReader } from './configs/reader'
 import { articleImages } from './configs/images'
 import {
@@ -41,6 +42,7 @@ export default defineConfig({
     inlineEntryStyles(config)
     writeFeed(config)
     writeChapterMaps(config)
+    writeExamples(config.srcDir, config.outDir)
     const { writeCards } = await import('./configs/cards')
     await writeCards(config)
     await images.write(config.outDir)
@@ -59,7 +61,18 @@ export default defineConfig({
     languageAlias: { gradle: 'groovy', kotin: 'kotlin' },
   },
   vite: {
-    plugins: [images.build],
+    plugins: [
+      images.build,
+      {
+        name: 'suzhe-course-download',
+        configureServer(server) {
+          server.middlewares.use(base + examplePath, (_request, response) => {
+            response.setHeader('Content-Type', 'application/zip')
+            response.end(exampleArchive(srcDir))
+          })
+        },
+      },
+    ],
     // A production build can run alongside the local preview. Ignore its transient files.
     server: {
       watch: {

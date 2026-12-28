@@ -71,8 +71,16 @@ onBeforeUnmount(() => {
     </a>
   </nav>
   <nav v-else class="book-toolbar" aria-label="章节导航" data-pagefind-ignore="all">
-    <a :href="pageLink(book.route) + '#chapters'"
+    <a
+      :href="
+        pageLink(book.route) + (book.meta.knowledgeMap ? '#chapter-' + (index + 1) : '#chapters')
+      "
       >全书目录 · {{ index + 1 }}/{{ chapters.length }}</a
+    >
+    <a
+      v-if="book.meta.knowledgeMap"
+      :href="pageLink(book.route) + '?chapter=' + (index + 1) + '#map'"
+      >本章知识图谱</a
     >
     <a v-if="chapters[index - 1]" :href="pageLink(chapters[index - 1].route)">上一章</a>
     <a v-if="chapters[index + 1]" :href="pageLink(chapters[index + 1].route)">下一章 →</a>
