@@ -155,6 +155,7 @@ onUnmounted(() => {
               </div>
             </Transition>
           </div>
+          <a class="nav-projects" :class="{ 'vp-raw': home }" :href="home ? '#projects' : withBase('/#projects')">项目</a>
           <a :class="{ 'vp-raw': home }" :href="home ? '#writing' : withBase('/#writing')">文章</a>
           <a
             class="nav-labs"

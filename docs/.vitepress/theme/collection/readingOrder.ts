@@ -550,8 +550,18 @@ export const readingOrder: Record<string, Topic[]> = {
       ],
     },
     {
-      title: 'Aether 项目手记',
+      title: 'AI 研发工具 · 项目手记',
       items: [
+        [
+          '/ai/android-dev-lessons',
+          'Android Dev Lessons，纠正一次，换个 AI 还能记住吗？',
+          '回看 522 段对话，用一款阅读器试验 Cursor 与 Codex 的跨端学习',
+        ],
+        [
+          '/ai/repo-behavior-map',
+          'repo-behavior-map，点了「借阅」以后呢？',
+          '沿着图书馆的 12 条状态转换，区分请求超时、确认未借和再次提交',
+        ],
         [
           '/ai/aether-guide',
           'Aether，换个 AI，接着上次的工作',

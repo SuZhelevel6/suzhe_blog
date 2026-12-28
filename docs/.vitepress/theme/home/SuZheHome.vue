@@ -5,6 +5,7 @@ import LightSignature from './LightSignature.vue'
 import ReadingPicks from './ReadingPicks.vue'
 import ArticleList from './ArticleList.vue'
 import RecentPosts from './RecentPosts.vue'
+import ProjectShowcase from './ProjectShowcase.vue'
 import { categories } from './articles'
 import { picks } from './picks'
 </script>
@@ -17,14 +18,20 @@ import { picks } from './picks'
           <p class="eyebrow">苏柘 <span>/</span> Android Developer</p>
           <h1>去发光，<br />而不是被照亮<span class="period">。</span></h1>
           <p class="intro">从系统启动到一次点击，拆解 Android。</p>
+          <a href="#projects" class="vp-raw project-jump">
+            看我的项目
+            <svg class="icon" aria-hidden="true"><use href="#sz-arrow" /></svg>
+          </a>
         </div>
         <LightSignature />
       </div>
     </section>
 
+    <ProjectShowcase />
+
     <ReadingPicks
       :pages="pages"
-      :entries="[picks.anr, picks.boot, picks.aether]"
+      :entries="[picks.anr, picks.boot, picks.flow]"
       title="精选文章"
       label="Selected writing"
     />
@@ -83,3 +90,22 @@ import { picks } from './picks'
     <ArticleList :pages="pages" />
   </SiteFrame>
 </template>
+
+<style scoped>
+.suzhe-home .statement a.project-jump {
+  pointer-events: auto;
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  margin-top: clamp(6px, 1vw, 16px);
+  font-size: clamp(13px, 1.05vw, 15px);
+  font-weight: 600;
+  color: var(--blue);
+}
+.project-jump .icon { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .project-jump .icon { transition: translate 180ms; }
+  .project-jump:hover .icon { translate: 0 3px; }
+}
+</style>

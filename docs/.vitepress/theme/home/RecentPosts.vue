@@ -9,7 +9,7 @@ const recent = computed(() =>
   props.pages
     .filter(
       (p) =>
-        isArticle(p) && ![picks.boot.route, picks.anr.route, picks.aether.route].includes(p.route),
+        isArticle(p) && ![picks.boot.route, picks.anr.route, picks.flow.route, picks.aether.route].includes(p.route),
     )
     .sort((a, b) => b.meta.date.localeCompare(a.meta.date))
     .slice(0, 3),

@@ -2,7 +2,7 @@
 layout: false
 sidebar: false
 title: AI 专栏
-description: 通过《AI Native 实战》的知识图谱和章节学习 AI 原生应用开发，跟着《差一点点》学习 AI 视频创作。含互动实验与 Aether 项目手记。
+description: 从《AI Native 实战》到《差一点点》，学习 AI 应用开发和视频创作。跟随 Android Dev Lessons、repo-behavior-map 和 Aether 的项目手记动手做实验。
 tags:
  - AI
 ---
