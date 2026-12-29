@@ -113,7 +113,7 @@ import { pageLink } from '../home/articles'
       <details class="note source-map">
         <summary>对照源码 · 从四条路径看整个框架</summary>
         <p>
-          这是我建议的阅读顺序。下面是各条路径对应的模块名称。仓库为私有，大家可以直接按图中的数据走向阅读。
+          阅读 <a href="https://github.com/SuZhelevel6/aether" target="_blank" rel="noopener noreferrer">Aether 源码</a>时，建议按下面的顺序，结合图中的数据流向查看各模块的实现。
         </p>
         <ol id="code-paths"></ol>
       </details>

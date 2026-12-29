@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { pageLink } from './articles'
+import GitHubMark from './GitHubMark.vue'
 import handoff from '../../../ai/android-dev-lessons.assets/handoff.webp'
 
 const profile = 'https://github.com/SuZhelevel6'
@@ -11,7 +12,7 @@ const projects = [
     description: '在 Cursor 和 Codex 间复用项目约定，核对回归测试范围。',
     route: '/ai/android-dev-lessons',
     label: '阅读开发实践',
-    open: true,
+    poster: handoff,
   },
   {
     id: 'repo-behavior-map',
@@ -20,7 +21,6 @@ const projects = [
     description: '从源码还原交互图，追踪取消、超时和重试的每一步。',
     route: '/ai/repo-behavior-map',
     label: '试走借阅流程',
-    open: false,
   },
   {
     id: 'aether',
@@ -29,7 +29,6 @@ const projects = [
     description: '通过 MCP 交接任务进度、排查依据和已排除的方案。',
     route: '/ai/aether',
     label: '阅读开发实践',
-    open: false,
   },
 ]
 </script>
@@ -46,7 +45,7 @@ const projects = [
       <article v-for="p in projects" :key="p.id" :class="['project', p.id]">
         <div class="copy">
           <div class="kind">
-            <svg v-if="p.open" viewBox="0 0 14 18" width="12" height="15" aria-hidden="true">
+            <svg v-if="p.poster" viewBox="0 0 14 18" width="12" height="15" aria-hidden="true">
               <path fill="currentColor" d="M0 0h14v18l-7-5-7 5z" />
             </svg>
             {{ p.category }}
@@ -57,8 +56,8 @@ const projects = [
           <p>{{ p.description }}</p>
         </div>
 
-        <div v-if="p.open" class="stage" aria-hidden="true">
-          <img :src="handoff" width="1486" height="590" alt="" decoding="async" loading="eager" />
+        <div v-if="p.poster" class="stage" aria-hidden="true">
+          <img :src="p.poster" width="1486" height="590" alt="" decoding="async" loading="eager" />
         </div>
         <svg v-else-if="p.id === 'repo-behavior-map'" class="artwork map" aria-hidden="true" viewBox="0 0 150 155">
           <defs>
@@ -115,12 +114,9 @@ const projects = [
           </a>
           <a v-if="p.id === 'aether'" class="tour" :href="pageLink('/ai/aether-guide')">互动导览</a>
           <a class="source" :href="profile + '/' + p.id" target="_blank" rel="noopener noreferrer"
-            :aria-label="p.name + (p.open ? ' · GitHub 源码' : ' · GitHub 仓库，需授权访问')">
-            <svg v-if="!p.open" class="lock" viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="4" y="9" width="12" height="9" rx="2" /><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3" />
-            </svg>
-            {{ p.open ? 'GitHub 源码' : 'GitHub 需授权' }}
-            <svg v-if="p.open" class="icon" aria-hidden="true"><use href="#sz-up-right" /></svg>
+            :aria-label="p.name + ' · GitHub 源码'">
+            <GitHubMark /> GitHub 源码
+            <svg class="icon" aria-hidden="true"><use href="#sz-up-right" /></svg>
           </a>
         </div>
       </article>
@@ -198,7 +194,16 @@ const projects = [
     margin-top: auto;
     padding-top: 10px;
     width: fit-content;
-    .source { font-weight: 450; color: var(--dim); }
+    .source {
+      color: inherit;
+      white-space: nowrap;
+      .icon { width: 13px; height: 13px; opacity: .75; }
+      &:is(:hover, :focus-visible) {
+        color: var(--hue);
+        text-decoration: none;
+        .icon { opacity: 1; transform: translate(2px, -2px); }
+      }
+    }
   }
   .copy { width: 70%; }
   .artwork {
@@ -210,10 +215,6 @@ const projects = [
     transform: translateY(-50%);
     filter: drop-shadow(0 11px 9px var(--shade));
     overflow: visible;
-  }
-  .lock {
-    width: 15px; height: 15px;
-    stroke: currentColor; stroke-width: 1.5; fill: none;
   }
 }
 .repo-behavior-map {
@@ -266,6 +267,7 @@ const projects = [
     transition: box-shadow .28s ease;
     .artwork { transition: transform .5s var(--spring); }
     .stage img { transition: transform .5s var(--spring); }
+    .source .icon { transition: transform .2s var(--ease-out); }
     &:hover, &:focus-within {
       box-shadow: inset 0 0 0 1px var(--edge), 0 14px 32px var(--shadow);
       .map { transform: translateY(-55%) rotate(-5deg); }

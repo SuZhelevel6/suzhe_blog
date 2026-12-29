@@ -2,6 +2,7 @@
 import { onMounted, onBeforeUnmount, ref, h } from 'vue'
 import { withBase } from 'vitepress'
 import SiteFrame from '../home/SiteFrame.vue'
+import GitHubMark from '../home/GitHubMark.vue'
 import { pageLink } from '../home/articles'
 import Walkthrough from './Walkthrough.vue'
 import Mechanics from './Mechanics.vue'
@@ -28,10 +29,6 @@ onBeforeUnmount(() => dispose?.())
         <defs>
           <symbol id="a-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
           <symbol id="a-external" viewBox="0 0 24 24"><path d="m5 19 14-14M6 5h13v13" /></symbol>
-          <symbol id="a-lock" viewBox="0 0 24 24">
-            <rect x="4" y="10" width="16" height="11" rx="2" />
-            <path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3" />
-          </symbol>
           <symbol id="a-play" viewBox="0 0 24 24">
             <path d="m6 4 13 8-13 8Z" fill="currentColor" stroke="none" />
           </symbol>
@@ -72,10 +69,10 @@ onBeforeUnmount(() => dispose?.())
               ></a>
             </div>
             <div class="repo-line">
-              <a href="https://github.com/SuZhelevel6/aether" target="_blank" rel="noreferrer"
-                ><svg class="ico"><use href="#a-lock" /></svg> GitHub · SuZhelevel6/aether
+              <a href="https://github.com/SuZhelevel6/aether" target="_blank" rel="noopener noreferrer"
+                ><GitHubMark /> GitHub · SuZhelevel6/aether
                 <svg class="ico ext"><use href="#a-external" /></svg></a
-              ><span>私有仓库</span>
+              ><span>公开仓库</span>
             </div>
           </div>
           <figure class="cover-fig">

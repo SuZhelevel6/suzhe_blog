@@ -100,8 +100,8 @@ python3 -B docs/public/ai-native/evaluation.py
 
 ### Aether 项目手记
 
-- 互动导览由 `docs/ai/aether-guide.md` 引入，分章内容、Three.js 模型、动画与图解在 `docs/.vitepress/theme/aether/`。站点只加载这一页需要的交互代码，不依赖外部服务或 Aether 私有仓库。
-- ANR 实战正文在 `docs/ai/aether.md`，交接实验复用 `theme/labs` 的控件。页面回放合成数据，私有 GitHub 链接仅供获授权的读者访问。
+- 互动导览由 `docs/ai/aether-guide.md` 引入，分章内容、Three.js 模型、动画与图解在 `docs/.vitepress/theme/aether/`。站点只加载这一页需要的交互代码，无须启动 Aether 服务。
+- ANR 实战正文在 `docs/ai/aether.md`，交接实验复用 `theme/labs` 的控件。页面回放合成数据，工作台源码及安装说明见 [Aether 仓库](https://github.com/SuZhelevel6/aether)。
 - 改动后建议从 AI 专栏进入导览，走一遍交接演示，切到实战文章再返回。检查明暗主题、章节定位、站内搜索和浏览器返回后的播放状态。
 
 ## 本地开发与验证

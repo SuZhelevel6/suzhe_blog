@@ -1,12 +1,21 @@
 import { expect, test } from '@playwright/test'
 
-test('项目区提供三个阅读入口，仓库权限和第一篇置顶清晰可见', async ({ page }) => {
+test('三个项目均提供各自的 GitHub 源码入口，保留插图和置顶文章', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('link', { name: '看我的项目' }).click()
   const shelf = page.locator('#projects')
   await expect(shelf).toBeInViewport()
   await expect(shelf.locator('article')).toHaveCount(3)
-  await expect(shelf.locator('.source')).toHaveText(['GitHub 源码', 'GitHub 需授权', 'GitHub 需授权'])
+  for (const id of ['android-dev-lessons', 'repo-behavior-map', 'aether']) {
+    const source = shelf.locator('.' + id + ' .source')
+    await expect(source).toHaveText('GitHub 源码')
+    await expect(source).toHaveAttribute('href', 'https://github.com/SuZhelevel6/' + id)
+    await expect(source).toHaveAttribute('target', '_blank')
+    await expect(source.locator('use')).toHaveAttribute('href', '#sz-up-right')
+  }
+  await expect(shelf.locator('.android-dev-lessons .stage img')).toBeVisible()
+  await expect(shelf.locator('.repo-behavior-map .map')).toBeVisible()
+  await expect(shelf.locator('.aether .orbit')).toBeVisible()
   await expect(shelf.locator('.tour')).toHaveAttribute('href', /ai\/aether-guide\.html$/)
   await expect(page.locator('#writing .post').first()).toHaveAttribute('href', /android-dev-lessons\.html$/)
   await shelf.locator('.android-dev-lessons .story').click()

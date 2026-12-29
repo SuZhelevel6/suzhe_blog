@@ -7,25 +7,27 @@
         不用一下子把工具都接进来。偶尔换窗口，先试快速任务。经常重复一套检查，再配流程。下面每条路线都可以展开到具体操作，截图来自只含示例资料的工作台。橙框标出操作位置，点图可以放大。
       </p>
       <div class="access">
-        <svg class="ico"><use href="#a-lock" /></svg>
+        <svg class="ico" aria-hidden="true"><use href="#a-files" /></svg>
         <div>
-          <b>目前是私有源码预览。</b
-          >没有仓库权限也能在本页走完演示、看原界面，以及试写一份交接摘要。有权限的读者可以展开下面的安装步骤。
+          <b>本页可以直接体验交接流程。</b>
+          如果想在自己的电脑上运行工作台，可以从 GitHub 获取源码，按下面的步骤启动本地演示。
         </div>
       </div>
       <details class="note install" id="install">
-        <summary>已有源码，怎样启动第一次演示？</summary>
+        <summary>获取 Aether 源码并启动本地演示</summary>
         <div class="instructions">
           <div>
             <span>01</span>
             <div>
-              <h4>在源码根目录检查环境</h4>
+              <h4>克隆项目并检查运行环境</h4>
               <p>
                 我主要在 Apple 芯片的 macOS 上验证。准备 Git、npm、Bun 1.3.12，以及不低于 22.22.0 的
                 Node.js。自带的 SQLite 还得支持 FTS5。先看到「FTS5 可用」再安装。
               </p>
               <div class="snippet">
-                <pre><code v-pre>node scripts/check-runtime.mjs</code></pre>
+                <pre><code v-pre>git clone https://github.com/SuZhelevel6/aether.git
+cd aether
+node scripts/check-runtime.mjs</code></pre>
               </div>
             </div>
           </div>

@@ -23,7 +23,7 @@ import BorrowLab from '../.vitepress/theme/labs/BorrowLab.vue'
 
 出于这个考虑，我写了 [Repo Behavior Map](https://github.com/SuZhelevel6/repo-behavior-map)，一个用于分析项目源码的 Agent Skill。它将业务逻辑整理成交互图和功能表，图中的每条分支都可以关联到具体的代码依据。后续对某项行为有疑问时，可以直接回到对应的判断逻辑。
 
-目前项目仓库需要授权访问。为了便于演示，我单独写了一个电子书借阅的例子，下面结合这段代码介绍整个分析过程。
+为了便于演示，我单独写了一个电子书借阅的例子，下面结合这段代码介绍整个分析过程。
 
 ## 二、电子书借阅流程 {#lab}
 

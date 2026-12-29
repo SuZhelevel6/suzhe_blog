@@ -24,7 +24,7 @@ import CheckPoint from '../.vitepress/theme/labs/CheckPoint.vue'
 
 为此我写了一个本地任务管理工具 [Aether](https://github.com/SuZhelevel6/aether)，通过 MCP（Model Context Protocol）将不同的 AI 编程工具接入同一个服务。排查过程中可以随时记录已经确认的事实、排除过的方向以及后续需要补充的资料。切换会话时，凭任务编号就能取回这些信息。
 
-目前项目仓库为私有仓库。本文中的交接实验可以直接在页面上操作，工作台的使用方式可以参考 [Aether 交互导览](./aether-guide.md)。
+本文中的交接实验可以直接在页面上操作。如果想在本机运行工作台，可以参考 [Aether 交互导览中的源码安装步骤](./aether-guide.md#install)。
 
 ## 二、跨会话任务交接的实现 {#换个窗口-究竟带走了什么}
 
