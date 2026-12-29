@@ -550,17 +550,17 @@ export const readingOrder: Record<string, Topic[]> = {
       ],
     },
     {
-      title: 'AI 研发工具 · 项目手记',
+      title: 'AI 研发工具 · 开发实践',
       items: [
         [
           '/ai/android-dev-lessons',
-          'Android Dev Lessons，纠正一次，换个 AI 还能记住吗？',
-          '回看 522 段对话，用一款阅读器试验 Cursor 与 Codex 的跨端学习',
+          'Android Dev Lessons - Android 开发经验复用与回归验证',
+          '结合阅读器重构，分析业务约定的存储、检索和单元测试',
         ],
         [
           '/ai/repo-behavior-map',
-          'repo-behavior-map，点了「借阅」以后呢？',
-          '沿着图书馆的 12 条状态转换，区分请求超时、确认未借和再次提交',
+          'Repo Behavior Map - 从项目源码还原业务流程与交互分支',
+          '分析电子书借阅的 12 条状态转换，验证请求超时与重新提交的处理逻辑',
         ],
         [
           '/ai/aether-guide',
@@ -569,8 +569,8 @@ export const readingOrder: Record<string, Topic[]> = {
         ],
         [
           '/ai/aether',
-          '我给 AI 写了个交接工具，叫 Aether',
-          '回到 ANR 排查现场，分清没有查、查空和查询失败',
+          'Aether - 基于 MCP 的 AI 任务交接与进度管理',
+          '以 ANR 排查为例，介绍查询回执校验、服务重启和任务恢复',
         ],
       ],
     },

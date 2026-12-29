@@ -2,7 +2,7 @@
 layout: false
 sidebar: false
 title: AI 专栏
-description: 从《AI Native 实战》到《差一点点》，学习 AI 应用开发和视频创作。跟随 Android Dev Lessons、repo-behavior-map 和 Aether 的项目手记动手做实验。
+description: 从《AI Native 实战》到《差一点点》，学习 AI 应用开发和视频创作。结合 Android Dev Lessons、Repo Behavior Map 和 Aether 的开发实践，学习回归验证、业务流程分析和任务交接。
 tags:
  - AI
 ---

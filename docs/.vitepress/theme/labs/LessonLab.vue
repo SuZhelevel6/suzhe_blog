@@ -41,8 +41,8 @@ const why = computed(() => {
   if (!col.value) return '当前缺少动作标识。先看点击回调，确定用户点的是哪个入口。'
   if (col.value === 2) return '停止按钮明确结束播放。另一条关于收起面板的约定不参与本次判断。'
   return row.value === 0
-    ? '面板收起来，读者还在听书。播放由面板外的会话持有。'
-    : '练习器只在面板内试听单词。关闭后结束本次试听，阅读器的约定留在原项目。'
+    ? '朗读会话独立于面板，收起面板后继续播放。'
+    : '发音练习器只在面板内提供单词试听，关闭面板后结束本次试听。'
 })
 function reset() {
   row.value = props.deletion ? 2 : 0
@@ -53,7 +53,7 @@ function reset() {
 <template>
   <LabFrame
     class="lesson-lab"
-    :title="props.deletion ? '删除前，还要弹确认框吗？' : '收起面板，声音还在吗？'"
+    :title="props.deletion ? '删除确认弹窗的版本与设备条件' : '不同项目中的播放控制逻辑'"
     :note="props.deletion
       ? '9 种组合 · 默认需要确认，仅版本码 ≥ 300 的平板免确认。'
       : '6 种组合 · 回放两份虚构工程的本地检索结果。页面不访问经验库，也不播放声音。'"

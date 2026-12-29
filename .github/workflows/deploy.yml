@@ -35,6 +35,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Check prose, types, interactions and generated pages
+        env:
+          WRITING_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
         run: pnpm verify
       - name: Use Chrome from the hosted runner
         run: |

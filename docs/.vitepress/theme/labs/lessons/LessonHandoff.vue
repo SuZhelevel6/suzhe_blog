@@ -4,8 +4,8 @@ import type { createScene } from './scene'
 import poster from '../../../../ai/android-dev-lessons.assets/handoff.webp'
 
 const steps = [
-  ['说出纠正', 'Codex 记下阅读器的约定。收起工具栏，保留批注浮标。'],
-  ['存入本机', '只写一条项目决定。对照文本的另一条约定留在隔壁工程。'],
+  ['确认约定', '在 Codex 中确认阅读器的交互要求，收起工具栏后保留批注浮标。'],
+  ['存入本机', '脚本将批注浮标的约定写入当前项目，另一工程的选区约定独立保存。'],
   ['换端找回', 'Cursor 查询当前项目，在改动前找回「保留批注浮标」。'],
 ]
 const stage = ref<HTMLElement>()

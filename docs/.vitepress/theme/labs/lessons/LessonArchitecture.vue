@@ -8,17 +8,17 @@ const operations = [
   {
     name: 'recall', label: '开工前', request: '准备重构朗读面板',
     focus: [true, true, false],
-    result: '取回「收起后继续播放」和个人适用的检查方法。先确认入口，再决定该保留什么。',
+    result: '取回「收起后继续播放」和个人适用的检查方法。根据实际操作入口选择适用的约定。',
   },
   {
     name: 'record', label: '纠正时', request: '这里的收起不能停止播放',
     focus: [true, false, false],
-    result: '已启用写入的前提下，把明确的产品决定存到本项目。没有批准跨项目推广，不改个人通用库。',
+    result: '当前工程已启用本地记录。这条播放约定仅保存在阅读器项目下。',
   },
   {
-    name: 'verify', label: '交付前', request: '和开工前的工作区比一下',
+    name: 'verify', label: '交付前', request: '检查本次修改涉及的模块',
     focus: [true, true, true],
-    result: '对比本轮差异，核对适用的限制，提示该检查的模块。真实播放情况还得靠测试或设备确认。',
+    result: '对比工作区差异，核对修改范围及受影响的模块。实际播放效果需要在设备上验证。',
   },
 ]
 const step = computed(() => operations[operation.value])
@@ -26,7 +26,7 @@ const sources = ['本项目决定', '跨项目经验', '工作区差异']
 </script>
 
 <template>
-  <LabFrame title="两个窗口，一份本地工具" class="lesson-structure"
+  <LabFrame title="Cursor 与 Codex 的本地数据访问流程" class="lesson-structure"
     note="架构示意 · 高亮本次操作涉及的资料。跨项目经验只包含已获准复用的内容。">
     <ChoiceStrip v-model="operation" :items="operations.map(op => op.label)" label="开发阶段" />
     <div class="pipeline lab-grid" role="status" aria-atomic="true">

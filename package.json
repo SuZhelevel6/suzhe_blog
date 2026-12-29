@@ -12,9 +12,10 @@
     "preview": "vitepress preview docs",
     "typecheck": "vue-tsc --noEmit",
     "check:prose": "node scripts/prose.mjs",
+    "check:writing": "node scripts/check-writing.mjs",
     "format:prose": "node scripts/prose.mjs --write",
     "check:site": "node scripts/check-site.mjs",
-    "verify": "pnpm typecheck && pnpm test && pnpm check:prose && pnpm build && pnpm check:site",
+    "verify": "pnpm check:writing && pnpm typecheck && pnpm test && pnpm check:prose && pnpm build && pnpm check:site",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test"
   },

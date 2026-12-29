@@ -257,7 +257,7 @@ import { pageLink } from '../home/articles'
       </div>
       <div class="guide-links">
         <a :href="pageLink('/ai/aether')"
-          >继续读 · 我给 AI 写了个交接工具，叫 Aether <svg class="ico"><use href="#a-arrow" /></svg
+          >继续阅读 · Aether - 基于 MCP 的 AI 任务交接与进度管理 <svg class="ico"><use href="#a-arrow" /></svg
         ></a>
         <a :href="withBase('/ai/')">返回 AI 专栏</a>
       </div>

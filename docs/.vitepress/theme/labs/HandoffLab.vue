@@ -6,9 +6,9 @@ import ChoiceStrip from './ChoiceStrip.vue'
 const cases = ['只留备注', '查到 0 条', '查询超时', '查错版本']
 const rules = ['列表非空', '字段非空', '核对回执']
 const checks = [
-  '事件、版本、状态和匹配列表都要有内容。',
-  '只要求事件、版本和状态有内容。',
-  '检查事件、版本及查询状态与命中数是否相符。',
+  '要求事件、版本、状态和匹配列表均非空。',
+  '仅要求事件、版本和状态非空，允许匹配列表为空。',
+  '核对事件编号和应用版本，检查查询状态与命中数量是否一致。',
 ]
 const receipts = [
   '没有提交回执',
@@ -25,21 +25,21 @@ const results = [
   ['advanced', 'advanced', 'check_failed'],
 ] as const
 const explain = [
-  Array(3).fill('备注保存了。没有提交这一步的结果，三个检查都不会运行。'),
+  Array(3).fill('已保存进展备注。客户端 A 尚未提交查询回执，未触发结果校验。'),
   [
-    '误拦。查的是版本 3，查询成功。恰好因为没有命中，空数组过不了这道检查。',
-    '这次放行是对的。把回执换成「查询超时」，再看这条规则。',
-    '版本 3 在本次范围内查到 0 条，符合 empty 的约定。报告里仍要交代查询范围。',
+    '版本 3 查询成功，匹配列表为空。「列表非空」会将这次有效查询误判为失败。',
+    '事件、版本和状态均非空，空列表可以通过检查。该规则也会接受超时响应。',
+    '版本 3 在本次授权范围内查到 0 条，符合 empty 的约定。排查报告中需注明查询范围。',
   ],
   [
-    '碰巧拦住了。规则只看见列表是空的，分不清查空和超时。',
-    '误放。timeout 也有内容，但这次没拿到有效结果。',
-    '超时没有回答版本 3 是否有旧案。这一步还没完成。',
+    '匹配列表为空，检查未通过。单凭列表长度无法区分查询成功后无匹配项和查询超时。',
+    'timeout 是非空字符串，导致超时响应被误判为有效结果。',
+    '查询超时，尚未取得版本 3 的有效查询结果，需要重新查询。',
   ],
   [
-    '误放。R21 让列表有了内容，可它属于版本 2。',
-    '误放。2 和 3 都是非空的版本号。这个任务查的是版本 3。',
-    'R21 属于版本 2。不能拿它代替对版本 3 的查询。',
+    '列表包含 R21，检查通过，但该记录属于版本 2。',
+    '版本字段非空，检查通过，但实际查询的是版本 2。',
+    'R21 属于版本 2，与事件 E06 对应的版本 3 不一致，需要按版本 3 重新查询。',
   ],
 ]
 const sample = ref(0)
@@ -55,25 +55,25 @@ function reset() {
 
 <template>
   <LabFrame
-    title="重启后从哪步接手？"
-    note="E06 · 4 种交接情况 × 3 种检查。这里回放本地实验记录，不会连接你的工具或调用模型。"
+    title="ANR 查询回执校验与任务恢复"
+    note="E06 · 4 种提交情况与 3 种检查方式的对照。页面回放本地实验记录，无须连接 Aether 服务或调用模型。"
     class="handoff-lab"
   >
     <template #actions><button type="button" @click="reset">重置</button></template>
-    <div class="label">上个窗口留下了什么</div>
-    <ChoiceStrip v-model="sample" label="上个窗口的操作" :items="cases" />
+    <div class="label">客户端 A 的提交情况</div>
+    <ChoiceStrip v-model="sample" label="客户端 A 的提交情况" :items="cases" />
     <div class="receipt lab-grid">
       <div><span>备注</span>同版本没查到旧案。</div>
       <div><span>回执</span><strong>{{ receipts[sample] }}</strong></div>
     </div>
-    <div class="label">这一步怎么才算完成</div>
+    <div class="label">查询结果的检查方式</div>
     <ChoiceStrip v-model="rule" label="检查条件" :items="rules" />
     <div class="condition">{{ checks[rule] }}</div>
     <div class="outcome" role="status" aria-atomic="true" :class="{ mismatch }">
       <div class="flow">
         <div>
           <small>客户端 A</small>
-          <strong>{{ result === 'note' ? '只记了进展' : result === 'advanced' ? '检查通过' : '检查未通过' }}</strong>
+          <strong>{{ result === 'note' ? '仅保存备注' : result === 'advanced' ? '检查通过' : '检查未通过' }}</strong>
           <span>{{ result === 'note' ? 'aether_note' : result }}</span>
         </div>
         <div class="bridge">
