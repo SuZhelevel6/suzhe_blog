@@ -19,11 +19,25 @@ export function phrases(title: string) {
   return parts
 }
 
+const width = (line: string) => [...line].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 1 : 2), 0)
+
+// Prefer a natural pause or a project/subtitle boundary on illustrated cards.
+export function articleCardLines(title: string) {
+  return title
+    .split(/(?<=[，？])| - /)
+    .filter(Boolean)
+    .flatMap((clause) => {
+      if (width(clause) <= 27) return [clause]
+      const pair = clause.split(/(?=与)/).map((part) => part.trim())
+      if (pair.length === 2 && pair.every((p) => width(p) >= 8 && width(p) <= 27)) return pair
+      const parts = clause.split(/(Android \d+|多型号|一本正经地|（[^）]+）)/)
+      return cardLines(clause, parts.flatMap((part, i) => (i % 2 ? [part] : phrases(part))))
+    })
+}
+
 // Keep the short second line on a share card from becoming a single word.
-export function cardLines(title: string) {
-  const width = (line: string) => [...line].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 1 : 2), 0)
+export function cardLines(title: string, parts = phrases(title)) {
   if (width(title) <= 27) return [title]
-  const parts = phrases(title)
   const rows: string[] = []
   let line = ''
   let remaining = width(title)

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { articleCardLines } from '../docs/.vitepress/configs/headlines.ts'
 import {
   activity,
   initialActivity,
@@ -11,6 +12,18 @@ import {
   boot,
 } from '../docs/.vitepress/theme/labs/systems/models.ts'
 import { rankResults, normalize } from '../docs/.vitepress/theme/home/search.ts'
+
+test('文章分享图优先按语义断行，保留版本号和英文术语', () => {
+  assert.deepEqual(articleCardLines('Room 收藏表加一列，旧数据怎样保住？'), [
+    'Room 收藏表加一列，',
+    '旧数据怎样保住？',
+  ])
+  assert.deepEqual(articleCardLines('多智能体系统（Multi-Agent）与协作机制'), [
+    '多智能体系统（Multi-Agent）',
+    '与协作机制',
+  ])
+  assert.ok(articleCardLines('对照日志看 Android 14 如何启动').some((s) => s.includes('Android 14')))
+})
 
 test('标题匹配优先，并保留全文搜索命中的章节', () => {
   const posts = [

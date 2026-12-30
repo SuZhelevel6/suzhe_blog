@@ -386,6 +386,30 @@ html:has(.suzhe-site .sz-reader) {
         margin-block: 0.6em;
       }
     }
+    // Only the first introductory tip gets an illustration. Keep other
+    // callouts and the image viewer independent of this decorative asset.
+    > div > .custom-block.tip:not(h2 ~ *, .tip ~ *) {
+      --cue-size: clamp(62px, 9vw, 88px);
+      min-height: calc(var(--cue-size) + 28px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: 20px 0;
+      padding: 14px 14px 14px calc(var(--cue-size) + 30px);
+      border: 0;
+      border-left: 3px solid var(--blue);
+      border-radius: 0 14px 14px 0;
+      background: var(--frost) url('../assets/suzhe/look.webp') 14px center / var(--cue-size) auto
+        no-repeat;
+      color: var(--ink);
+      p {
+        margin: 0;
+        line-height: 1.75;
+      }
+      .custom-block-title {
+        color: var(--blue);
+      }
+    }
     :not(pre) > code {
       border-radius: 6px;
       font-size: 0.88em;

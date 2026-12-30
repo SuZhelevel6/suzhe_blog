@@ -5,6 +5,60 @@ const guide = 'android-system/embedded-guide/EMBEDDED_ANDROID_LEARNING_GUIDE.htm
 const chapter = 'tech-notes/cross-platform/flutter/flutter-notes/04-dart.html'
 const byName = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
+test.describe('静态 404', () => {
+  test.use({ javaScriptEnabled: false })
+  test('窄屏、横屏和宽屏都看得到插图、标题和返回入口', async ({ page }) => {
+    const response = await page.goto('missing/page.html')
+    expect(response?.status()).toBe(404)
+    const image = page.locator('.missing-page img')
+    await expect
+      .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0)
+    for (const [width, height] of [[320, 680], [820, 360], [1920, 1080]]) {
+      await page.setViewportSize({ width, height })
+      const header = await page.locator('.site-header').boundingBox()
+      const picture = await image.boundingBox()
+      const title = await page.getByRole('heading', { name: '找不到这个页面' }).boundingBox()
+      expect(picture!.x + picture!.width).toBeLessThanOrEqual(width)
+      expect(picture!.y).toBeGreaterThanOrEqual(header!.y + header!.height)
+      expect(picture!.y + picture!.height).toBeLessThanOrEqual(title!.y)
+    }
+    await page.locator('.missing-page .guide').click()
+    await expect(page.locator('.suzhe-home')).toBeVisible()
+  })
+})
+
+test('慢速文章切换显示加载提示，到达后只在导读显示插图', async ({ page }) => {
+  let resume!: () => void
+  const pending = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route(
+    (url) => url.pathname.includes('android-app_performance_ANR') && url.pathname.endsWith('.js'),
+    async (request) => {
+      await pending
+      await request.continue()
+    },
+  )
+  await page.goto('./')
+  const loading = page.getByRole('dialog', { name: '正在整理笔记…' })
+  await expect(loading).toHaveCount(0)
+  try {
+    await page.locator('.picks a[href*="ANR"]').click()
+    await expect(loading).toBeVisible()
+    await expect(loading.locator('img')).toHaveAttribute('alt', '')
+  } finally {
+    resume()
+  }
+  const note = page.locator('.vp-doc aside.tip')
+  await expect(note).toContainText('先看谁拿着锁')
+  await expect(note).toHaveCSS('background-image', /look\..*\.webp/)
+  await expect(loading).toHaveCount(0)
+  await expect(page.locator('h2#lab')).toBeAttached()
+  await page.goto('resources/git/git-use-note.html')
+  await expect(page.locator('.vp-doc .tip').first()).toHaveCSS('background-image', 'none')
+})
+
 test('首页保留精选和置顶，同时独立展示新文与订阅', async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('.picks .post')).toHaveCount(3)

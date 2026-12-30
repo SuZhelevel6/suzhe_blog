@@ -121,6 +121,13 @@ export default defineConfig({
     }
     return links
   },
+  // VitePress leaves the 404 mount point empty even when the theme rendered it.
+  // Keep the return link available on a missing URL before the app starts.
+  transformHtml(html, _file, { page, content }) {
+    if (page === '404.md') {
+      return html.replace('<div id="app"></div>', () => `<div id="app">${content}</div>`)
+    }
+  },
   themeConfig: {
     // 展示 2,6 级标题在目录中
     outline: {

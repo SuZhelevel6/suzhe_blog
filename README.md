@@ -52,6 +52,7 @@ tags: [AI, 编程工具]
 - `pnpm check:prose` 检查 Markdown 正文，`pnpm format:prose` 修复间距和部分标点。也可以只处理指定文章，例如 `pnpm format:prose docs/ai/coding-agents.md`。检查器会跳过代码块、行内代码内容、图片地址、链接目标、原文引用和 Vue 组件，提交前请复查差异。
 - 目录使用 `[[toc]]` 收集二级标题。侧栏跟随阅读位置展开，也可以手动展开。重要标题改名时保留原来的 ID，例如 `## 启动阶段 {#boot}`。
 - 插图使用相对地址和描述性替代文字。独立插图显示图注。构建会读取宽高，给较大的本地图片生成 WebP 预览，放大时加载原图。
+- 正文第一个二级标题之前的首个 `::: tip` 会配上苏柘的放大镜插图。单篇导读和分享图短标题可在 [articleFeatures.ts](docs/.vitepress/configs/articleFeatures.ts) 按原文路径配置。已有开篇提示时优先使用原文。分享图短标题只用于图片，页面标题、搜索和 RSS 仍用原题。
 - 超长笔记保留总览页，各章单独建文件。章节 frontmatter 增加 `book` 和 `chapter`。例如 `book: /tech-notes/cross-platform/flutter/Flutter笔记` 和 `chapter: 4`。章节进入全文搜索和站点地图，文章统计与 RSS 只收录总览。生产构建在总览旁生成 `.chapters.json`，让拆分前的带锚点地址跳转到对应章节。
 - 页面中的「阅读设置」可更换字体、字号和行高。阅读偏好和最近 80 个阅读位置仅保存在当前浏览器的本地存储中。文章的「清除阅读进度」按钮可以删除本篇记录。
 - 跨栏目路线在 `docs/.vitepress/theme/collection/paths.ts` 中维护。技术随笔可以放在 `docs/tech-notes/writing/`。

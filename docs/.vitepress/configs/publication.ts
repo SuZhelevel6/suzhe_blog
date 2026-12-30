@@ -27,10 +27,11 @@ function location(file: string) {
   return new URL(relative, siteUrl).href
 }
 
-interface Card {
+export interface Card {
   file: string
   title: string
   section: string
+  article?: { path: string; tags: string[]; book?: string; chapter?: number }
 }
 export const cards = new Map<string, Card>()
 
@@ -45,7 +46,12 @@ export function pageHead(page: PageData): HeadConfig[] {
   const post = !/(^|\/)index\.md$/.test(path) && path !== 'AboutMe.md'
   const file = 'cards/' + path.replace(/\.md$/, '.jpg')
   const section = path.startsWith('resources/ai/') ? 'ai' : path.split('/')[0]
-  cards.set(file, { file, title, section })
+  const { tags, book, chapter, layout } = page.frontmatter
+  const article =
+    post && layout !== false
+      ? { path, tags: Array.isArray(tags) ? tags : [], book, chapter }
+      : undefined
+  cards.set(file, { file, title, section, article })
   const image = new URL(file, siteUrl).href
   return [
     ['link', { rel: 'canonical', href: url }],
