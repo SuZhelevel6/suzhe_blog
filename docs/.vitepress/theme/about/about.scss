@@ -177,8 +177,19 @@
     gap: 6%;
     padding-block: clamp(72px, 8.5vw, 125px);
   }
+  .notes-intro h2,
+  .interests h2 {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.1vw, 16px);
+    img {
+      width: clamp(40px, 4vw, 56px);
+      height: auto;
+      border-radius: 50%;
+    }
+  }
   .notes-intro h2 {
-    margin-block: 17px 22px;
+    margin-block: 11px 14px;
   }
   .notes-intro > p {
     max-width: 26em;
@@ -256,6 +267,7 @@
     padding-top: 60px;
   }
   .interests h2 {
+    flex: none;
     font-size: clamp(27px, 2.4vw, 38px);
   }
   .interests ul {
@@ -342,7 +354,7 @@
       padding-block: 60px;
     }
     .notes-intro h2 {
-      margin-block: 11px 15px;
+      margin-block: 8px 11px;
     }
     .stack {
       margin-block: 18px 34px;

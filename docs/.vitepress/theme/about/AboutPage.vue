@@ -94,7 +94,10 @@ const interests = [
       <section class="notes" aria-labelledby="notes-title">
         <div class="notes-intro">
           <p class="eyebrow" aria-hidden="true">About the blog</p>
-          <h2 id="notes-title">我在写什么</h2>
+          <h2 id="notes-title">
+            我在写什么
+            <img src="../assets/suzhe/avatars/04-book.webp" alt="" width="56" height="56" loading="lazy" />
+          </h2>
           <p>
             这里有我读 Android
             源码时做的笔记，也有项目里调试驱动、解决问题的过程。希望你遇到类似问题时，能少绕一点路。
@@ -118,7 +121,10 @@ const interests = [
       </section>
 
       <section class="interests" aria-labelledby="interests-title">
-        <h2 id="interests-title">工作之外</h2>
+        <h2 id="interests-title">
+          工作之外
+          <img src="../assets/suzhe/avatars/03-cheek.webp" alt="" width="56" height="56" loading="lazy" />
+        </h2>
         <ul>
           <li v-for="[label, path] in interests" :key="label">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg>

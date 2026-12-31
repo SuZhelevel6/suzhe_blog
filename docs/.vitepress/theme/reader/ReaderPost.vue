@@ -141,7 +141,7 @@ onUnmounted(() => clearTimeout(reset))
         </h1>
         <div class="reader-byline" data-pagefind-ignore="all">
           <a :href="withBase('/AboutMe.html')">
-            <img :src="withBase('/touxiang.jpg')" alt="" width="30" height="30" />{{ author }}
+            <img src="../assets/suzhe/avatars/02-wave.webp" alt="" width="30" height="30" />{{ author }}
           </a>
           <time v-if="date" :datetime="date">{{ date.replaceAll('-', '.') }}</time>
           <span v-if="totals" class="word-total"
